@@ -6,6 +6,7 @@
 //   POST security-admin.php?action=unban   { ip }
 //   POST security-admin.php?action=settings { waf, autoBan, threshold, windowMinutes, banMinutes[], allowIps[], adminIps[], behindCloudflare, trustedProxies[], floodPerMinute }
 //   POST security-admin.php?action=clear_log
+//   GET  security-admin.php?action=backup         -> zip of all your data (students, events, settings, payments ...)
 require_once __DIR__ . '/lib.php';
 
 const TG_SEC_TYPES = ['waf_block', 'scanner', 'trap', 'flood', 'ban', 'ban_manual', 'unban', 'login_fail', 'login_ok', 'admin_login_fail',
@@ -67,6 +68,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'defaultAdminPassword' => tg_must_change_password(), 'phpVersion' => PHP_VERSION,
             'dataWritable' => is_writable(TG_DATA_DIR),
         ]);
+    }
+    if ($action === 'backup') {
+        if (!class_exists('ZipArchive')) tg_error('This server cannot make zip files. Download api/data with the File Manager instead.', 501);
+        tg_rate_limit('backup', 10, 3600);
+        $tmp = tempnam(sys_get_temp_dir(), 'tgb');
+        $zip = new ZipArchive();
+        if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) tg_error('Could not create the backup.', 500);
+        $skip = '#^(rate-|news-|security-log|security-flood|security-state|login-attempts|user-login-fails|user-account-fails|.*\.jsonl)#i';
+        $root = realpath(TG_DATA_DIR);
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            if (!$f->isFile() || $f->isLink()) continue;
+            $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($root) + 1));
+            if (preg_match($skip, basename($rel)) || strpos($rel, 'news-img/') === 0 || $f->getSize() > 20000000) continue;
+            $zip->addFile($f->getPathname(), 'api/data/' . $rel);
+        }
+        $zip->close();
+        tg_audit('data backup downloaded');
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="techguardians-data-backup-' . gmdate('Y-m-d-His') . '.zip"');
+        header('Content-Length: ' . filesize($tmp));
+        header('Cache-Control: no-store');
+        readfile($tmp);
+        @unlink($tmp);
+        exit;
     }
     tg_error('Unknown action.', 404);
 }

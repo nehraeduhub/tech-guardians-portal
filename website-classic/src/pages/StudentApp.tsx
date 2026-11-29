@@ -7,6 +7,7 @@ import { eventDateParts, eventRegisterHref, splitEvents, useEvents, usePortals, 
 import { loadStore, rupees, salePrice, checkoutUrl } from '@/lib/store';
 import { useTopNews, timeAgo } from '@/lib/news';
 import { useList } from '@/lib/content-lists';
+import { useLayout } from '@/lib/layout';
 import { TIPS_LIST, tipOfTheDay } from '@/lib/daily-tips';
 import InstallPrompt from '@/components/InstallPrompt';
 
@@ -22,6 +23,7 @@ const TABS: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
   { id: 'home', label: 'Home', icon: HomeIcon }, { id: 'learn', label: 'Learn', icon: GraduationCap }, { id: 'events', label: 'Events', icon: CalendarDays },
   { id: 'news', label: 'News', icon: Newspaper }, { id: 'tools', label: 'Tools', icon: ScanSearch }, { id: 'me', label: 'Me', icon: User },
 ];
+const TAB_PAGE: Partial<Record<Tab, string>> = { events: '/events', news: '/cyber-news' };
 const card = 'rounded-2xl border border-border bg-card p-4';
 const field = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-3 text-base text-foreground';
 const btn = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-60';
@@ -69,6 +71,7 @@ const SignIn = ({ otp, onDone }: { otp: boolean; onDone: () => void }) => {
 };
 
 const Learn = ({ me }: { me: Me }) => {
+  const hidden = useLayout().hiddenPages;
   const courses = useQuery({ queryKey: ['app-courses'], queryFn: loadManagedCourses, staleTime: 300000 });
   const mine = new Set((me.courses || []).map((c) => c.id));
   const more = (courses.data || []).filter((c) => c.enabled && !mine.has(c.id));
@@ -86,13 +89,13 @@ const Learn = ({ me }: { me: Me }) => {
             <div key={p.id} className={`${card} flex items-center gap-3`}><FileText className="h-8 w-8 shrink-0 text-primary" />
               <div className="flex-1"><p className="font-semibold text-foreground">{p.title}</p>{p.pages > 0 && <p className="text-xs text-muted-foreground">{p.pages} pages</p>}</div>
               {p.link && <a className={btn} href={p.link} target="_blank" rel="noopener noreferrer">Open</a>}</div>))}</div>}
-        <a className="mt-3 inline-block text-sm font-semibold text-primary" href="/pdf-store">Browse PDF store →</a>
+        {!hidden.includes('/pdf-store') && <a className="mt-3 inline-block text-sm font-semibold text-primary" href="/pdf-store">Browse PDF store →</a>}
       </section>
-      <section><h2 className="mb-2 font-bold text-foreground">Enroll in a course</h2>
+      {!hidden.includes('/training') && <section><h2 className="mb-2 font-bold text-foreground">Enroll in a course</h2>
         {courses.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <div className="grid gap-3">{more.map((c) => (
           <a key={c.id} href={c.page || `/course/${c.id}`} className={`${card} block`}><p className="font-semibold text-foreground">{c.title}</p><p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>
             <p className="mt-2 text-sm font-bold text-primary">{c.showPrice && (c.offer || c.price) ? `₹${c.offer || c.price} · ` : ''}Enroll →</p></a>))}</div>}
-      </section>
+      </section>}
     </div>
   );
 };
@@ -113,6 +116,7 @@ const News = () => {
 };
 
 const Tools = () => {
+  const hidden = useLayout().hiddenPages;
   const portals = usePortals().filter((p) => p.visible);
   const products = useProducts().filter((p) => p.visible && p.name);
   const store = useQuery({ queryKey: ['app-store'], queryFn: loadStore, staleTime: 300000 });
@@ -120,18 +124,19 @@ const Tools = () => {
     <div className="grid gap-5">
       <section><h2 className="mb-2 font-bold text-foreground">Forensic & free tools</h2><div className="grid gap-3">
         <a className={`${card} flex items-center gap-3`} href="/forensic-engine.html"><ScanSearch className="h-6 w-6 text-primary" /><span className="font-semibold text-foreground">Forensic Engine</span></a>
-        <a className={`${card} flex items-center gap-3`} href="/ctf"><Flag className="h-6 w-6 text-primary" /><span className="font-semibold text-foreground">CTF Lab</span></a>
+        {!hidden.includes('/ctf') && <a className={`${card} flex items-center gap-3`} href="/ctf"><Flag className="h-6 w-6 text-primary" /><span className="font-semibold text-foreground">CTF Lab</span></a>}
         {portals.map((p) => <a key={p.id} className={`${card} block`} href={portalHref(p)}><p className="font-semibold text-foreground">{p.name}</p><p className="text-sm text-muted-foreground">{p.description}</p></a>)}
       </div></section>
-      <section><h2 className="mb-2 font-bold text-foreground">Buy our tools</h2><div className="grid gap-3">
+      {!hidden.includes('/products') && <section><h2 className="mb-2 font-bold text-foreground">Buy our tools</h2><div className="grid gap-3">
         {products.map((p) => <a key={p.id} className={`${card} block`} href={`/products/${p.id}`}><p className="font-semibold text-foreground">{p.name}</p><p className="text-sm text-muted-foreground">{p.tagline}</p><p className="mt-1 text-sm font-bold text-primary">{p.offer || p.price || 'Price on request'}</p></a>)}
         {(store.data?.products || []).map((p) => <a key={p.id} className={`${card} flex items-center gap-3`} href={checkoutUrl(p)}><ShoppingBag className="h-5 w-5 text-primary" /><span className="flex-1 font-semibold text-foreground">{p.title}</span><span className="font-bold text-primary">{rupees(salePrice(p))}</span></a>)}
-      </div></section>
+      </div></section>}
     </div>
   );
 };
 
 const StudentApp = () => {
+  const layout = useLayout();
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab>(() => { const t = new URLSearchParams(location.search).get('tab'); return t === 'courses' ? 'learn' : (TABS.find((x) => x.id === t)?.id ?? 'home'); });
   const load = useCallback(() => apiGet<Me>('users.php?action=me').then(setMe, () => setMe({ user: null })), []);
@@ -141,27 +146,31 @@ const StudentApp = () => {
   if (!me) return <div className="grid min-h-screen place-items-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!me.user) return <SignIn otp={!!me.otp} onDone={() => void load()} />;
   const u = me.user;
+  const hiddenPages = layout.hiddenPages;
+  const tabs0 = TABS.filter((t) => !(TAB_PAGE[t.id] && hiddenPages.includes(TAB_PAGE[t.id] as string)));
+  const tabs = tabs0;
+  const active: Tab = tabs.some((t) => t.id === tab) ? tab : 'home';
   return (
     <div className="mx-auto min-h-screen max-w-2xl" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'calc(76px + env(safe-area-inset-bottom))' }}>
       <header className="flex items-center gap-3 px-4 py-4"><img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-xl" /><div className="flex-1"><p className="text-xs text-muted-foreground">Welcome back</p><p className="font-bold text-foreground">{u.name || u.username}</p></div></header>
       <main className="grid gap-4 px-4">
-        {tab === 'home' && <>
+        {active === 'home' && <>
           <DailyTip /><InstallPrompt />
-          <div className="grid grid-cols-2 gap-3">{([['learn', BookOpen, 'My learning'], ['events', CalendarDays, 'Events'], ['news', Newspaper, 'Cyber news'], ['tools', ScanSearch, 'Tools & store']] as const).map(([t, Icon, l]) => (
+          <div className="grid grid-cols-2 gap-3">{([['learn', BookOpen, 'My learning'], ['events', CalendarDays, 'Events'], ['news', Newspaper, 'Cyber news'], ['tools', ScanSearch, 'Tools & store']] as const).filter(([t]) => tabs.some((x) => x.id === t)).map(([t, Icon, l]) => (
             <button key={t} type="button" onClick={() => setTab(t)} className={`${card} flex flex-col items-start gap-2 text-left`}><Icon className="h-6 w-6 text-primary" /><span className="font-semibold text-foreground">{l}</span></button>))}</div>
           <p className={`${card} text-sm text-muted-foreground`}>{(me.courses || []).length} course(s) · {(me.pdfs || []).length} PDF(s) in your account</p>
         </>}
-        {tab === 'learn' && <Learn me={me} />}
-        {tab === 'events' && <Events />}
-        {tab === 'news' && <News />}
-        {tab === 'tools' && <Tools />}
-        {tab === 'me' && <div className="grid gap-3"><div className={card}><p className="font-bold text-foreground">{u.name}</p><p className="text-sm text-muted-foreground">{u.email}</p><p className="text-sm text-muted-foreground">ID: {u.username} · since {u.since}</p></div>
+        {active === 'learn' && <Learn me={me} />}
+        {active === 'events' && <Events />}
+        {active === 'news' && <News />}
+        {active === 'tools' && <Tools />}
+        {active === 'me' && <div className="grid gap-3"><div className={card}><p className="font-bold text-foreground">{u.name}</p><p className="text-sm text-muted-foreground">{u.email}</p><p className="text-sm text-muted-foreground">ID: {u.username} · since {u.since}</p></div>
           <a className="rounded-xl border border-border px-4 py-3 text-center text-sm font-semibold" href="/account.html">Change password / full account</a>
           <button type="button" className={`${btn} !bg-red-600 !text-white`} onClick={() => void apiPost('users.php?action=logout').finally(() => { setMe({ user: null }); void load(); })}><LogOut className="h-4 w-4" /> Sign out</button></div>}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="App">
-        <div className="mx-auto grid max-w-2xl grid-cols-6">{TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${tab === id ? 'text-primary' : 'text-muted-foreground'}`}><Icon className="h-5 w-5" />{label}</button>))}</div>
+        <div className="mx-auto grid max-w-2xl" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>{tabs.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" onClick={() => setTab(id)} aria-current={active === id ? 'page' : undefined} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active === id ? 'text-primary' : 'text-muted-foreground'}`}><Icon className="h-5 w-5" />{label}</button>))}</div>
       </nav>
     </div>
   );

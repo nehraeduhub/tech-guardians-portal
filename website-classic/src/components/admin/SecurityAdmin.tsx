@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Loader2, Lock, RefreshCw, Save, ShieldCheck, ShieldOff, Trash2, XCircle } from 'lucide-react';
-import { apiGet, apiPost } from '@/lib/api';
+import { apiGet, apiPost, apiUrl } from '@/lib/api';
 
 type Publish = (job: Promise<unknown>, onSuccess?: () => void) => Promise<void>;
 interface Config {
@@ -164,6 +164,12 @@ const SecurityAdmin = ({ onPublish }: { onPublish: Publish }) => {
       <div>
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><ShieldCheck className="h-5 w-5 text-primary" /> Security Center</h2>
         <p className="text-sm text-muted-foreground">Every request to the website's API is checked. Attack patterns are blocked, scanners and probes are caught by traps, and an address that keeps misbehaving is blocked automatically for longer each time. Everything is written to the log below.</p>
+      </div>
+
+      <div className="rounded-2xl border border-primary/40 bg-primary/5 p-4">
+        <h3 className="flex items-center gap-2 font-bold text-foreground"><Download className="h-4 w-4 text-primary" /> Backup of all my data</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Download a zip with your students, events, payments, coupons, settings and admin password. Do this before every website update and keep it somewhere safe (it contains private data, never share it). To restore, extract it into <b>public_html</b>.</p>
+        <a href={apiUrl('security-admin.php?action=backup')} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"><Download className="h-4 w-4" /> Download backup</a>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-4">
