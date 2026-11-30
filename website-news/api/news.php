@@ -5,8 +5,9 @@
 // Results are cached in data/ for TG_NEWS_CACHE_SECONDS.
 require_once __DIR__ . '/lib.php';
 
-$feed = ($_GET['feed'] ?? 'global') === 'india' ? 'india' : 'global';
-tg_rate_limit('news', 120, 60);
+// edition.php includes this file as a library (TG_NEWS_LIB): it sets $GLOBALS['tg_news_feed'] and reads $GLOBALS['tg_news_out'].
+$feed = defined('TG_NEWS_LIB') ? (string)$GLOBALS['tg_news_feed'] : (($_GET['feed'] ?? 'global') === 'india' ? 'india' : 'global');
+if (!defined('TG_NEWS_LIB')) tg_rate_limit('news', 120, 60);
 
 $SOURCES = [
     'global' => [
@@ -103,7 +104,7 @@ $cfg = is_array($settings['tg_news_sources']['value'] ?? null) ? $settings['tg_n
 $disabled = array_flip(array_map('strval', (array)($cfg['disabled'] ?? [])));
 
 //   GET news.php?action=sources -> built-in source list for the admin page
-if (($_GET['action'] ?? '') === 'sources') {
+if (!defined('TG_NEWS_LIB') && ($_GET['action'] ?? '') === 'sources') {
     $list = [];
     foreach ($SOURCES as $f => $rows) {
         foreach ($rows as $s) $list[] = ['feed' => $f, 'url' => $s[0], 'name' => $s[1], 'category' => $s[2] === 'nvd' ? null : $s[2]];
@@ -126,9 +127,11 @@ $cfgHash = substr(md5('topic4|' . json_encode($cfg)), 0, 10); // bump the prefix
 $cacheFile = "news-$feed.json";
 $cached = tg_read_json($cacheFile, null);
 if (is_array($cached) && ($cached['cfg'] ?? '') === $cfgHash && ($cached['saved'] ?? 0) > time() - TG_NEWS_CACHE_SECONDS) {
+    if (defined('TG_NEWS_LIB')) { $GLOBALS['tg_news_out'] = ['items' => $cached['items'], 'fetched_at' => $cached['fetched_at']]; return; }
     tg_json(['items' => $cached['items'], 'fetched_at' => $cached['fetched_at']]);
 }
 
+if (!function_exists('tg_decode')) {
 function tg_decode(string $s): string
 {
     $s = preg_replace('/<!\[CDATA\[([\s\S]*?)\]\]>/', '$1', $s);
@@ -164,11 +167,11 @@ function tg_item_image(string $block): string
 }
 
 /** Sources that only publish security news; their stories are kept without a topic check. */
-const TG_NEWS_SECURITY_SOURCES = ['Hacker News', 'BleepingComputer', 'KrebsOnSecurity', 'Dark Reading', 'SecurityWeek', 'SANS ISC', 'Schneier', 'CISA',
+define('TG_NEWS_SECURITY_SOURCES', ['Hacker News', 'BleepingComputer', 'KrebsOnSecurity', 'Dark Reading', 'SecurityWeek', 'SANS ISC', 'Schneier', 'CISA',
     'CERT-In', 'NVD', 'The Record', 'Infosecurity Magazine', 'CyberScoop', 'Help Net Security', 'Security Affairs', 'HackRead', 'Graham Cluley',
     'Malwarebytes Labs', 'WeLiveSecurity (ESET)', 'ESET Blog', 'NCSC UK', 'The420.in', 'The Cyber Express', 'Inc42', 'Sophos Naked Security', 'Cisco Talos',
     'Unit 42', 'Microsoft Security', 'Project Zero', 'Check Point Research', 'Securelist (Kaspersky)', 'Trend Micro', 'The Register', 'CSO Online', 'SC Media',
-    'Ars Technica Security', 'WIRED Security', 'BleepingComputer AI'];
+    'Ars Technica Security', 'WIRED Security', 'BleepingComputer AI']);
 
 /** Is this story about cyber security, fraud, cyber crime, AI SECURITY (attacks, abuse, defence) or quantum SECURITY?
  *  General AI / business / product news does not pass: AI and quantum words only count together with a security word. */
@@ -248,6 +251,8 @@ function tg_parse_nvd(string $json): array
     return $items;
 }
 
+}
+
 // Fetch every source in parallel.
 $multi = curl_multi_init();
 $handles = [];
@@ -300,4 +305,5 @@ $items = $merged ? array_slice($merged, 0, $feed === 'india' ? 160 : 120) : $FAL
 $fetchedAt = gmdate('c');
 if ($merged) tg_update_json($cacheFile, fn() => ['saved' => time(), 'cfg' => $cfgHash, 'fetched_at' => $fetchedAt, 'items' => $items], null);
 
+if (defined('TG_NEWS_LIB')) { $GLOBALS['tg_news_out'] = ['items' => $items, 'fetched_at' => $fetchedAt]; return; }
 tg_json(['items' => $items, 'fetched_at' => $fetchedAt]);

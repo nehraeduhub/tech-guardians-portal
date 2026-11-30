@@ -1,6 +1,6 @@
 {
-  "id": "/", "name": "Tech Guardians News", "short_name": "TG News",
-  "description": "Cyber security, fraud, crime, AI security and quantum security news.",
+  "id": "/", "name": "The Tech Guardians Times", "short_name": "TG Times",
+  "description": "Daily digital newspaper: top 20 cyber crime, security, AI and quantum security stories.",
   "lang": "en-IN", "start_url": "/?source=pwa", "scope": "/", "display": "standalone",
   "orientation": "portrait", "background_color": "#050a14", "theme_color": "#050a14", "categories": ["news", "security"],
   "icons": [
@@ -9,6 +9,6 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "India news", "url": "/#india" }, { "name": "AI security", "url": "/#ai" }, { "name": "Advisories", "url": "/#adv" }
+    { "name": "E-Paper", "url": "/#epaper" }, { "name": "Live Wire", "url": "/#wire" }, { "name": "Album", "url": "/#archive" }
   ]
 }
