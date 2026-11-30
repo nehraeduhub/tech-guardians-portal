@@ -104,5 +104,34 @@ function tg_curl_pin($ch, string $url): void
     if ($ips) curl_setopt($ch, CURLOPT_RESOLVE, ["$host:$port:" . $ips[0]]);
 }
 
-// This API only answers simple GET requests.
-if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'OPTIONS'], true)) tg_error('Method not allowed.', 405);
+
+/** Site settings edited in /admin/ (stored in data/site-config.json). */
+const TG_SITE_DEFAULTS = [
+    'title' => 'The Tech Guardians Times',
+    'tagline' => 'Top 20 stories every day, in simple language — by Tech Guardians',
+    'announcement' => '',
+    'whatsapp' => 'https://api.whatsapp.com/send/?phone=15558843157&text=Hi%20Tech%20Guardians',
+    'helpline' => '1930',
+    'creditNote' => 'Designed & developed by',
+    'creditName' => 'RJ Nehra',
+    'creditTitle' => 'Master in Cyber Security',
+    'stories' => 20,          // stories in each edition (10-30)
+    'aiEnabled' => true,      // false = editions use the short report summaries, no AI text
+    'hindi' => true,          // Hindi headline under each story
+    'extra' => '',            // your own instructions for the AI editor
+    'blockWords' => [],       // stories containing any of these words are never used
+    'tips' => [],             // your own cyber tips [{en, hi}] shown before the built-in ones
+];
+function tg_site_cfg(): array
+{
+    static $c = null;
+    if ($c !== null) return $c;
+    $f = TG_DATA_DIR . '/site-config.json';
+    $saved = is_file($f) ? json_decode((string)file_get_contents($f), true) : [];
+    $c = array_merge(TG_SITE_DEFAULTS, is_array($saved) ? array_intersect_key($saved, TG_SITE_DEFAULTS) : []);
+    return $c;
+}
+function tg_site_cfg_reset(): void { /* static cache is per request */ }
+
+// This API only answers simple GET requests (admin.php lifts this for its own POST requests).
+if (!defined('TG_ALLOW_POST') && !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'OPTIONS'], true)) tg_error('Method not allowed.', 405);

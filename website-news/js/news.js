@@ -5,7 +5,8 @@
   const SEC = { crime: 'Cyber Crime & Fraud', security: 'Cyber Security', ai: 'AI & Security', alert: 'Alerts & Vulnerabilities', quantum: 'Quantum Security' };
   const SEC_ORDER = ['crime', 'security', 'ai', 'alert', 'quantum'];
   const $ = (id) => document.getElementById(id);
-  const S = { ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'front', pages: [], p: 0, mode: 'book', polls: 0 };
+  let TITLE = 'The Tech Guardians Times';
+  const S = { site: null, ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'front', pages: [], p: 0, mode: 'book', polls: 0 };
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +28,7 @@
 
   /* ---------- edition loading ---------- */
   function setEdition(ed) {
+    ed = Object.assign({}, ed, { stories: (ed.stories || []).filter((s) => !s.hidden) });
     S.ed = ed;
     $('d-date').textContent = longDate(ed.date);
     $('d-vol').textContent = 'Vol. 1 · No. ' + ed.no;
@@ -117,8 +119,8 @@
   function closeReader() { $('reader').hidden = true; document.body.style.overflow = ''; }
 
   /* ---------- e-paper pages ---------- */
-  const run = (n) => '<div class="run"><span>The Tech Guardians Times</span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · Page ' + n + '</span></div>';
-  const foot = (t) => '<div class="pg-foot"><span>' + esc(t || 'Cyber Crime · Security · AI · Quantum') + '</span><span>The Tech Guardians Times</span></div>';
+  const run = (n) => '<div class="run"><span>' + esc(TITLE) + '</span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · Page ' + n + '</span></div>';
+  const foot = (t) => '<div class="pg-foot"><span>' + esc(t || 'Cyber Crime · Security · AI · Quantum') + '</span><span>' + esc(TITLE) + '</span></div>';
   const stHtml = (s) => '<div class="st"><div class="src">' + esc(s.source) + '</div><h4 data-open="' + s.id + '">' + esc(s.headline) + '</h4>' + (s.hindi ? '<div class="hi">' + esc(s.hindi) + '</div>' : '') +
     '<p>' + esc(paras(s.body).join(' ')) + '</p>' + (s.why ? '<p class="why"><b>Why it matters:</b> ' + esc(s.why) + '</p>' : '') + (s.action ? '<p class="why"><b>What to do:</b> ' + esc(s.action) + '</p>' : '') + '</div>';
   const GLOSS = [['Phishing', 'A fake message or website that tricks you into giving passwords, OTPs or card details.'], ['Ransomware', 'Malware that locks your files and demands money to unlock them.'], ['Deepfake', 'AI-made fake voice, photo or video of a real person.'],
@@ -131,7 +133,7 @@
     const ordered = []; SEC_ORDER.forEach((k) => rest.filter((s) => s.section === k).forEach((s) => ordered.push(s)));
     const inner = []; for (let i = 0; i < ordered.length; i += 4) inner.push(ordered.slice(i, i + 4));
     inner.forEach((g, i) => { const k = g[0].section; if (!toc.some((t) => t.k === k)) toc.push({ k, p: 2 + i }); });
-    const front = '<div class="sheet"><div class="p1-title"><h2>The Tech Guardians Times</h2><span>' + esc(longDate(S.ed.date)) + ' · Vol. 1 · No. ' + S.ed.no + ' · Free Digital Edition</span></div>' +
+    const front = '<div class="sheet"><div class="p1-title"><h2>' + esc(TITLE) + '</h2><span>' + esc(longDate(S.ed.date)) + ' · Vol. 1 · No. ' + S.ed.no + ' · Free Digital Edition</span></div>' +
       '<div class="p1-lead"><span class="secname" style="border:0;margin:0">' + esc(SEC[lead.section] || '') + ' · Top story</span><h3 data-open="' + lead.id + '">' + esc(lead.headline) + '</h3>' + (lead.hindi ? '<div class="hi" style="font:500 11px \'Noto Sans Devanagari\',sans-serif;color:var(--ink2)">' + esc(lead.hindi) + '</div>' : '') +
       imgTag(lead, '') + (lead.standfirst ? '<div class="stand">' + esc(lead.standfirst) + '</div>' : '') + '<p>' + esc(words(paras(lead.body).join(' '), 75)) + '</p></div>' +
       '<div class="cols" style="flex:none;margin-top:6px">' + two.map((s) => '<div class="st"><div class="src">' + esc(s.source) + '</div><h4 data-open="' + s.id + '">' + esc(s.headline) + '</h4><p>' + esc(words(s.standfirst || paras(s.body)[0], 26)) + '</p></div>').join('') + '</div>' +
@@ -171,7 +173,7 @@
       const flipped = k < S.p;
       leaves += '<div class="leaf' + (flipped ? ' flipped' : '') + '" data-k="' + k + '" style="z-index:' + (flipped ? k + 1 : L - k) + '"><div class="face front">' + (pg[2 * k] ? pg[2 * k].html : '') + '</div><div class="face back">' + (pg[2 * k + 1] ? pg[2 * k + 1].html : '') + '</div></div>';
     }
-    const blank = '<div class="cover-blank"><div><img src="/favicon.png" alt=""/><b>The Tech Guardians Times</b><span>Cyber Crime · Security · AI · Quantum</span></div></div>';
+    const blank = '<div class="cover-blank"><div><img src="/favicon.png" alt=""/><b>' + esc(TITLE) + '</b><span>Cyber Crime · Security · AI · Quantum</span></div></div>';
     stage.innerHTML = '<div class="ep-fit" style="width:' + PW * 2 * s + 'px;height:' + PH * s + 'px"><div class="book" id="book" style="width:' + PW * 2 + 'px;height:' + PH + 'px;transform:scale(' + s + ')">' +
       '<div style="position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden">' + blank + '</div><div style="position:absolute;right:0;top:0;width:50%;height:100%;overflow:hidden">' + blank + '</div>' +
       leaves + '<div class="book-shadow"></div><div class="hot l" data-go="-1" title="Previous page"></div><div class="hot r" data-go="1" title="Next page"></div></div></div>';
@@ -249,6 +251,17 @@
     if (v === 'epaper') renderEpaper();
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ }
   }
+  function applySite(c) {
+    S.site = c; TITLE = c.title || TITLE; C.whatsapp = c.whatsapp || C.whatsapp;
+    document.title = TITLE + ' – Cyber Crime, Security, AI & Quantum News Daily';
+    $('m-h1').textContent = TITLE; $('m-sub').textContent = c.tagline || ''; $('d-help').textContent = c.helpline || '1930';
+    const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
+    $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = '🛡 ' + (c.creditTitle || '');
+    if (!c.creditName) $('credit-wrap').hidden = true;
+    ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a && c.whatsapp) a.href = c.whatsapp; });
+    if (c.tips && c.tips.length) window.TG_TIPS = c.tips.concat(window.TG_TIPS || []);
+    if (c.hindi === false) document.body.classList.add('no-hindi');
+  }
   function init() {
     ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
     $('views').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
@@ -287,7 +300,7 @@
     document.addEventListener('error', (e) => { const el = e.target; if (el && el.tagName === 'IMG' && el.dataset.hideOnError) el.style.display = 'none'; }, true);
     const h = (location.hash || '').slice(1); if (['front', 'epaper', 'wire', 'archive'].indexOf(h) !== -1) showView(h);
     $('v-front').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000);
+    getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000); });
   }
 
   if ('serviceWorker' in navigator && window.isSecureContext) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });

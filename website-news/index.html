@@ -15,6 +15,7 @@
 <meta property="og:description" content="Daily digital newspaper: top 20 cyber crime, security, AI and quantum security stories."/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;900&amp;family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Devanagari:wght@500;700&amp;display=swap"/>
 <link rel="stylesheet" href="/css/news.css"/>
+<link rel="stylesheet" href="/css/credit.css"/>
 </head>
 <body>
 <a class="skip" href="#content">Skip to the newspaper</a>
@@ -41,17 +42,18 @@
 
 <main id="content" tabindex="-1">
 <div class="wrap">
+<div id="announce" class="announce" hidden></div>
 <div class="paper">
   <div class="dateline" aria-label="Edition details">
     <span id="d-date">—</span><span id="d-vol">Vol. 1</span><span class="hide-sm">Free Digital Edition</span><span class="hide-sm">Cyber Safety · India</span>
-    <span class="sp"></span><span>Helpline <b>1930</b></span>
+    <span class="sp"></span><span>Helpline <b id="d-help">1930</b></span>
   </div>
   <div class="masthead">
     <img class="m-logo" src="/favicon.png" alt=""/>
     <div class="m-title">
       <p class="m-kicker">Cyber Crime · Security · AI · Quantum</p>
-      <h1>The Tech Guardians Times</h1>
-      <p class="m-sub">Top 20 stories every day, in simple language — by Tech Guardians</p>
+      <h1 id="m-h1">The Tech Guardians Times</h1>
+      <p class="m-sub" id="m-sub">Top 20 stories every day, in simple language — by Tech Guardians</p>
     </div>
     <div class="m-box"><b>Report cyber fraud</b><span>Call <strong>1930</strong><br/>cybercrime.gov.in</span></div>
   </div>
@@ -113,6 +115,7 @@
     <div><h3>Sections</h3><a href="#front" data-view="front">Cyber Crime &amp; Fraud</a><a href="#front" data-view="front">Cyber Security</a><a href="#front" data-view="front">AI &amp; Security</a><a href="#front" data-view="front">Quantum Security</a></div>
     <div id="helpline"><h3>Get help</h3><span>Cyber fraud helpline: <b>1930</b></span><a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a><a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a></div>
   </div>
+  <div class="wrap credit-wrap" id="credit-wrap"><div class="credit"><span class="c-ring"><img src="/img/rj-nehra.jpg" alt="RJ Nehra"/></span><div class="c-txt"><small id="c-note">Designed &amp; developed by</small><b id="c-name">RJ Nehra</b><span class="c-chip" id="c-title">🛡 Master in Cyber Security</span></div></div></div>
   <div class="wrap foot-bottom"><span>© The Tech Guardians Times. Stories link to their original publishers. AI-written text can contain mistakes.</span><span><a href="#archive" data-view="archive">Album</a></span></div>
 </footer>
 

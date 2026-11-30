@@ -9,6 +9,18 @@ A fully SEPARATE daily digital newspaper (own domain or sub-domain, e.g. news.yo
  - Live Wire: all live headlines with search and desks
  - Installable app (PWA) with offline page
 
+ADMIN PANEL  ->  https://news.YOURDOMAIN/admin/
+ - First sign-in:  user name  admin   and the TEMPORARY password given to you in the chat message with this package.
+   You are forced to choose your own new password at once (12+ characters, a-z, A-Z, 0-9). The temporary password stops working after that.
+ - Dashboard: today's edition status, AI status, last cron run (+ the exact cron command for your server), server health, one-click "Write today's edition now".
+ - Editions: open any edition and edit every story (headline, Hindi headline, text, why it matters, what to do, section, links, picture), reorder, make lead, hide, delete, add your own story, delete an edition.
+ - AI setup: add / remove AI providers (Gemini, Groq, OpenAI, Claude, OpenRouter, Mistral, DeepSeek), paste keys (never shown again), Test button.
+ - News sources: switch built-in sources on/off, add your own RSS feeds.
+ - Site & footer: newspaper name, tagline, announcement bar, WhatsApp link, helpline, footer credit (RJ Nehra - Master in Cyber Security), stories per edition, AI on/off, Hindi on/off,
+   your own AI instructions, block words, your own daily cyber tips.
+ - Security & backup: change password, download a full backup zip, sign-in/activity log. Wrong passwords: 8 tries per 15 minutes per address, then blocked.
+ - Keep the /admin/ address private. Cloudflare in front of the site is a good extra layer.
+
 HOW THE AI PART WORKS (honest notes)
  - The first visitor of the day (or your cron job) starts today's edition. It takes about 1-3 minutes; visitors see yesterday's edition meanwhile.
  - AI is told to use ONLY the facts in the published report and to link to the source. AI can still make mistakes, so the paper says
@@ -22,7 +34,7 @@ DEPLOY ON HOSTINGER
    -> destination = that same folder). Never use Move/Copy -> Replace on folders. Delete the zip afterwards.
 4. Make api/data writable (permission 755, or 775 if nothing saves).
 5. (Optional) js/config.js: change the WhatsApp support link. This website does not link to any other website of yours - it is fully separate.
-5b. AI key: copy your main website's  api/data/ai-config.json  into this site's api/data/ folder (same format).
+5b. AI key (or simply paste it later in /admin/ -> AI setup): copy your main website's  api/data/ai-config.json  into this site's api/data/ folder (same format).
    Or create api/data/ai-config.json from api/ai-config.sample.json (fill the model id and your free API key from aistudio.google.com or console.groq.com).
    Keys never reach browsers (api/data is blocked from the web).
 6. Open https://news.YOURDOMAIN  -> the first edition appears in a minute or two.

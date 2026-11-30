@@ -180,3 +180,8 @@ main{padding:22px 0 46px;outline:0}
   #print-area{display:block!important}
   #print-area .sheet{zoom:1.418;break-after:page;page-break-after:always;margin:0;background:#fff;color:#000;--paper:#fff;--ink:#000;--ink2:#444;--rule:#000;--paper-line:#bbb;--accent:#8b1a1a}
 }
+
+.announce{background:linear-gradient(90deg,#0b2a4a,#0a4a6e);color:#fff;border:1px solid #1b4f7a;border-radius:8px;padding:9px 16px;margin-bottom:12px;font:600 14px Inter,sans-serif;text-align:center}.announce[hidden]{display:none}
+.site-foot .credit-wrap{padding:22px 16px 0}
+.no-hindi .hi{display:none!important}
+.foot-grid a.brand{display:flex;padding:0}

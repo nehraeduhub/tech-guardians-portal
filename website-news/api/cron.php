@@ -8,6 +8,13 @@ $_SERVER['REQUEST_METHOD'] = 'GET';
 require_once __DIR__ . '/edition-lib.php';
 
 @set_time_limit(600);
+ob_start();
+register_shutdown_function(function () { // the last run is shown in /admin/
+    $msg = trim((string)ob_get_contents());
+    while (ob_get_level() > 0) @ob_end_clean();
+    @file_put_contents(TG_DATA_DIR . '/cron-last.json', json_encode(['at' => gmdate('c'), 'message' => $msg]));
+    echo $msg === '' ? '' : $msg . "\n";
+});
 $force = in_array('force', $argv ?? [], true);
 $today = tg_ed_today();
 $cur = tg_ed_read($today);

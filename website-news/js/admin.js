@@ -1,0 +1,207 @@
+/* Times Admin - manage the whole newspaper. No inline scripts (strict CSP). */
+(function () {
+  'use strict';
+  const app = document.getElementById('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SEC = { crime: 'Cyber Crime & Fraud', security: 'Cyber Security', ai: 'AI & Security', alert: 'Alerts & Vulnerabilities', quantum: 'Quantum Security' };
+  const S = { tab: 'dash', mustChange: false, ed: null, dates: [], today: '', site: null, ai: null, src: null, toastT: 0 };
+
+  /* ---------- api ---------- */
+  async function api(action, body) {
+    const opt = { credentials: 'same-origin', cache: 'no-store' };
+    if (body !== undefined) { opt.method = 'POST'; opt.headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'tgn-admin' }; opt.body = JSON.stringify(body); }
+    const r = await fetch('/api/admin.php?action=' + action, opt);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || 'Request failed (' + r.status + ')'); e.status = r.status; throw e; }
+    return d;
+  }
+  function toast(msg, bad) {
+    let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+    t.className = 'toast' + (bad ? ' err' : ''); t.textContent = msg; t.hidden = false; clearTimeout(S.toastT); S.toastT = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+  const run = async (fn, okMsg) => { try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { if (e.status === 401) { start(); return; } toast(e.message, true); } };
+  const val = (id) => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const chk = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
+  const fmt = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+
+  /* ---------- entry ---------- */
+  async function start() {
+    try { const me = await api('me'); if (!me.admin) return loginView(); S.mustChange = me.mustChange; if (me.mustChange) return changePwView(true); shell(); } catch (e) { app.innerHTML = '<p class="boot">The admin API could not be reached.</p>'; }
+  }
+  function loginView(msg) {
+    app.innerHTML = '<div class="login"><div class="brand" style="margin-bottom:16px"><img src="/favicon.png" alt=""/><span>Times Admin<small>The Tech Guardians Times</small></span></div><form class="card" id="f-login" autocomplete="on"><h2>Sign in</h2>' +
+      '<label for="u">User name</label><input id="u" type="text" autocomplete="username" value="admin" required/><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required/>' +
+      '<p class="bad" id="le">' + esc(msg || '') + '</p><button class="btn" type="submit">Sign in</button></form><p class="mut">Too many wrong tries block this address for 15 minutes.</p></div>';
+    document.getElementById('f-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try { const d = await api('login', { username: val('u'), password: val('p') }); S.mustChange = d.mustChange; if (d.mustChange) changePwView(true); else shell(); } catch (er) { document.getElementById('le').textContent = er.message; }
+    });
+  }
+  function changePwView(forced, target) {
+    const form = '<form class="card" id="f-pw"><h2>' + (forced ? 'Choose your own password' : 'Change password') + '</h2>' + (forced ? '<p class="warn">You signed in with the temporary password. Set a new one now.</p>' : '') +
+      '<label for="c">Current password</label><input id="c" type="password" autocomplete="current-password" required/><label for="n">New password (12+ characters, a-z, A-Z, 0-9)</label><input id="n" type="password" autocomplete="new-password" required/>' +
+      '<label for="n2">New password again</label><input id="n2" type="password" autocomplete="new-password" required/><p class="bad" id="pe"></p><button class="btn" type="submit">Save new password</button></form>';
+    if (forced) app.innerHTML = '<div class="login">' + form + '</div>'; else target.innerHTML = form;
+    document.getElementById('f-pw').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (val('n') !== val('n2')) { document.getElementById('pe').textContent = 'The two new passwords do not match.'; return; }
+      try { await api('change_password', { current: val('c'), next: val('n') }); toast('Password changed.'); S.mustChange = false; shell(); } catch (er) { document.getElementById('pe').textContent = er.message; }
+    });
+  }
+
+  /* ---------- shell ---------- */
+  const TABS = [['dash', '📊 Dashboard'], ['eds', '📰 Editions'], ['ai', '🤖 AI setup'], ['src', '📡 News sources'], ['site', '🎨 Site & footer'], ['sec', '🔐 Security & backup']];
+  function shell() {
+    app.innerHTML = '<div class="top"><div class="brand"><img src="/favicon.png" alt=""/><span>Times Admin<small>Manage the newspaper</small></span></div><span class="sp"></span><a class="btn ghost sm" href="/" target="_blank" rel="noopener">View paper ↗</a><button class="btn ghost sm" id="out" type="button">Sign out</button></div>' +
+      '<div class="shell"><nav class="nav" id="nav">' + TABS.map((t) => '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav><main id="panel"></main></div>';
+    document.getElementById('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+    document.getElementById('panel').addEventListener('click', (e) => { if (S.tab === 'ai') aiClick(e); else if (S.tab === 'eds') onStory(e); });
+    document.getElementById('out').addEventListener('click', async () => { await api('logout', {}).catch(() => {}); start(); });
+    go(S.tab);
+  }
+  function go(t) {
+    S.tab = t; document.querySelectorAll('#nav [data-tab]').forEach((b) => (b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    ({ dash, eds, ai, src, site, sec }[t])();
+  }
+  const panel = () => document.getElementById('panel');
+  const loading = () => { panel().innerHTML = '<p class="mut">Loading…</p>'; };
+
+  /* ---------- dashboard ---------- */
+  async function dash() {
+    loading(); const d = await run(() => api('dashboard')); if (!d) return;
+    const e = d.todayEdition; const ok = (b) => (b ? '<span class="ok">✔ OK</span>' : '<span class="bad">✘ Problem</span>');
+    panel().innerHTML = '<h1>Dashboard</h1><p class="mut">Today (India): ' + esc(d.today) + '</p>' +
+      '<div class="grid g4"><div class="card stat"><b>' + (e ? 'Published' : 'Not yet') + '</b><span>Today’s edition' + (e ? ' · No. ' + e.no + ' · ' + e.stories + ' stories' : '') + '</span></div>' +
+      '<div class="card stat"><b>' + (e ? (e.ai ? e.aiCount + ' AI' : 'No AI') : '—') + '</b><span>stories written by AI today</span></div><div class="card stat"><b>' + d.editions + '</b><span>editions in the album</span></div>' +
+      '<div class="card stat"><b>' + d.aiProviders + '</b><span>AI providers ready' + (d.aiEnabled ? '' : ' (AI switched off)') + '</span></div></div>' +
+      '<div class="card"><h2>Actions</h2><div class="row"><button class="btn" id="mk">⚡ Write today’s edition now (AI)</button><button class="btn ghost" id="cc">Refresh news now</button></div><p class="mut" id="mkm">Writing takes 1–3 minutes in the background. Come back to Editions to check.</p></div>' +
+      '<div class="card"><h2>Daily cron job</h2><p class="mut">Last run: ' + (d.cron ? esc(fmt(d.cron.at)) + ' — ' + esc(d.cron.message || '') : 'never (set up the cron job in hPanel)') + '</p><p class="mut">Command for hPanel → Advanced → Cron Jobs (once a day, 6–8 AM India time):</p><code class="code">' + esc(d.cronCommand) + '</code></div>' +
+      '<div class="card"><h2>Server health</h2><table><tr><td>PHP ' + esc(d.php) + '</td><td>' + ok(true) + '</td></tr><tr><td>curl (needed to fetch news and call AI)</td><td>' + ok(d.curl) + '</td></tr><tr><td>Folder api/data writable</td><td>' + ok(d.writable) + '</td></tr><tr><td>Zip (for backups)</td><td>' + ok(d.zip) + '</td></tr><tr><td>HTTPS</td><td>' + ok(d.https) + '</td></tr></table></div>' +
+      '<div class="card"><h2>Recent admin activity</h2><table>' + d.log.map((r) => '<tr><td>' + esc(fmt(r.t)) + '</td><td>' + esc(r.ip) + '</td><td>' + esc(r.what) + '</td></tr>').join('') + '</table></div>';
+    document.getElementById('mk').addEventListener('click', () => run(async () => { await api('edition_make', {}); document.getElementById('mkm').textContent = 'Started. Check Editions in 1–3 minutes.'; }, 'Started'));
+    document.getElementById('cc').addEventListener('click', () => run(() => api('cache_clear', {}), 'News will be fetched fresh'));
+  }
+
+  /* ---------- editions ---------- */
+  async function eds() {
+    loading(); const d = await run(() => api('editions')); if (!d) return; S.dates = d.dates; S.today = d.today;
+    panel().innerHTML = '<h1>Editions</h1><p class="mut">Edit any edition: headlines, text, order, hide or delete stories. The first story is the lead.</p><div class="card"><div class="dates" id="dates">' +
+      (S.dates.length ? S.dates.map((x) => '<button type="button" data-date="' + esc(x.date) + '">' + esc(x.date) + (x.ai ? ' · AI' : '') + '</button>').join('') : '<span class="mut">No editions yet. Use “Write today’s edition now” on the Dashboard.</span>') + '</div></div><div id="ed"></div>';
+    document.getElementById('dates').addEventListener('click', (e) => { const b = e.target.closest('[data-date]'); if (b) openEd(b.dataset.date); });
+    if (S.dates[0]) openEd(S.ed ? S.ed.date : S.dates[0].date);
+  }
+  async function openEd(date) {
+    const d = await run(() => api('edition&date=' + encodeURIComponent(date))); if (!d) return; S.ed = d.edition;
+    document.querySelectorAll('#dates [data-date]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.date === date))); drawEd();
+  }
+  function storyForm(s, i, n) {
+    return '<div class="story' + (s.hidden ? ' hid' : '') + '" data-i="' + i + '"><div class="head"><b>#' + (i + 1) + (i === 0 ? ' · LEAD' : '') + '</b><span class="pill">' + esc(s.source || 'manual') + '</span>' + (s.ai ? '<span class="pill ok">AI</span>' : '') +
+      '<span class="sp"></span><button class="btn ghost sm" data-act="up">↑</button><button class="btn ghost sm" data-act="down">↓</button><button class="btn ghost sm" data-act="lead">Make lead</button><button class="btn ghost sm" data-act="hide">' + (s.hidden ? 'Show' : 'Hide') + '</button><button class="btn red sm" data-act="del">Delete</button></div>' +
+      '<label>Headline</label><input type="text" data-f="headline" value="' + esc(s.headline) + '"/><label>Hindi headline</label><input type="text" data-f="hindi" value="' + esc(s.hindi) + '"/>' +
+      '<label>Standfirst (one line)</label><input type="text" data-f="standfirst" value="' + esc(s.standfirst) + '"/><label>Story text (blank line between paragraphs)</label><textarea data-f="body" rows="6">' + esc(s.body) + '</textarea>' +
+      '<div class="grid g2"><div><label>Why it matters</label><textarea data-f="why" rows="2">' + esc(s.why) + '</textarea></div><div><label>What you can do</label><textarea data-f="action" rows="2">' + esc(s.action) + '</textarea></div></div>' +
+      '<div class="grid g2"><div><label>Section</label><select data-f="section">' + Object.keys(SEC).map((k) => '<option value="' + k + '"' + (s.section === k ? ' selected' : '') + '>' + SEC[k] + '</option>').join('') + '</select></div><div><label>Source name</label><input type="text" data-f="source" value="' + esc(s.source) + '"/></div></div>' +
+      '<div class="grid g2"><div><label>Original report link</label><input type="url" data-f="url" value="' + esc(s.url) + '"/></div><div><label>Picture link (optional)</label><input type="url" data-f="image" value="' + esc(s.image) + '"/></div></div></div>';
+  }
+  function collect() {
+    document.querySelectorAll('#ed .story').forEach((box) => { const s = S.ed.stories[+box.dataset.i]; if (!s) return; box.querySelectorAll('[data-f]').forEach((f) => { s[f.dataset.f] = f.value; }); });
+  }
+  function drawEd() {
+    const e = S.ed; const box = document.getElementById('ed');
+    box.innerHTML = '<div class="card"><div class="row"><h2 style="margin:0">Edition ' + esc(e.date) + ' · No. ' + e.no + '</h2><span class="sp"></span><button class="btn" id="sv">Save changes</button><button class="btn ghost" id="ad">+ Add story</button><button class="btn red" id="dl">Delete edition</button></div><p class="mut">' + e.stories.length + ' stories' + (e.edited_at ? ' · last edited ' + esc(fmt(e.edited_at)) : '') + (e.date === S.today ? '' : '') + '</p></div>' + e.stories.map((s, i) => storyForm(s, i, e.stories.length)).join('');
+    document.getElementById('sv').addEventListener('click', () => { collect(); run(async () => { const d = await api('edition_save', { edition: S.ed }); S.ed = d.edition; drawEd(); }, 'Saved. The paper is updated.'); });
+    document.getElementById('ad').addEventListener('click', () => { collect(); S.ed.stories.push({ headline: 'New story', hindi: '', standfirst: '', body: '', why: '', action: '', section: 'security', source: 'Tech Guardians', url: '', image: '', date: '', severity: '', hidden: false, ai: false }); drawEd(); });
+    document.getElementById('dl').addEventListener('click', () => { if (confirm('Delete the edition of ' + e.date + ' from the album? This cannot be undone.')) run(async () => { await api('edition_delete', { date: e.date }); S.ed = null; eds(); }, 'Deleted'); });
+  }
+  function onStory(ev) {
+    const b = ev.target.closest('[data-act]'); if (!b) return; const box = b.closest('.story'); if (!box || !S.ed) return; const i = +box.dataset.i; collect(); const a = S.ed.stories; const act = b.dataset.act;
+    if (act === 'up' && i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]];
+    else if (act === 'down' && i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]];
+    else if (act === 'lead') a.unshift(a.splice(i, 1)[0]);
+    else if (act === 'hide') a[i].hidden = !a[i].hidden;
+    else if (act === 'del') { if (!confirm('Delete this story?')) return; a.splice(i, 1); }
+    drawEd();
+  }
+
+  /* ---------- AI ---------- */
+  async function ai() {
+    loading(); const d = await run(() => api('ai')); if (!d) return; S.ai = d; drawAi();
+  }
+  function drawAi() {
+    const d = S.ai;
+    panel().innerHTML = '<h1>AI setup</h1><p class="mut">The AI desk rewrites the top stories each day. Add one or more providers; they are tried in order. Keys are stored on your server only and never shown again.</p>' +
+      d.providers.map((p, i) => '<div class="card" data-p="' + i + '"><div class="row"><h2 style="margin:0">Provider ' + (i + 1) + '</h2><span class="sp"></span><label class="chk" style="margin:0"><input type="checkbox" data-f="enabled"' + (p.enabled ? ' checked' : '') + '/> On</label><button class="btn ghost sm" data-act="test">Test</button><button class="btn red sm" data-act="rm">Remove</button></div>' +
+        '<div class="grid g2"><div><label>Kind</label><select data-f="type"><option value="gemini"' + (p.type === 'gemini' ? ' selected' : '') + '>Google Gemini</option><option value="openai"' + (p.type === 'openai' ? ' selected' : '') + '>OpenAI-compatible (Groq, OpenAI, OpenRouter, Mistral, DeepSeek…)</option><option value="anthropic"' + (p.type === 'anthropic' ? ' selected' : '') + '>Anthropic Claude</option></select></div>' +
+        '<div><label>Address (https://…)</label><input type="url" data-f="baseUrl" value="' + esc(p.baseUrl) + '"/></div><div><label>Model id</label><input type="text" data-f="model" value="' + esc(p.model) + '"/></div>' +
+        '<div><label>API key ' + (p.hasKey ? '(saved, ends in ' + esc(p.keyEnd) + ' — leave empty to keep)' : '(not saved yet)') + '</label><input type="password" data-f="apiKey" autocomplete="off" placeholder="paste key"/></div></div><p class="mut" id="t' + i + '"></p></div>').join('') +
+      '<div class="card"><div class="row"><select id="preset"><option value="">Add a provider…</option>' + Object.keys(d.presets).map((k) => '<option value="' + k + '">' + k + '</option>').join('') + '<option value="custom">custom</option></select><button class="btn" id="save">Save providers</button></div><p class="mut">Free keys: aistudio.google.com (Gemini) or console.groq.com (Groq). Model id: copy the current model name from the provider’s model list.</p></div>';
+    document.getElementById('preset').addEventListener('change', (e) => { const k = e.target.value; if (!k) return; collectAi(); const pr = d.presets[k] || { type: 'openai', baseUrl: '' }; d.providers.push({ id: 'p' + (Date.now() % 100000), type: pr.type, baseUrl: pr.baseUrl, model: '', enabled: true, hasKey: false, keyEnd: '' }); drawAi(); });
+    document.getElementById('save').addEventListener('click', () => { collectAi(); run(async () => { const r = await api('ai_save', { providers: d.providers }); d.providers = r.providers; drawAi(); }, 'Saved'); });
+  }
+  function collectAi() { S.ai.providers.forEach((p, i) => { const c = document.querySelector('[data-p="' + i + '"]'); if (!c) return; c.querySelectorAll('[data-f]').forEach((f) => { p[f.dataset.f] = f.type === 'checkbox' ? f.checked : f.value; }); }); }
+  function aiClick(ev) {
+    const b = ev.target.closest('[data-act]'); const c = ev.target.closest('[data-p]'); if (!b || !c || S.tab !== 'ai') return; const i = +c.dataset.p;
+    if (b.dataset.act === 'rm') { collectAi(); S.ai.providers.splice(i, 1); drawAi(); }
+    if (b.dataset.act === 'test') { collectAi(); const el = document.getElementById('t' + i); el.textContent = 'Testing… (save first if you changed anything)'; run(async () => { const r = await api('ai_test', { id: S.ai.providers[i].id }); el.innerHTML = r.ok ? '<span class="ok">✔ Works: ' + esc(r.reply) + '</span>' : '<span class="bad">✘ ' + esc(r.error) + '</span>'; }); }
+  }
+
+  /* ---------- sources ---------- */
+  async function src() {
+    loading(); const d = await run(() => api('sources')); if (!d) return; S.src = d; drawSrc();
+  }
+  function drawSrc() {
+    const d = S.src; const off = new Set(d.disabled);
+    const grp = (f) => d.builtin.filter((s) => s.feed === f).map((s) => '<label class="chk"><input type="checkbox" data-b="' + esc(s.feed + '|' + s.url) + '"' + (off.has(s.feed + '|' + s.url) ? '' : ' checked') + '/> ' + esc(s.name) + (s.category ? ' <span class="mut">· ' + esc(s.category) + '</span>' : '') + '</label>').join('');
+    panel().innerHTML = '<h1>News sources</h1><p class="mut">Switch built-in sources on or off and add your own RSS/Atom feeds. Only cyber security, fraud, crime, AI-security and quantum-security stories pass the topic filter.</p>' +
+      '<div class="grid g2"><div class="card"><h2>🌍 Global</h2>' + grp('global') + '</div><div class="card"><h2>🇮🇳 India</h2>' + grp('india') + '</div></div>' +
+      '<div class="card"><h2>Your own feeds</h2><div id="cust">' + d.custom.map((c, i) => custRow(c, i)).join('') + '</div><div class="row"><button class="btn ghost" id="addc">+ Add feed</button><button class="btn" id="sv">Save sources</button></div></div>';
+    document.getElementById('addc').addEventListener('click', () => { collectSrc(); d.custom.push({ feed: 'global', url: '', name: '', category: '', enabled: true }); drawSrc(); });
+    document.getElementById('sv').addEventListener('click', () => { collectSrc(); run(() => api('sources_save', { disabled: d.disabled, custom: d.custom.filter((c) => c.url) }), 'Saved. Fresh news will be fetched.'); });
+    document.getElementById('cust').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) { collectSrc(); d.custom.splice(+b.dataset.rm, 1); drawSrc(); } });
+  }
+  const custRow = (c, i) => '<div class="grid g2" style="grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end;margin-bottom:8px" data-c="' + i + '"><div><label>Feed address</label><input type="url" data-f="url" value="' + esc(c.url) + '"/></div><div><label>Name</label><input type="text" data-f="name" value="' + esc(c.name) + '"/></div><div><label>Desk</label><select data-f="feed"><option value="global"' + (c.feed === 'global' ? ' selected' : '') + '>Global</option><option value="india"' + (c.feed === 'india' ? ' selected' : '') + '>India</option></select></div><div><label>Label</label><input type="text" data-f="category" value="' + esc(c.category) + '"/></div><button class="btn red sm" data-rm="' + i + '">×</button></div>';
+  function collectSrc() {
+    const d = S.src; d.disabled = []; document.querySelectorAll('[data-b]').forEach((cb) => { if (!cb.checked) d.disabled.push(cb.dataset.b); });
+    document.querySelectorAll('[data-c]').forEach((row) => { const c = d.custom[+row.dataset.c]; if (c) row.querySelectorAll('[data-f]').forEach((f) => { c[f.dataset.f] = f.value; }); });
+  }
+
+  /* ---------- site & footer ---------- */
+  async function site() {
+    loading(); const d = await run(() => api('site')); if (!d) return; S.site = d.site; drawSite();
+  }
+  function creditPrev() {
+    const c = S.site; return '<div class="credit-prev"><div class="credit"><span class="c-ring"><img src="/img/rj-nehra.jpg" alt=""/></span><div class="c-txt"><small>' + esc(c.creditNote) + '</small><b>' + esc(c.creditName) + '</b><span class="c-chip">🛡 ' + esc(c.creditTitle) + '</span></div></div></div>';
+  }
+  function drawSite() {
+    const c = S.site;
+    panel().innerHTML = '<h1>Site & footer</h1><div class="card"><h2>Paper</h2><div class="grid g2"><div><label for="s-title">Newspaper name</label><input id="s-title" type="text" value="' + esc(c.title) + '"/></div><div><label for="s-tag">Tagline</label><input id="s-tag" type="text" value="' + esc(c.tagline) + '"/></div>' +
+      '<div><label for="s-wa">WhatsApp link (https://…)</label><input id="s-wa" type="url" value="' + esc(c.whatsapp) + '"/></div><div><label for="s-hl">Helpline number shown</label><input id="s-hl" type="text" value="' + esc(c.helpline) + '"/></div></div>' +
+      '<label for="s-an">Announcement bar (shows above the paper; empty = hidden)</label><input id="s-an" type="text" value="' + esc(c.announcement) + '"/></div>' +
+      '<div class="card"><h2>Footer credit</h2><div class="grid g2"><div><label for="s-cn">Small line</label><input id="s-cn" type="text" value="' + esc(c.creditNote) + '"/></div><div><label for="s-cm">Name</label><input id="s-cm" type="text" value="' + esc(c.creditName) + '"/></div><div><label for="s-ct">Title</label><input id="s-ct" type="text" value="' + esc(c.creditTitle) + '"/></div></div><p class="mut">Preview (updates after Save):</p><div id="cp">' + creditPrev() + '</div></div>' +
+      '<div class="card"><h2>Daily edition</h2><div class="grid g2"><div><label for="s-n">Stories per edition (10–30)</label><input id="s-n" type="number" min="10" max="30" value="' + esc(c.stories) + '"/></div></div>' +
+      '<label class="chk"><input id="s-ai" type="checkbox"' + (c.aiEnabled ? ' checked' : '') + '/> Use AI to write the stories (off = short report summaries only)</label><label class="chk"><input id="s-hi" type="checkbox"' + (c.hindi ? ' checked' : '') + '/> Write a Hindi headline under each story</label>' +
+      '<label for="s-ex">Your instructions for the AI editor (tone, style…)</label><textarea id="s-ex" placeholder="Example: Use very simple words. Mention Indian laws only if the report does.">' + esc(c.extra) + '</textarea>' +
+      '<label for="s-bw">Block words — stories containing any of these are never used (comma separated)</label><input id="s-bw" type="text" value="' + esc((c.blockWords || []).join(', ')) + '"/></div>' +
+      '<div class="card"><h2>Cyber tips of the day</h2><p class="mut">Your tips join the daily rotation together with the built-in ones.</p><div id="tips">' + (c.tips || []).map((t, i) => tipRow(t, i)).join('') + '</div><button class="btn ghost" id="addt">+ Add tip</button></div>' +
+      '<button class="btn" id="sv">Save everything</button>';
+    document.getElementById('addt').addEventListener('click', () => { collectSite(); S.site.tips.push({ en: '', hi: '', tag: '' }); drawSite(); });
+    document.getElementById('tips').addEventListener('click', (e) => { const b = e.target.closest('[data-rt]'); if (b) { collectSite(); S.site.tips.splice(+b.dataset.rt, 1); drawSite(); } });
+    document.getElementById('sv').addEventListener('click', () => { collectSite(); run(async () => { await api('site_save', S.site); drawSite(); }, 'Saved'); });
+  }
+  const tipRow = (t, i) => '<div class="grid g2" data-t="' + i + '" style="grid-template-columns:2fr 2fr 1fr auto;align-items:end;margin-bottom:8px"><div><label>Tip (English)</label><textarea data-f="en" rows="2">' + esc(t.en) + '</textarea></div><div><label>Hindi / Hinglish</label><textarea data-f="hi" rows="2">' + esc(t.hi) + '</textarea></div><div><label>Topic</label><input type="text" data-f="tag" value="' + esc(t.tag || '') + '"/></div><button class="btn red sm" data-rt="' + i + '">×</button></div>';
+  function collectSite() {
+    const c = S.site; c.title = val('s-title'); c.tagline = val('s-tag'); c.whatsapp = val('s-wa'); c.helpline = val('s-hl'); c.announcement = val('s-an'); c.creditNote = val('s-cn'); c.creditName = val('s-cm'); c.creditTitle = val('s-ct');
+    c.stories = +val('s-n') || 20; c.aiEnabled = chk('s-ai'); c.hindi = chk('s-hi'); c.extra = val('s-ex'); c.blockWords = val('s-bw').split(',').map((x) => x.trim()).filter(Boolean);
+    document.querySelectorAll('[data-t]').forEach((row) => { const t = c.tips[+row.dataset.t]; if (t) row.querySelectorAll('[data-f]').forEach((f) => { t[f.dataset.f] = f.value; }); });
+  }
+
+  /* ---------- security & backup ---------- */
+  async function sec() {
+    loading(); const d = await run(() => api('log')); if (!d) return;
+    panel().innerHTML = '<h1>Security & backup</h1><div id="pwbox"></div><div class="card"><h2>Backup</h2><p class="mut">A zip with all editions, settings, AI keys and the album. Do this before every website update and keep it safe — it contains private data.</p><a class="btn" href="/api/admin.php?action=backup">⬇ Download backup</a></div>' +
+      '<div class="card"><h2>Sign-in and activity log</h2><table>' + d.rows.map((r) => '<tr><td>' + esc(fmt(r.t)) + '</td><td>' + esc(r.ip) + '</td><td>' + esc(r.what) + '</td></tr>').join('') + '</table></div>' +
+      '<div class="card"><h2>Tips</h2><ul class="mut"><li>Use a long unique password. Failed sign-ins are logged above.</li><li>Put Cloudflare in front of the site for extra protection against bots and attacks.</li><li>Never share the /admin/ link or your backup file.</li></ul></div>';
+    changePwView(false, document.getElementById('pwbox'));
+  }
+
+  start();
+})();

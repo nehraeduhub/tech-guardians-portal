@@ -104,11 +104,12 @@ $cfg = is_array($settings['tg_news_sources']['value'] ?? null) ? $settings['tg_n
 $disabled = array_flip(array_map('strval', (array)($cfg['disabled'] ?? [])));
 
 //   GET news.php?action=sources -> built-in source list for the admin page
-if (!defined('TG_NEWS_LIB') && ($_GET['action'] ?? '') === 'sources') {
+if (defined('TG_NEWS_LIB') ? (($GLOBALS['tg_news_want'] ?? '') === 'sources') : (($_GET['action'] ?? '') === 'sources')) {
     $list = [];
     foreach ($SOURCES as $f => $rows) {
         foreach ($rows as $s) $list[] = ['feed' => $f, 'url' => $s[0], 'name' => $s[1], 'category' => $s[2] === 'nvd' ? null : $s[2]];
     }
+    if (defined('TG_NEWS_LIB')) { $GLOBALS['tg_news_out'] = $list; return; }
     tg_json($list);
 }
 
@@ -206,6 +207,8 @@ function tg_parse_rss(string $xml, string $source, ?string $category, int $limit
         $desc = tg_match('/<description>([\s\S]*?)<\/description>/i', $block)
             ?: tg_match('/<summary[^>]*>([\s\S]*?)<\/summary>/i', $block)
             ?: tg_match('/<content[^>]*>([\s\S]*?)<\/content>/i', $block);
+        $blockWords = tg_site_cfg()['blockWords'];
+        if ($blockWords && preg_match('/' . implode('|', array_map(fn($w) => preg_quote((string)$w, '/'), $blockWords)) . '/iu', $title . ' ' . tg_decode(tg_match('/<description>([\\s\\S]*?)<\\/description>/i', $block)))) continue;
         // Only cyber security, fraud, crime, AI attacks/updates and quantum security. General news feeds,
         // Google News searches and any feed you add yourself must match the topic words.
         if (!in_array($source, TG_NEWS_SECURITY_SOURCES, true) || in_array($category, ['India', 'Technology', 'Policy & Privacy', 'Enterprise Cyber', 'CISO / Security'], true)) {

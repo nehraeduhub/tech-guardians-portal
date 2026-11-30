@@ -20,7 +20,7 @@ RewriteRule ^(robots\.txt|\.well-known/security\.txt)$ - [L]
 # Hidden files, data, internals, source and backup files are never served.
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 RewriteRule ^api/(data)(/|$) - [F,L]
-RewriteRule ^api/(config|lib|ai-lib|edition-lib|cron)\.php$ - [F,L,NC]
+RewriteRule ^api/(config|lib|ai-lib|admin-lib|edition-lib|cron)\.php$ - [F,L,NC]
 RewriteRule ^api/[^/]+\.json$ - [F,L,NC]
 RewriteRule \.(bak|backup|old|orig|sql|log|jsonl|sh|ini|env|map|md|lock|txt)$ - [F,L,NC]
 
@@ -47,6 +47,9 @@ ErrorDocument 404 /index.html
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests"
   Header always unset X-Powered-By
+  <FilesMatch "^(admin\.php|site\.php)$">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </FilesMatch>
   <FilesMatch "\.(js|css|png|jpe?g|webp|svg|woff2?)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

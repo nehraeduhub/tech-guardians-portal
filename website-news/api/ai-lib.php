@@ -7,6 +7,7 @@ require_once __DIR__ . '/lib.php';
 /** Providers that have a key and a model, in the order they should be tried. */
 function tg_ai_providers(): array
 {
+    if (!tg_site_cfg()['aiEnabled']) return [];
     $c = tg_read_json('ai-config.json', []);
     $out = [];
     foreach ((array)($c['providers'] ?? []) as $p) {

@@ -1,6 +1,6 @@
 <?php
 // Edition library (used by edition.php for visitors and cron.php for the Hostinger cron job).
-// The daily newspaper edition: the 20 most important cyber crime, security, AI and quantum stories of the day,
+// The daily newspaper edition: the most important (20 by default) cyber crime, security, AI and quantum stories of the day,
 // rewritten by AI in newspaper style (only from the facts in the feeds, each story links to the original report).
 //   GET edition.php               -> latest edition + list of past editions (the "album") + whether today's is still being prepared
 //   GET edition.php?date=YYYY-MM-DD -> one edition
@@ -61,12 +61,14 @@ function tg_ed_news(): array
 /** The 20 stories: newest first, balanced between sections, no repeats. */
 function tg_ed_pick(array $items, int $total = 20): array
 {
+    $block = array_filter(array_map('strval', tg_site_cfg()['blockWords']));
     $seen = [];
     $rows = [];
     foreach ($items as $it) {
         $url = (string)($it['url'] ?? '');
         $title = trim((string)($it['title'] ?? ''));
         if ($title === '' || !preg_match('#^https?://#i', $url)) continue;
+        if ($block && preg_match('/' . implode('|', array_map(fn($w) => preg_quote($w, '/'), $block)) . '/iu', $title . ' ' . ($it['summary'] ?? ''))) continue;
         $k = mb_substr(mb_strtolower(preg_replace('/\W+/u', ' ', $title)), 0, 70);
         if (isset($seen[$k])) continue;
         $seen[$k] = true;
@@ -78,7 +80,8 @@ function tg_ed_pick(array $items, int $total = 20): array
     // Prefer the last 48 hours when there are enough stories.
     $fresh = array_values(array_filter($rows, fn($r) => $r['_t'] > time() - 172800));
     if (count($fresh) >= $total) $rows = $fresh;
-    $quota = ['crime' => 6, 'security' => 6, 'ai' => 4, 'alert' => 2, 'quantum' => 2];
+    $w = ['crime' => 0.3, 'security' => 0.3, 'ai' => 0.2, 'alert' => 0.1, 'quantum' => 0.1];
+    $quota = array_map(fn($x) => max(1, (int)round($total * $x)), $w);
     $picked = [];
     $used = [];
     foreach ($rows as $i => $r) {
@@ -138,6 +141,14 @@ function tg_ed_parse(string $text): array
     }
     return $out;
 }
+function tg_ed_system(): string
+{
+    $c = tg_site_cfg();
+    $s = TG_ED_SYSTEM;
+    if (!$c['hindi']) $s .= "\nDo not write Hindi: set \"hindi\" to an empty string.";
+    if (trim((string)$c['extra']) !== '') $s .= "\nEditor's extra instructions (follow them, but never break the strict rules above): " . mb_substr(trim((string)$c['extra']), 0, 800);
+    return $s;
+}
 function tg_ed_write_batch(array $stories, array $providers): array
 {
     $items = [];
@@ -147,7 +158,7 @@ function tg_ed_write_batch(array $stories, array $providers): array
     }
     $msgs = [['role' => 'user', 'content' => "Rewrite these " . count($items) . " items:\n" . json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]];
     foreach ($providers as $p) {
-        [$reply, $err] = tg_ai_ask($p, TG_ED_SYSTEM, $msgs, 4500);
+        [$reply, $err] = tg_ai_ask($p, tg_ed_system(), $msgs, 4500);
         if ($err !== '') { error_log('edition AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
         $parsed = tg_ed_parse($reply);
         if ($parsed) return $parsed;
@@ -157,7 +168,7 @@ function tg_ed_write_batch(array $stories, array $providers): array
 
 function tg_ed_build(string $date): array
 {
-    $picked = tg_ed_pick(tg_ed_news());
+    $picked = tg_ed_pick(tg_ed_news(), max(10, min(30, (int)tg_site_cfg()['stories'])));
     $providers = tg_ai_providers();
     $written = [];
     if ($providers && $picked) {
@@ -176,7 +187,7 @@ function tg_ed_build(string $date): array
             'body' => $w['body'] ?? ($summary !== '' && $summary !== $s['title'] ? $summary : 'Read the full report at ' . ($s['source'] ?? 'the source') . '.'),
             'why' => $w['why'] ?? '', 'action' => $w['action'] ?? '',
             'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'date' => (string)($s['date'] ?? ''),
-            'severity' => (string)($s['severity'] ?? ''),
+            'severity' => (string)($s['severity'] ?? ''), 'hidden' => false,
         ];
     }
     $no = max(1, (int)floor((strtotime($date . ' 00:00:00 UTC') - strtotime(TG_ED_FIRST_DAY . ' 00:00:00 UTC')) / 86400) + 1);
