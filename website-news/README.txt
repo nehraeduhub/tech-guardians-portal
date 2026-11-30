@@ -1,6 +1,6 @@
 THE TECH GUARDIANS TIMES - separate newspaper website
 =====================================================
-A daily digital newspaper (own sub-domain, e.g. news.yourdomain.com) with the main Tech Guardians header and footer:
+A fully SEPARATE daily digital newspaper (own domain or sub-domain, e.g. news.yourdomain.com), same look as Tech Guardians, no links to your main site:
  - Front Page: top story + sections (Cyber Crime & Fraud, Cyber Security, AI & Security, Alerts, Quantum), tip of the day, 1930 helpline
  - TOP 20 STORIES every day, rewritten by AI in newspaper style (simple English + Hindi headline, "Why it matters", "What to do"),
    each linking to the original publisher
@@ -21,17 +21,30 @@ DEPLOY ON HOSTINGER
 3. File Manager (Show hidden files ON): open the sub-domain folder. Upload "website-news.zip" INTO that folder and Extract there (right-click -> Extract
    -> destination = that same folder). Never use Move/Copy -> Replace on folders. Delete the zip afterwards.
 4. Make api/data writable (permission 755, or 775 if nothing saves).
-5. Edit js/config.js: mainSite = your main website address (menu and footer links use it).
-6. AI key: copy your main website's  api/data/ai-config.json  into this site's api/data/ folder (same format).
+5. (Optional) js/config.js: change the WhatsApp support link. This website does not link to any other website of yours - it is fully separate.
+5b. AI key: copy your main website's  api/data/ai-config.json  into this site's api/data/ folder (same format).
    Or create api/data/ai-config.json from api/ai-config.sample.json (fill the model id and your free API key from aistudio.google.com or console.groq.com).
    Keys never reach browsers (api/data is blocked from the web).
-7. Open https://news.YOURDOMAIN  -> the first edition appears in a minute or two.
+6. Open https://news.YOURDOMAIN  -> the first edition appears in a minute or two.
 
-OPTIONAL: PUBLISH AT A FIXED TIME (so nobody waits)
- - Edit api/config.php: set  const TG_CRON_KEY = 'a-long-random-text';
- - hPanel -> Advanced -> Cron Jobs -> add (daily, e.g. 06:00):
-       curl -s "https://news.YOURDOMAIN/api/edition.php?make=1&key=a-long-random-text" >/dev/null
-   (add &force=1 to rebuild today's edition after you add an AI key)
+SET UP THE DAILY CRON JOB (so the new edition is ready every morning)  <- recommended
+ 1. hPanel -> Websites -> Manage (your news sub-domain) -> Advanced -> Cron Jobs.
+ 2. Find your folder path: File Manager -> right-click the sub-domain folder -> the path is shown (looks like
+        /home/u123456789/domains/news.yourdomain.com/public_html      or      /home/u123456789/public_html/news )
+    Hostinger's Cron Jobs page also shows the same /home/uXXXXXXXXX/ prefix as an example.
+ 3. Add a new cron job:
+        Type: PHP     (if only a "Command" box exists, use the full command below)
+        Command / file: /home/u123456789/domains/news.yourdomain.com/public_html/api/cron.php
+        Schedule: once a day at 06:00   (minute 0, hour 6, every day, every month, every weekday)
+    Full command form:   php /home/u123456789/domains/news.yourdomain.com/public_html/api/cron.php
+    (replace the path with YOUR path; the file is api/cron.php inside the news site)
+ 4. The cron page shows the server time zone. Edition dates are always India time, so pick any hour between 06:00 and 08:00 India time.
+ 5. Optional second run in the evening (e.g. 18:00) is safe: it only rebuilds if the morning edition had no AI text.
+ 6. Test it once: click "Run now" if offered (or set the time 2 minutes ahead). Then open the site: a new edition appears.
+    The cron job prints a line such as  "Edition 2026-12-01 published: 20 stories, 20 written by AI."
+    If it says "AI request failed - check ai-config.json": the key or model id in api/data/ai-config.json is wrong. If it says "Not enough stories": ask Hostinger support to enable curl / outbound internet.
+ 7. To rebuild today's edition by hand after adding an AI key: command  php .../api/cron.php force
+ (No cron? The first visitor of the day also starts the edition automatically; it just takes 1-3 minutes.)
 
 IF NEWS DOES NOT LOAD: check PHP version, that api/data is writable, and that the sub-domain has SSL. Open /api/news.php?feed=global in the browser: it should show JSON.
 EXTRA SAFETY (optional): Cloudflare in front; then create an empty file api/data/behind-cloudflare so visitor IPs are read correctly.

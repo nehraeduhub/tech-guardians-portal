@@ -96,7 +96,7 @@
     const side = tipHtml() +
       '<div class="side-box dark"><h5>🚨 Citizen’s helpline</h5><p><b style="font-size:30px;font-family:\'Playfair Display\',serif">1930</b></p><p>Lost money to online fraud? Call within the first hour and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>. Keep screenshots and transaction IDs.</p></div>' +
       '<div class="side-box"><h5>⚡ Live wire</h5>' + (wire || '<p class="muted">Loading the latest headlines…</p>') + '<button class="more" type="button" data-view="wire">All live headlines →</button></div>' +
-      '<div class="side-box"><h5>🎓 Learn cyber security</h5><p>Courses, CTF labs and PDF handbooks by Tech Guardians.</p><a class="more" data-main="/training" href="' + esc((C.mainSite || '') + '/training') + '" target="_blank" rel="noopener">Explore training →</a></div>';
+      '<div class="side-box"><h5>📖 Read the full paper</h5><p>All 20 stories as a flip-book, with “Save as PDF”.</p><button class="more" type="button" data-view="epaper">Open the E-Paper →</button></div>';
     root.innerHTML = '<div class="front"><div class="col-main">' + main + '</div><aside class="col-side">' + side + '</aside></div>';
   }
   function renderTickerFromEdition() { $('ticker').innerHTML = stories().slice(0, 10).map((s) => '<a data-open="' + s.id + '" href="#">' + esc(s.headline) + '</a>').join(''); }
@@ -118,7 +118,7 @@
 
   /* ---------- e-paper pages ---------- */
   const run = (n) => '<div class="run"><span>The Tech Guardians Times</span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · Page ' + n + '</span></div>';
-  const foot = (t) => '<div class="pg-foot"><span>' + esc(t || 'Cyber Crime · Security · AI · Quantum') + '</span><span>techguardians.in</span></div>';
+  const foot = (t) => '<div class="pg-foot"><span>' + esc(t || 'Cyber Crime · Security · AI · Quantum') + '</span><span>The Tech Guardians Times</span></div>';
   const stHtml = (s) => '<div class="st"><div class="src">' + esc(s.source) + '</div><h4 data-open="' + s.id + '">' + esc(s.headline) + '</h4>' + (s.hindi ? '<div class="hi">' + esc(s.hindi) + '</div>' : '') +
     '<p>' + esc(paras(s.body).join(' ')) + '</p>' + (s.why ? '<p class="why"><b>Why it matters:</b> ' + esc(s.why) + '</p>' : '') + (s.action ? '<p class="why"><b>What to do:</b> ' + esc(s.action) + '</p>' : '') + '</div>';
   const GLOSS = [['Phishing', 'A fake message or website that tricks you into giving passwords, OTPs or card details.'], ['Ransomware', 'Malware that locks your files and demands money to unlock them.'], ['Deepfake', 'AI-made fake voice, photo or video of a real person.'],
@@ -141,14 +141,14 @@
     const t = (window.TG_TIPS || []); const d = new Date(S.ed.date + 'T00:00:00'); const tip = t.length ? t[Math.floor(d.getTime() / 864e5) % t.length] : null; let n = pages.length + 1;
     pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">Cyber safety desk</div>' + (tip ? '<div class="tipbox"><h4>Cyber tip of the day</h4><p><b>' + esc(tip.en) + '</b></p><p>' + esc(tip.hi || '') + '</p></div>' : '') +
       '<div class="tipbox"><h4>Citizen’s helpline</h4><div class="big-num">1930</div><p>If you lose money to online fraud, act in the first hour:</p><ol><li>Call <b>1930</b> (National Cyber Crime Helpline).</li><li>Report at <b>cybercrime.gov.in</b>.</li><li>Tell your bank and block the card / UPI.</li><li>Keep screenshots, numbers and transaction IDs. Do not delete chats.</li><li>Never share OTP, PIN or passwords — nobody genuine asks.</li></ol></div>' +
-      '<div class="tipbox"><h4>Learn with Tech Guardians</h4><p>Courses, CTF labs, forensic tools and PDF handbooks — started by cyber security trainers, made for everyone.</p></div>' + foot('Cyber safety desk') + '</div>', label: 'Cyber safety desk' });
+      '<div class="tipbox"><h4>Stay a step ahead</h4><p>Pause before you click. Verify before you pay. Report before it spreads. Share this paper with one family member who is not tech-savvy.</p></div>' + foot('Cyber safety desk') + '</div>', label: 'Cyber safety desk' });
     n++;
     if ((pages.length + 1) % 2 === 1) { pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">Glossary — words in the news</div><div class="cols" style="columns:1">' + GLOSS.map((g) => '<div class="st"><h4 style="font-size:14px">' + esc(g[0]) + '</h4><p>' + esc(g[1]) + '</p></div>').join('') + '</div>' + foot('Glossary') + '</div>', label: 'Glossary' }); n++; }
     const srcs = Array.from(new Set(st.map((s) => s.source))).sort();
     pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">About this edition</div><div class="cols" style="columns:1"><div class="st"><h4>How this paper is made</h4><p>Every day our system collects cyber crime, fraud, cyber security, AI security and quantum security reports from trusted publishers worldwide and in India. ' +
       (S.ed.ai ? 'The Tech Guardians AI desk rewrites the top 20 stories in simple language, using only the facts in those reports.' : 'This edition shows short summaries of the reports.') + ' Every story links to the original publisher.</p></div>' +
       '<div class="st"><h4>Please note</h4><p>AI can make mistakes. Check the original report before you act, and report errors to us on WhatsApp. This paper is for awareness and is not legal advice.</p></div>' +
-      '<div class="st"><h4>Reports in this edition came from</h4><p>' + esc(srcs.join(' · ')) + '</p></div><div class="st"><h4>Tech Guardians</h4><p>Cyber safety education, training and tools for India. Visit techguardians.in.</p></div></div>' + foot('About') + '</div>', label: 'About this edition' });
+      '<div class="st"><h4>Reports in this edition came from</h4><p>' + esc(srcs.join(' · ')) + '</p></div><div class="st"><h4>Tech Guardians</h4><p>Cyber safety education for India. Questions or corrections? Message us on WhatsApp.</p></div></div>' + foot('About') + '</div>', label: 'About this edition' });
     S.pages = pages; if (S.p > pages.length) S.p = 0;
   }
 
@@ -250,14 +250,12 @@
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ }
   }
   function init() {
-    const main = (C.mainSite || '').replace(/\/$/, '');
-    document.querySelectorAll('[data-main]').forEach((a) => { a.href = main + a.dataset.main; if (main && !a.dataset.main.startsWith('/#')) { a.target = '_blank'; a.rel = 'noopener'; } });
     ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
     $('views').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
     document.addEventListener('click', (e) => {
       const t = e.target;
       const o = t.closest('[data-open]'); if (o) { e.preventDefault(); openStory(o.dataset.open); return; }
-      const v = t.closest('[data-view]'); if (v && !v.closest('#views')) { showView(v.dataset.view); window.scrollTo({ top: 0 }); return; }
+      const v = t.closest('[data-view]'); if (v && !v.closest('#views')) { e.preventDefault(); showView(v.dataset.view); $('main-nav').classList.remove('open'); if (v.dataset.helpline) { const hb = document.querySelector('.side-box.dark'); if (hb) hb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else window.scrollTo({ top: 0 }); return; }
       const ed = t.closest('[data-edition]'); if (ed) { openEdition(ed.dataset.edition, 'epaper'); return; }
       if (t.closest('[data-latest]')) { e.preventDefault(); notice(''); const l = S.dates[0]; if (l) openEdition(l.date, 'front'); return; }
       const g = t.closest('[data-go]'); if (g) { turn(+g.dataset.go); return; }
