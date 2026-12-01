@@ -121,6 +121,14 @@ const TG_SITE_DEFAULTS = [
     'extra' => '',            // your own instructions for the AI editor
     'blockWords' => [],       // stories containing any of these words are never used
     'tips' => [],             // your own cyber tips [{en, hi}] shown before the built-in ones
+    'donateOn' => true,       // Donate button + QR window
+    'donateLabel' => 'Donate',
+    'donateHeading' => '',    // empty = built-in text (English, Hindi, Hinglish)
+    'donateMessage' => '',
+    'donateUpi' => '',        // UPI id, e.g. name@bank (makes amount-filled QR codes)
+    'donatePayee' => 'Tech Guardians',
+    'donateQr' => '',         // address of an uploaded QR picture; empty = the bundled Tech Guardians QR
+    'donateAmounts' => [51, 101, 251, 501],
 ];
 function tg_site_cfg(): array
 {

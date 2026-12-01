@@ -13,14 +13,17 @@
   const UI = {
     en: { why: 'Why it matters', act: 'What you can do', read: 'Read full story', orig: 'Read the original report', src: 'Source', top: 'Top story', ai: 'AI-WRITTEN', all: 'All', search: 'Search today’s stories…', inside: 'Inside this edition', page: 'Page', front: 'Front page', tip: 'Cyber tip of the day',
       aiNote: (s) => 'Written by the Tech Guardians AI desk from the report published by ' + s + '. AI can make mistakes — please check the original report before you act.', summ: (s) => 'Summary of the report published by ' + s + '.', none: 'No stories match.',
+      dHead: 'Support The Tech Guardians Times', dMsg: 'Your donation helps us improve this website, write better cyber safety news and keep it free for everyone. Scan the QR code with any UPI app.', dScan: 'Scan with Google Pay, PhonePe, Paytm or any UPI app', dCopy: 'Copy', dOpen: 'Pay with a UPI app', dThanks: 'Thank you for supporting cyber safety! 🙏', dAmt: 'Choose an amount',
       desk: 'Cyber safety desk', help: 'Citizen’s helpline', helpIntro: 'If you lose money to online fraud, act in the first hour:', steps: ['Call <b>1930</b> (National Cyber Crime Helpline).', 'Report at <b>cybercrime.gov.in</b>.', 'Tell your bank and block the card / UPI.', 'Keep screenshots, numbers and transaction IDs. Do not delete chats.', 'Never share OTP, PIN or passwords — nobody genuine asks.'],
       ahead: 'Stay a step ahead', aheadTxt: 'Pause before you click. Verify before you pay. Report before it spreads. Share this paper with one family member who is not tech-savvy.', about: 'About this edition', gloss: 'Glossary — words in the news' },
     hi: { why: 'यह क्यों मायने रखता है', act: 'आप क्या करें', read: 'पूरी खबर पढ़ें', orig: 'मूल रिपोर्ट पढ़ें', src: 'स्रोत', top: 'मुख्य खबर', ai: 'एआई-लिखित', all: 'सभी', search: 'आज की खबरें खोजें…', inside: 'इस अंक में', page: 'पृष्ठ', front: 'पहला पन्ना', tip: 'आज की साइबर सलाह',
       aiNote: (s) => s + ' की रिपोर्ट के आधार पर टेक गार्डियन्स एआई डेस्क ने लिखा। एआई से गलती हो सकती है — कोई कदम उठाने से पहले मूल रिपोर्ट ज़रूर देखें।', summ: (s) => s + ' द्वारा प्रकाशित रिपोर्ट का सार।', none: 'कोई खबर नहीं मिली।',
+      dHead: 'द टेक गार्डियन्स टाइम्स को सहयोग दें', dMsg: 'आपका दान इस वेबसाइट को बेहतर बनाने, बेहतर साइबर सुरक्षा समाचार लिखने और इसे सबके लिए मुफ़्त रखने में मदद करता है। किसी भी UPI ऐप से QR कोड स्कैन करें।', dScan: 'Google Pay, PhonePe, Paytm या किसी भी UPI ऐप से स्कैन करें', dCopy: 'कॉपी', dOpen: 'UPI ऐप से भुगतान करें', dThanks: 'साइबर सुरक्षा का साथ देने के लिए धन्यवाद! 🙏', dAmt: 'राशि चुनें',
       desk: 'साइबर सुरक्षा डेस्क', help: 'नागरिक हेल्पलाइन', helpIntro: 'ऑनलाइन ठगी में पैसा गया तो पहले घंटे में ये करें:', steps: ['<b>1930</b> (राष्ट्रीय साइबर क्राइम हेल्पलाइन) पर कॉल करें।', '<b>cybercrime.gov.in</b> पर रिपोर्ट करें।', 'बैंक को बताएं और कार्ड / UPI ब्लॉक करवाएं।', 'स्क्रीनशॉट, नंबर और ट्रांज़ैक्शन ID संभालकर रखें। चैट डिलीट न करें।', 'OTP, PIN या पासवर्ड किसी को न बताएं — असली व्यक्ति कभी नहीं मांगता।'],
       ahead: 'एक कदम आगे रहें', aheadTxt: 'क्लिक से पहले रुकें। पैसे देने से पहले जांचें। फैलने से पहले रिपोर्ट करें। इस अखबार को परिवार के किसी एक सदस्य के साथ शेयर करें।', about: 'इस अंक के बारे में', gloss: 'शब्दावली — खबरों के शब्द' },
     hl: { why: 'Yeh kyun zaroori hai', act: 'Aap kya karein', read: 'Poori khabar padhein', orig: 'Original report padhein', src: 'Source', top: 'Mukhya khabar', ai: 'AI-LIKHI', all: 'Sab', search: 'Aaj ki khabrein khojein…', inside: 'Is ank mein', page: 'Page', front: 'Pehla page', tip: 'Aaj ki cyber salah',
       aiNote: (s) => s + ' ki report ke aadhar par Tech Guardians AI desk ne likhi. AI se galti ho sakti hai — koi kadam uthane se pehle original report zaroor dekhein.', summ: (s) => s + ' dwara chhapi report ka saar.', none: 'Koi khabar nahi mili.',
+      dHead: 'The Tech Guardians Times ko support karein', dMsg: 'Aapka donation is website ko behtar banane, behtar cyber safety khabrein likhne aur ise sabke liye free rakhne mein madad karta hai. Kisi bhi UPI app se QR code scan karein.', dScan: 'Google Pay, PhonePe, Paytm ya kisi bhi UPI app se scan karein', dCopy: 'Copy', dOpen: 'UPI app se payment karein', dThanks: 'Cyber safety ka saath dene ke liye dhanyavaad! 🙏', dAmt: 'Amount chunein',
       desk: 'Cyber safety desk', help: 'Nagrik helpline', helpIntro: 'Online fraud mein paisa gaya to pehle ghante mein yeh karein:', steps: ['<b>1930</b> (National Cyber Crime Helpline) par call karein.', '<b>cybercrime.gov.in</b> par report karein.', 'Bank ko batayein aur card / UPI block karwayein.', 'Screenshot, number aur transaction ID sambhal kar rakhein. Chat delete na karein.', 'OTP, PIN ya password kisi ko na batayein — asli insaan kabhi nahi maangta.'],
       ahead: 'Ek kadam aage rahein', aheadTxt: 'Click se pehle ruk jayein. Paisa dene se pehle verify karein. Phailne se pehle report karein. Is akhbaar ko apne parivar ke ek sadasya ke saath share karein.', about: 'Is ank ke baare mein', gloss: 'Shabdavali — khabron ke shabd' },
   };
@@ -68,6 +71,7 @@
     if (S.ed) { $('d-date').textContent = longDate(S.ed.date); renderAll(); }
     renderFootSecs();
     if (!$('reader').hidden && S.openId) openStory(S.openId);
+    if (!$('donate').hidden) drawDonate(0);
   }
   function setLang(l) { S.lang = l; try { localStorage.setItem('tgn-lang', l); } catch (e) { /* ignore */ } applyLang(); }
 
@@ -165,6 +169,25 @@
     const x = document.querySelector('.reader-x'); if (x) x.focus();
   }
   function closeReader() { $('reader').hidden = true; S.openId = null; document.body.style.overflow = ''; }
+
+  /* ---------- donate window ---------- */
+  const DEF_QR = '/img/donate-qr.jpg';
+  function upiUri(c, amt) {
+    return 'upi://pay?pa=' + encodeURIComponent(c.donateUpi) + '&pn=' + encodeURIComponent(c.donatePayee || TITLE) + (amt ? '&am=' + amt : '') + '&cu=INR&tn=' + encodeURIComponent('Donation to ' + TITLE);
+  }
+  function qrDataUrl(text) { try { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createDataURL(8, 3); } catch (e) { return ''; } }
+  function drawDonate(amt) {
+    const c = S.site || {}; const upi = !!c.donateUpi; const amts = (c.donateAmounts || []).filter((a) => a > 0);
+    const gen = upi && typeof window.qrcode === 'function' ? qrDataUrl(upiUri(c, amt)) : '';
+    const src = gen || c.donateQr || DEF_QR;
+    $('donate-in').innerHTML = '<button class="reader-x" type="button" data-close="1" aria-label="Close">×</button><span class="tag">❤ ' + esc(c.donateLabel || 'Donate') + '</span><h2>' + esc(c.donateHeading || L().dHead) + '</h2><p>' + esc(c.donateMessage || L().dMsg) + '</p>' +
+      (gen && amts.length ? '<div class="amts" role="group" aria-label="' + esc(L().dAmt) + '">' + amts.map((a) => '<button type="button" data-amt="' + a + '" aria-pressed="' + (amt === a) + '">₹' + a + '</button>').join('') + '<button type="button" data-amt="0" aria-pressed="' + (!amt) + '">Any</button></div>' : '') +
+      '<div class="qrbox"><img src="' + esc(src) + '" alt="UPI QR code to donate"/></div><p style="margin-top:8px">' + esc(L().dScan) + '</p>' +
+      (upi ? '<div class="upi"><span>UPI ID</span><code>' + esc(c.donateUpi) + '</code><button type="button" data-copy="' + esc(c.donateUpi) + '">' + esc(L().dCopy) + '</button></div><a class="go" href="' + esc(upiUri(c, amt)) + '">' + esc(L().dOpen) + '</a>' : '') +
+      '<p class="thanks">' + esc(L().dThanks) + '</p>';
+  }
+  function openDonate() { drawDonate(0); $('donate').hidden = false; document.body.style.overflow = 'hidden'; $('donate').scrollTop = 0; const x = document.querySelector('#donate .reader-x'); if (x) x.focus(); }
+  function closeDonate() { $('donate').hidden = true; document.body.style.overflow = ''; }
 
   /* ---------- e-paper pages ---------- */
   const PW = 560, PH = 780;
@@ -325,6 +348,7 @@
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
     $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = c.creditTitle || ''; if (!c.creditName) $('credit').hidden = true;
     ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a && c.whatsapp) a.href = c.whatsapp; });
+    const dOn = c.donateOn !== false; $('donate-btn').hidden = !dOn; $('f-donate').hidden = !dOn; $('donate-lbl').textContent = c.donateLabel || 'Donate'; $('f-donate-lbl').textContent = c.donateLabel || 'Donate';
     if (c.tips && c.tips.length) window.TG_TIPS = c.tips.concat(window.TG_TIPS || []);
     if (c.hindi === false) { S.lang = 'en'; document.getElementById('lang').hidden = true; }
   }
@@ -333,6 +357,9 @@
     ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
     document.addEventListener('click', (e) => {
       const t = e.target;
+      if (t.closest('[data-donate]')) { e.preventDefault(); openDonate(); return; }
+      const am = t.closest('[data-amt]'); if (am) { drawDonate(+am.dataset.amt); return; }
+      const cp = t.closest('[data-copy]'); if (cp) { const v = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { cp.textContent = '✔'; }, () => { cp.textContent = v; }); return; }
       const o = t.closest('[data-open]'); if (o) { e.preventDefault(); openStory(o.dataset.open); return; }
       const lg = t.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
       const sc = t.closest('[data-sec]'); if (sc) { e.preventDefault(); S.sec = sc.dataset.sec; renderPortal(); if (sc.dataset.gostories) { showView('stories'); window.scrollTo({ top: 0 }); } return; }
@@ -345,11 +372,12 @@
       const ed = t.closest('[data-edition]'); if (ed) { openEdition(ed.dataset.edition, 'paper'); return; }
       if (t.closest('[data-latest]')) { e.preventDefault(); notice(''); const l = S.dates[0]; if (l) openEdition(l.date, 'paper'); return; }
       const g = t.closest('[data-go]'); if (g) { turn(+g.dataset.go); return; }
+      if (t.closest('#donate [data-close]') || t === $('donate')) { closeDonate(); return; }
       if (t.closest('[data-close]') || t === $('reader')) closeReader();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeReader();
-      if (!$('reader').hidden) return;
+      if (e.key === 'Escape') { closeReader(); closeDonate(); }
+      if (!$('reader').hidden || !$('donate').hidden) return;
       if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-open]')) openStory(e.target.dataset.open);
       if (S.view === 'paper' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName || '')) { if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (S.eff === 'flip') { e.preventDefault(); turn(1); } } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (S.eff === 'flip') { e.preventDefault(); turn(-1); } } }
     });

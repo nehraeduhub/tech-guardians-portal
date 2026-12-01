@@ -23,7 +23,7 @@ if ($action === 'login') {
 }
 
 tg_adm_require();
-if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear'], true) && !$isPost) tg_error('POST required.', 405);
+if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr'], true) && !$isPost) tg_error('POST required.', 405);
 if ($isPost) $body = tg_adm_post();
 
 /* ---------- account ---------- */
@@ -186,16 +186,42 @@ if ($action === 'site_save') {
     $tips = [];
     foreach (array_slice((array)($in['tips'] ?? []), 0, 100) as $t) { if (is_array($t) && trim((string)($t['en'] ?? '')) !== '') $tips[] = ['en' => tg_adm_str($t['en'], 400), 'hi' => tg_adm_str($t['hi'] ?? '', 400), 'tag' => tg_adm_str($t['tag'] ?? '', 40)]; }
     $block = array_values(array_unique(array_filter(array_map(fn($w) => tg_adm_str($w, 40), (array)($in['blockWords'] ?? [])))));
+    $upi = trim((string)($in['donateUpi'] ?? '')); if ($upi !== '' && !preg_match('/^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,40}$/', $upi)) tg_error('The UPI id looks wrong. It should look like name@bank.');
+    $amts = array_values(array_unique(array_filter(array_map('intval', array_slice((array)($in['donateAmounts'] ?? []), 0, 8)), fn($a) => $a >= 1 && $a <= 100000)));
     $wa = trim((string)($in['whatsapp'] ?? '')); if ($wa !== '' && !preg_match('#^https://[^\s"<>]+$#i', $wa)) tg_error('The WhatsApp link must start with https://');
     $c = [
         'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240),
         'whatsapp' => $wa, 'helpline' => tg_adm_str($in['helpline'] ?? '', 20) ?: $d['helpline'], 'creditNote' => tg_adm_str($in['creditNote'] ?? '', 60), 'creditName' => tg_adm_str($in['creditName'] ?? '', 60),
         'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(10, min(30, (int)($in['stories'] ?? 20))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,
+        'donateOn' => !empty($in['donateOn']), 'donateLabel' => tg_adm_str($in['donateLabel'] ?? '', 20) ?: 'Donate', 'donateHeading' => tg_adm_str($in['donateHeading'] ?? '', 90),
+        'donateMessage' => tg_adm_str($in['donateMessage'] ?? '', 400), 'donateUpi' => $upi, 'donatePayee' => tg_adm_str($in['donatePayee'] ?? '', 50) ?: 'Tech Guardians',
+        'donateQr' => tg_site_cfg()['donateQr'], 'donateAmounts' => $amts,
     ];
     file_put_contents(TG_DATA_DIR . '/site-config.json', json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
     tg_adm_clear_news_cache(); tg_adm_log('site settings saved');
     tg_json(['ok' => true]);
+}
+
+/* ---------- donate QR picture ---------- */
+if ($action === 'donate_qr') {
+    $dir = dirname(__DIR__) . '/uploads';
+    $c = tg_site_cfg(); $old = (string)$c['donateQr'];
+    $save = function (string $url) use ($c) { $c['donateQr'] = $url; file_put_contents(TG_DATA_DIR . '/site-config.json', json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX); };
+    if (!empty($body['remove'])) {
+        if (preg_match('#^/uploads/donate-qr-\d+\.png$#', $old)) @unlink(dirname(__DIR__) . $old);
+        $save(''); tg_adm_log('donate QR reset'); tg_json(['ok' => true, 'url' => '']);
+    }
+    if (!extension_loaded('gd')) tg_error('This server has no image library (GD). Ask Hostinger to enable it, or replace img/donate-qr.jpg by File Manager.', 501);
+    if (!preg_match('#^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$#', (string)($body['image'] ?? ''), $m)) tg_error('Choose a PNG, JPG or WEBP picture.');
+    $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 1500000) tg_error('The picture is too big (max about 1.4 MB).');
+    $img = @imagecreatefromstring($bin); if (!$img) tg_error('That file is not a valid picture.');
+    $w = imagesx($img); $h = imagesy($img); if ($w < 50 || $h < 50 || $w > 4000 || $h > 4000) tg_error('The picture size is not suitable.');
+    $r = min(1, 700 / max($w, $h)); if ($r < 1) { $n = imagescale($img, (int)round($w * $r), (int)round($h * $r)); if ($n) $img = $n; }
+    if (!is_dir($dir)) @mkdir($dir, 0755, true); if (!is_writable($dir)) tg_error('The folder uploads/ is not writable. Set its permission to 755 or 775.', 500);
+    $name = 'donate-qr-' . time() . '.png'; if (!imagepng($img, "$dir/$name", 6)) tg_error('Could not save the picture.', 500);
+    if (preg_match('#^/uploads/donate-qr-\d+\.png$#', $old)) @unlink(dirname(__DIR__) . $old);
+    $save('/uploads/' . $name); tg_adm_log('donate QR uploaded'); tg_json(['ok' => true, 'url' => '/uploads/' . $name]);
 }
 
 /* ---------- log and backup ---------- */

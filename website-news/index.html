@@ -36,6 +36,7 @@
         <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-lang="hl" aria-pressed="false">Hinglish</button>
       </div>
+      <button class="pill donate" type="button" id="donate-btn" data-donate="1" hidden>❤ <span id="donate-lbl">Donate</span></button>
       <a class="pill wa hide-sm" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark theme">◐</button>
       <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -116,7 +117,7 @@
   <div class="wrap foot-main">
     <a class="brand" href="/"><img src="/favicon.png" alt=""/><span>Tech Guardians<small>Times</small></span></a>
     <nav class="foot-secs" id="foot-secs" aria-label="Sections"></nav>
-    <p class="foot-help">Helpline <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> · <a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a> · <a href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+    <p class="foot-help">Helpline <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> · <a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a> · <a href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="#" data-donate="1" id="f-donate" hidden>❤ <span id="f-donate-lbl">Donate</span></a></p>
   </div>
   <div class="wrap foot-copy">
     <span>© <span id="yr">2026</span> <span id="f-title">The Tech Guardians Times</span>. All rights reserved.</span>
@@ -124,11 +125,13 @@
   </div>
 </footer>
 
+<div id="donate" class="reader" role="dialog" aria-modal="true" aria-label="Donate" hidden><div class="reader-in dn" id="donate-in"></div></div>
 <div id="reader" class="reader" role="dialog" aria-modal="true" aria-label="Story" hidden><div class="reader-in" id="reader-in"></div></div>
 <div id="print-area" aria-hidden="true"></div>
 <div id="install" role="region" aria-label="Install app"><span style="flex:1">Install The Tech Guardians Times as an app.</span><button class="go" id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Dismiss">✕</button></div>
 <script src="/js/config.js"></script>
 <script src="/js/tips.js"></script>
+<script src="/js/qrcode.js"></script>
 <script src="/js/news.js"></script>
 </body>
 </html>

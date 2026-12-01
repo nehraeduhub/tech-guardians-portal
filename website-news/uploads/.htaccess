@@ -1,0 +1,6 @@
+<FilesMatch "\.(php\d?|phtml|phar|pht|cgi|pl|py|sh|html?|svg|js)$">
+  Require all denied
+</FilesMatch>
+<Files "index.html">
+  Require all granted
+</Files>
