@@ -154,7 +154,7 @@ if ($action === 'ai_test') {
     foreach ((array)(tg_read_json('ai-config.json', [])['providers'] ?? []) as $p) if (is_array($p) && (string)($p['id'] ?? '') === $id) $found = $p;
     if (!$found) tg_error('Save the provider first, then test it.');
     tg_rate_limit('aitest', 10, 600);
-    [$reply, $err] = tg_ai_ask($found, 'Reply with one short sentence.', [['role' => 'user', 'content' => 'Say: The Tech Guardians Times AI desk is ready.']], 60);
+    [$reply, $err] = tg_ai_ask($found, 'Reply with one short sentence.', [['role' => 'user', 'content' => 'Say: Cyber Fouji Times AI desk is ready.']], 60);
     tg_json($err === '' ? ['ok' => true, 'reply' => mb_substr($reply, 0, 200)] : ['ok' => false, 'error' => mb_substr($err, 0, 300)]);
 }
 
@@ -195,7 +195,7 @@ if ($action === 'site_save') {
         'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(10, min(30, (int)($in['stories'] ?? 20))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,
         'donateOn' => !empty($in['donateOn']), 'donateLabel' => tg_adm_str($in['donateLabel'] ?? '', 20) ?: 'Donate', 'donateHeading' => tg_adm_str($in['donateHeading'] ?? '', 90),
-        'donateMessage' => tg_adm_str($in['donateMessage'] ?? '', 400), 'donateUpi' => $upi, 'donatePayee' => tg_adm_str($in['donatePayee'] ?? '', 50) ?: 'Tech Guardians',
+        'donateMessage' => tg_adm_str($in['donateMessage'] ?? '', 400), 'donateUpi' => $upi, 'donatePayee' => tg_adm_str($in['donatePayee'] ?? '', 50) ?: 'Cyber Fouji',
         'donateQr' => tg_site_cfg()['donateQr'], 'donateAmounts' => $amts,
     ];
     file_put_contents(TG_DATA_DIR . '/site-config.json', json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);

@@ -1,4 +1,4 @@
-# Tech Guardians News - web server rules (Apache / LiteSpeed on Hostinger)
+# Cyber Fouji Times - web server rules (Apache / LiteSpeed on Hostinger)
 Options -Indexes -MultiViews
 ServerSignature Off
 AddType application/manifest+json .webmanifest

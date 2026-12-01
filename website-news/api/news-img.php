@@ -32,7 +32,7 @@ function tg_img_get(string $url, int $max, string $accept): ?array
             CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_HEADER => false,
             CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10, CURLOPT_ENCODING => '',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; TechGuardiansTimesBot/1.0)',
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; CyberFoujiTimesBot/1.0)',
             CURLOPT_HTTPHEADER => ['Accept: ' . $accept],
             CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$body, $max) {
                 $body .= $chunk;

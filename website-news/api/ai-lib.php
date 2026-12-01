@@ -85,7 +85,7 @@ function tg_ai_ask(array $p, string $system, array $msgs, int $maxTokens): array
 
     // OpenAI-compatible: Groq, OpenAI, OpenRouter, Mistral, DeepSeek, …
     $headers = ['Authorization: Bearer ' . $key];
-    if (stripos($base, 'openrouter.ai') !== false) $headers[] = 'X-Title: Tech Guardians';
+    if (stripos($base, 'openrouter.ai') !== false) $headers[] = 'X-Title: Cyber Fouji Times';
     [$code, $d, $err] = tg_ai_post($base . '/chat/completions', $headers, [
         'model' => $model,
         'messages' => array_merge([['role' => 'system', 'content' => $system]], $msgs),

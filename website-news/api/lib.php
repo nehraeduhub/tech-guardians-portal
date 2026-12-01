@@ -1,5 +1,5 @@
 <?php
-// Small shared helpers for the Tech Guardians News API (read-only, no login, no uploads).
+// Small shared helpers for the Cyber Fouji Times API (read-only, no login, no uploads).
 require_once __DIR__ . '/config.php';
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -107,10 +107,10 @@ function tg_curl_pin($ch, string $url): void
 
 /** Site settings edited in /admin/ (stored in data/site-config.json). */
 const TG_SITE_DEFAULTS = [
-    'title' => 'The Tech Guardians Times',
-    'tagline' => 'Top 20 stories every day, in simple language — by Tech Guardians',
+    'title' => 'Cyber Fouji Times',
+    'tagline' => 'Top 20 stories every day, in simple language — your Cyber Fouji',
     'announcement' => '',
-    'whatsapp' => 'https://api.whatsapp.com/send/?phone=15558843157&text=Hi%20Tech%20Guardians',
+    'whatsapp' => 'https://api.whatsapp.com/send/?phone=15558843157&text=Hi%20Cyber%20Fouji',
     'helpline' => '1930',
     'creditNote' => 'Designed & developed by',
     'creditName' => 'RJ Nehra',
@@ -126,8 +126,8 @@ const TG_SITE_DEFAULTS = [
     'donateHeading' => '',    // empty = built-in text (English, Hindi, Hinglish)
     'donateMessage' => '',
     'donateUpi' => '',        // UPI id, e.g. name@bank (makes amount-filled QR codes)
-    'donatePayee' => 'Tech Guardians',
-    'donateQr' => '',         // address of an uploaded QR picture; empty = the bundled Tech Guardians QR
+    'donatePayee' => 'Cyber Fouji',
+    'donateQr' => '',         // address of an uploaded QR picture; empty = the bundled Cyber Fouji QR
     'donateAmounts' => [51, 101, 251, 501],
 ];
 function tg_site_cfg(): array

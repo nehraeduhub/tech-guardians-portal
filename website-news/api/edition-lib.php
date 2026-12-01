@@ -111,7 +111,7 @@ function tg_ed_clean(string $s, int $max): string
     return mb_strlen($s) > $max ? rtrim(mb_substr($s, 0, $max - 1)) . '…' : $s;
 }
 const TG_ED_SYSTEM = <<<TXT
-You are the news editor of "The Tech Guardians Times", an Indian cyber security newspaper. You rewrite short feed items as original newspaper copy in THREE languages.
+You are the news editor of "Cyber Fouji Times", an Indian cyber security newspaper. You rewrite short feed items as original newspaper copy in THREE languages.
 STRICT RULES:
 - Use ONLY the facts given in each item (title, summary, source, section). Never invent names, numbers, dates, quotes, victims, amounts or technical details. If a detail is not given, leave it out.
 - Neutral, clear newspaper tone. Plain language that a student or shopkeeper can follow. No hype, no fear-mongering.

@@ -1,4 +1,4 @@
-THE TECH GUARDIANS TIMES - separate newspaper website
+CYBER FOUJI TIMES - separate cyber security newspaper website
 =====================================================
 A fully SEPARATE daily digital cyber security newspaper (own domain or sub-domain, e.g. news.yourdomain.com), same look as Tech Guardians, no links to your main site:
  - Front Page: top story + sections (Cyber Crime & Fraud, Cyber Security, AI & Security, Alerts, Quantum), tip of the day, 1930 helpline
@@ -37,11 +37,11 @@ HOW THE AI PART WORKS (honest notes)
  - You can edit any story (English, Hindi, Hinglish) in /admin/ -> Editions.
 
 DONATE BUTTON (QR to support the website)
- - A "Donate" button sits at the top of the site (and in the footer). It opens a window with the Tech Guardians payment QR, a thank-you note and (optionally) your UPI ID.
+ - A "Donate" button sits at the top of the site (and in the footer). It opens a window with the Cyber Fouji payment QR, a thank-you note and (optionally) your UPI ID.
  - Manage it in /admin/ -> Site & footer -> "Donate button": switch on/off, button text, heading and message (empty = built-in English/Hindi/Hinglish text),
    payee name, UPI ID, quick amounts, and upload a new QR picture.
  - With a UPI ID the QR is generated fresh with the chosen amount filled in (Rs 51 / 101 ...) and a "Pay with a UPI app" button appears on phones.
-   Without a UPI ID the QR picture is shown (the bundled Tech Guardians QR, or the one you upload).
+   Without a UPI ID the QR picture is shown (the bundled Cyber Fouji QR, or the one you upload).
  - Uploaded QR pictures are saved in the folder  uploads/  - it must be writable (permission 755, or 775). The bundled default is img/donate-qr.jpg.
 
 THE SITE

@@ -1,5 +1,5 @@
 {
-  "id": "/", "name": "The Tech Guardians Times", "short_name": "TG Times",
+  "id": "/", "name": "Cyber Fouji Times", "short_name": "CF Times",
   "description": "Daily digital newspaper: top 20 cyber crime, security, AI and quantum security stories.",
   "lang": "en-IN", "start_url": "/?source=pwa", "scope": "/", "display": "standalone",
   "orientation": "portrait", "background_color": "#050a14", "theme_color": "#050a14", "categories": ["news", "security"],

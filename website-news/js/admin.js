@@ -29,7 +29,7 @@
     try { const me = await api('me'); if (!me.admin) return loginView(); S.mustChange = me.mustChange; if (me.mustChange) return changePwView(true); shell(); } catch (e) { app.innerHTML = '<p class="boot">The admin API could not be reached.</p>'; }
   }
   function loginView(msg) {
-    app.innerHTML = '<div class="login"><div class="brand" style="margin-bottom:16px"><img src="/favicon.png" alt=""/><span>Times Admin<small>The Tech Guardians Times</small></span></div><form class="card" id="f-login" autocomplete="on"><h2>Sign in</h2>' +
+    app.innerHTML = '<div class="login"><div class="brand" style="margin-bottom:16px"><img src="/favicon.png" alt=""/><span>Times Admin<small>Cyber Fouji Times</small></span></div><form class="card" id="f-login" autocomplete="on"><h2>Sign in</h2>' +
       '<label for="u">User name</label><input id="u" type="text" autocomplete="username" value="admin" required/><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required/>' +
       '<p class="bad" id="le">' + esc(msg || '') + '</p><button class="btn" type="submit">Sign in</button></form><p class="mut">Too many wrong tries block this address for 15 minutes.</p></div>';
     document.getElementById('f-login').addEventListener('submit', async (e) => {
@@ -114,7 +114,7 @@
     const e = S.ed; const box = document.getElementById('ed');
     box.innerHTML = '<div class="card"><div class="row"><h2 style="margin:0">Edition ' + esc(e.date) + ' · No. ' + e.no + '</h2><span class="sp"></span><button class="btn" id="sv">Save changes</button><button class="btn ghost" id="ad">+ Add story</button><button class="btn red" id="dl">Delete edition</button></div><p class="mut">' + e.stories.length + ' stories' + (e.edited_at ? ' · last edited ' + esc(fmt(e.edited_at)) : '') + (e.date === S.today ? '' : '') + '</p></div>' + e.stories.map((s, i) => storyForm(s, i, e.stories.length)).join('');
     document.getElementById('sv').addEventListener('click', () => { collect(); run(async () => { const d = await api('edition_save', { edition: S.ed }); S.ed = d.edition; drawEd(); }, 'Saved. The paper is updated.'); });
-    document.getElementById('ad').addEventListener('click', () => { collect(); S.ed.stories.push({ headline: 'New story', tr: {}, standfirst: '', body: '', why: '', action: '', section: 'security', source: 'Tech Guardians', url: '', image: '', date: '', severity: '', hidden: false, ai: false }); drawEd(); });
+    document.getElementById('ad').addEventListener('click', () => { collect(); S.ed.stories.push({ headline: 'New story', tr: {}, standfirst: '', body: '', why: '', action: '', section: 'security', source: 'Cyber Fouji', url: '', image: '', date: '', severity: '', hidden: false, ai: false }); drawEd(); });
     document.getElementById('dl').addEventListener('click', () => { if (confirm('Delete the edition of ' + e.date + ' from the album? This cannot be undone.')) run(async () => { await api('edition_delete', { date: e.date }); S.ed = null; eds(); }, 'Deleted'); });
   }
   function onStory(ev) {
@@ -189,7 +189,7 @@
       '<label for="d-head">Heading (empty = built-in text in English, Hindi and Hinglish)</label><input id="d-head" type="text" value="' + esc(c.donateHeading) + '"/>' +
       '<label for="d-msg">Message (empty = built-in text)</label><textarea id="d-msg" rows="2">' + esc(c.donateMessage) + '</textarea>' +
       '<label>QR picture shown when no UPI ID is set</label><div class="row"><img id="d-prev" src="' + esc(c.donateQr || '/img/donate-qr.jpg') + '" alt="QR" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:10px;padding:4px"/>' +
-      '<div><input id="d-file" type="file" accept="image/png,image/jpeg,image/webp"/><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="d-up" type="button">Upload this QR</button><button class="btn ghost sm" id="d-reset" type="button">Use the default Tech Guardians QR</button></div><p class="mut">Upload a clear picture of your UPI QR (PNG/JPG, up to about 1.4 MB). It is saved immediately.</p></div></div></div>' +
+      '<div><input id="d-file" type="file" accept="image/png,image/jpeg,image/webp"/><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="d-up" type="button">Upload this QR</button><button class="btn ghost sm" id="d-reset" type="button">Use the default Cyber Fouji QR</button></div><p class="mut">Upload a clear picture of your UPI QR (PNG/JPG, up to about 1.4 MB). It is saved immediately.</p></div></div></div>' +
       '<div class="card"><h2>Daily edition</h2><div class="grid g2"><div><label for="s-n">Stories per edition (10–30)</label><input id="s-n" type="number" min="10" max="30" value="' + esc(c.stories) + '"/></div></div>' +
       '<label class="chk"><input id="s-ai" type="checkbox"' + (c.aiEnabled ? ' checked' : '') + '/> Use AI to write the stories (off = short report summaries only)</label><label class="chk"><input id="s-hi" type="checkbox"' + (c.hindi ? ' checked' : '') + '/> Write Hindi (Devanagari) and Hinglish versions of every story (shows the language switch)</label>' +
       '<label for="s-ex">Your instructions for the AI editor (tone, style…)</label><textarea id="s-ex" placeholder="Example: Use very simple words. Mention Indian laws only if the report does.">' + esc(c.extra) + '</textarea>' +
