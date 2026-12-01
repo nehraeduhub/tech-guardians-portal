@@ -108,3 +108,5 @@ SET UP THE DAILY CRON JOB (so the new edition is ready every morning)  <- recomm
 IF NEWS DOES NOT LOAD: check PHP version, that api/data is writable, and that the sub-domain has SSL. Open /api/news.php?feed=global in the browser: it should show JSON.
 EXTRA SAFETY (optional): Cloudflare in front; then create an empty file api/data/behind-cloudflare so visitor IPs are read correctly.
 APP: on a phone open the site -> Install. For a Play Store APK use pwabuilder.com with https://news.YOURDOMAIN
+
+IF /admin/ SAYS 403 WHEN YOU SIGN IN: the .htaccess on the server is an old copy that blocks every POST request. Replace it with the .htaccess from this package (hidden file!).
