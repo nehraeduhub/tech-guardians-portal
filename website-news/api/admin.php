@@ -188,12 +188,14 @@ if ($action === 'site_save') {
     $block = array_values(array_unique(array_filter(array_map(fn($w) => tg_adm_str($w, 40), (array)($in['blockWords'] ?? [])))));
     $upi = trim((string)($in['donateUpi'] ?? '')); if ($upi !== '' && !preg_match('/^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,40}$/', $upi)) tg_error('The UPI id looks wrong. It should look like name@bank.');
     $amts = array_values(array_unique(array_filter(array_map('intval', array_slice((array)($in['donateAmounts'] ?? []), 0, 8)), fn($a) => $a >= 1 && $a <= 100000)));
+    $links = []; foreach (['learnUrl', 'instagram', 'youtube'] as $k) { $v = trim((string)($in[$k] ?? '')); if ($v !== '' && !preg_match('#^https://[^\s"<>]+$#i', $v)) tg_error('The ' . $k . ' link must start with https://'); $links[$k] = $v; }
     $wa = trim((string)($in['whatsapp'] ?? '')); if ($wa !== '' && !preg_match('#^https://[^\s"<>]+$#i', $wa)) tg_error('The WhatsApp link must start with https://');
     $c = [
         'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240),
         'whatsapp' => $wa, 'helpline' => tg_adm_str($in['helpline'] ?? '', 20) ?: $d['helpline'], 'creditNote' => tg_adm_str($in['creditNote'] ?? '', 60), 'creditName' => tg_adm_str($in['creditName'] ?? '', 60),
-        'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(10, min(30, (int)($in['stories'] ?? 20))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
+        'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(20, min(50, (int)($in['stories'] ?? 24))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,
+        'learnUrl' => $links['learnUrl'], 'instagram' => $links['instagram'], 'youtube' => $links['youtube'],
         'donateOn' => !empty($in['donateOn']), 'donateLabel' => tg_adm_str($in['donateLabel'] ?? '', 20) ?: 'Donate', 'donateHeading' => tg_adm_str($in['donateHeading'] ?? '', 90),
         'donateMessage' => tg_adm_str($in['donateMessage'] ?? '', 400), 'donateUpi' => $upi, 'donatePayee' => tg_adm_str($in['donatePayee'] ?? '', 50) ?: 'Cyber Fouji',
         'donateQr' => tg_site_cfg()['donateQr'], 'donateAmounts' => $amts,

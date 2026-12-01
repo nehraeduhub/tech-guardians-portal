@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <script src="/js/theme.js"></script>
 <title>Cyber Fouji Times – Cyber Security News, Crime, Fraud, AI &amp; Quantum | Daily E-Paper</title>
-<meta name="description" content="Cyber Fouji Times: professional daily cyber security news. Top 20 stories on cyber crime, fraud, ransomware, data breaches, AI security and quantum security — in English, Hindi and Hinglish. Read the full-page e-paper and the album of past editions."/>
+<meta name="description" content="Cyber Fouji Times: professional daily cyber security news. 20+ stories every day on cyber crime, fraud, ransomware, data breaches, AI security and quantum security — in English, Hindi and Hinglish. Read the full-page e-paper and the album of past editions."/>
 <meta name="theme-color" content="#050a14"/>
 <link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="icon" href="/favicon.png" type="image/png"/>
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
 <meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-title" content="CF Times"/>
 <meta property="og:type" content="website"/><meta property="og:title" content="Cyber Fouji Times"/>
-<meta property="og:description" content="Daily cyber security newspaper: top 20 stories in English, Hindi and Hinglish."/>
+<meta property="og:description" content="Daily cyber security newspaper: 20+ stories in English, Hindi and Hinglish, one story per page."/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;900&amp;family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Devanagari:wght@400;500;700&amp;display=swap"/>
 <link rel="stylesheet" href="/css/news.css"/>
 </head>
@@ -25,7 +25,7 @@
     <a class="brand" href="/" aria-label="Cyber Fouji Times"><img src="/favicon.png" alt=""/><span>Cyber Fouji<small>Times</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Main">
       <a href="#paper" data-view="paper">Today’s Paper</a>
-      <a href="#stories" data-view="stories">Top Stories</a>
+      <a href="#stories" data-view="stories">All Stories</a>
       <a href="#wire" data-view="wire">Live Wire</a>
       <a href="#archive" data-view="archive">Archive</a>
       <a href="#stories" data-view="stories" data-helpline="1" class="sos">Helpline 1930</a>
@@ -36,6 +36,7 @@
         <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-lang="hl" aria-pressed="false">Hinglish</button>
       </div>
+      <a class="pill learn hide-sm" id="l-learn" href="https://techguardians.in" target="_blank" rel="noopener">🎓 <span id="l-learn-t">Learn Cyber Security</span></a>
       <button class="pill donate" type="button" id="donate-btn" data-donate="1" hidden>❤ <span id="donate-lbl">Donate</span></button>
       <a class="pill wa hide-sm" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark theme">◐</button>
@@ -53,7 +54,7 @@
       <div>
         <p class="m-kicker">Cyber Crime · Security · AI · Quantum</p>
         <h1 id="m-h1">Cyber Fouji Times</h1>
-        <p class="m-sub" id="m-sub">Top 20 stories every day, in simple language — your Cyber Fouji</p>
+        <p class="m-sub" id="m-sub">20+ cyber stories every day, in simple language — your Cyber Fouji</p>
       </div>
     </div>
     <div class="m-right" aria-label="Edition details">
@@ -76,13 +77,12 @@
       <button type="button" id="ep-next" aria-label="Next page">Next ›</button>
       <select id="ep-jump" aria-label="Go to page"></select>
       <span class="sp"></span>
-      <button type="button" id="ep-mode" title="Switch between page-flip and scroll">Mode: Flip</button>
-      <span class="zoom"><button type="button" id="ep-zo" aria-label="Zoom out">−</button><button type="button" id="ep-zf" aria-label="Fit to screen">Fit</button><button type="button" id="ep-zi" aria-label="Zoom in">+</button></span>
       <button type="button" id="ep-full">⛶ Full screen</button>
       <button type="button" id="ep-print">⬇ PDF</button>
     </div>
-    <div class="ep-stage" id="ep-stage"></div>
-    <p class="ep-hint">Click a page or the arrows, press ← →, swipe, or scroll your mouse wheel to turn the page. Switch to “Scroll” mode to read page after page by scrolling down.</p>
+    <div class="ep-wrap"><button type="button" class="ep-arrow l" id="ep-al" aria-label="Previous page">‹</button><div class="ep-stage" id="ep-stage"></div><button type="button" class="ep-arrow r" id="ep-ar" aria-label="Next page">›</button></div>
+    <div class="ep-prog"><i id="ep-bar-fill"></i></div>
+    <p class="ep-hint">One story on every page, like a digital album. Swipe left or right, tap the arrows, press ← →, or scroll your mouse wheel to go to the next story.</p>
   </section>
 
   <!-- TOP STORIES: portal view -->
@@ -117,7 +117,7 @@
   <div class="wrap foot-main">
     <a class="brand" href="/"><img src="/favicon.png" alt=""/><span>Cyber Fouji<small>Times</small></span></a>
     <nav class="foot-secs" id="foot-secs" aria-label="Sections"></nav>
-    <p class="foot-help">Helpline <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> · <a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="#" data-donate="1" id="f-donate" hidden>❤ <span id="f-donate-lbl">Donate</span></a></p>
+    <p class="foot-help"><a id="f-learn" class="learn-link" href="https://techguardians.in" target="_blank" rel="noopener">🎓 Learn Cyber Security at techguardians.in</a> · Helpline <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> · <a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a> · <a id="f-ig" href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a id="f-yt" href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="#" data-donate="1" id="f-donate" hidden>❤ <span id="f-donate-lbl">Donate</span></a></p>
   </div>
   <div class="wrap foot-copy">
     <span>© <span id="yr">2026</span> <span id="f-title">Cyber Fouji Times</span>. All rights reserved.</span>

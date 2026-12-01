@@ -5,7 +5,7 @@ $c = tg_site_cfg();
 header('Cache-Control: no-cache');
 tg_json([
     'title' => $c['title'], 'tagline' => $c['tagline'], 'announcement' => $c['announcement'], 'whatsapp' => $c['whatsapp'], 'helpline' => $c['helpline'],
-    'donateOn' => (bool)$c['donateOn'], 'donateLabel' => $c['donateLabel'], 'donateHeading' => $c['donateHeading'], 'donateMessage' => $c['donateMessage'], 'donateUpi' => $c['donateUpi'], 'donatePayee' => $c['donatePayee'], 'donateQr' => $c['donateQr'], 'donateAmounts' => array_values((array)$c['donateAmounts']),
+    'learnUrl' => $c['learnUrl'], 'instagram' => $c['instagram'], 'youtube' => $c['youtube'], 'donateOn' => (bool)$c['donateOn'], 'donateLabel' => $c['donateLabel'], 'donateHeading' => $c['donateHeading'], 'donateMessage' => $c['donateMessage'], 'donateUpi' => $c['donateUpi'], 'donatePayee' => $c['donatePayee'], 'donateQr' => $c['donateQr'], 'donateAmounts' => array_values((array)$c['donateAmounts']),
     'creditNote' => $c['creditNote'], 'creditName' => $c['creditName'], 'creditTitle' => $c['creditTitle'], 'hindi' => $c['hindi'],
     'tips' => array_values(array_filter((array)$c['tips'], fn($t) => is_array($t) && !empty($t['en']))),
 ]);

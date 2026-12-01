@@ -108,19 +108,22 @@ function tg_curl_pin($ch, string $url): void
 /** Site settings edited in /admin/ (stored in data/site-config.json). */
 const TG_SITE_DEFAULTS = [
     'title' => 'Cyber Fouji Times',
-    'tagline' => 'Top 20 stories every day, in simple language — your Cyber Fouji',
+    'tagline' => '20+ cyber stories every day, in simple language — your Cyber Fouji',
     'announcement' => '',
     'whatsapp' => 'https://api.whatsapp.com/send/?phone=15558843157&text=Hi%20Cyber%20Fouji',
     'helpline' => '1930',
     'creditNote' => 'Designed & developed by',
     'creditName' => 'RJ Nehra',
     'creditTitle' => 'Master in Cyber Security',
-    'stories' => 20,          // stories in each edition (10-30)
+    'stories' => 24,          // stories in each edition: at least 20, up to 50
     'aiEnabled' => true,      // false = editions use the short report summaries, no AI text
     'hindi' => true,          // Hindi headline under each story
     'extra' => '',            // your own instructions for the AI editor
     'blockWords' => [],       // stories containing any of these words are never used
     'tips' => [],             // your own cyber tips [{en, hi}] shown before the built-in ones
+    'learnUrl' => 'https://techguardians.in',   // full Tech Guardians website: learn cyber security
+    'instagram' => 'https://www.instagram.com/techguardianss/',
+    'youtube' => 'https://www.youtube.com/@TECHGUARDIANS_IT',
     'donateOn' => true,       // Donate button + QR window
     'donateLabel' => 'Donate',
     'donateHeading' => '',    // empty = built-in text (English, Hindi, Hinglish)

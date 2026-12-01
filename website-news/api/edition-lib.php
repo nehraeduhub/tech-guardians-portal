@@ -185,7 +185,7 @@ function tg_ed_write_batch(array $stories, array $providers): array
 
 function tg_ed_build(string $date): array
 {
-    $picked = tg_ed_pick(tg_ed_news(), max(10, min(30, (int)tg_site_cfg()['stories'])));
+    $picked = tg_ed_pick(tg_ed_news(), max(20, min(50, (int)tg_site_cfg()['stories'])));
     $providers = tg_ai_providers();
     $written = [];
     if ($providers && $picked) {

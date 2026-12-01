@@ -1,6 +1,6 @@
 CYBER FOUJI TIMES - separate cyber security newspaper website
 =====================================================
-A fully SEPARATE daily digital cyber security newspaper (own domain or sub-domain, e.g. news.yourdomain.com), same look as Tech Guardians, no links to your main site:
+A daily digital cyber security newspaper (own domain or sub-domain, e.g. news.yourdomain.com), same look as Tech Guardians, with links to your learning website:
  - Front Page: top story + sections (Cyber Crime & Fraud, Cyber Security, AI & Security, Alerts, Quantum), tip of the day, 1930 helpline
  - TOP 20 STORIES every day, rewritten by AI in newspaper style (simple English + Hindi headline, "Why it matters", "What to do"),
    each linking to the original publisher
@@ -45,11 +45,16 @@ DONATE BUTTON (QR to support the website)
  - Uploaded QR pictures are saved in the folder  uploads/  - it must be writable (permission 755, or 775). The bundled default is img/donate-qr.jpg.
 
 THE SITE
- - Today's Paper: the full-page e-paper (flip book). Click the page edges or arrows, use the keyboard, swipe, or scroll the mouse wheel to turn pages.
-   "Mode: Scroll" shows the pages one below the other (default on phones). Zoom, full screen and "PDF" (save all pages) are in the toolbar.
- - Top Stories: professional news-portal view with 8 sections (Cyber Crime & Fraud, Ransomware & Data Breaches, Cyber Security, AI & Security,
+ - Today's Paper = a DIGITAL ALBUM in Times-of-India newspaper style: page 1 is the front page (masthead, lead story, top headlines), then ONE STORY ON EVERY PAGE,
+   then the cyber safety desk, glossary and about page. Swipe left/right, tap the arrows, press the arrow keys, or scroll the mouse wheel to go to the next story.
+   Pick any page from the list, go full screen, or save every page as a PDF.
+ - 20 or MORE stories every day (never fewer). The number is set in /admin/ -> Site & footer -> "Stories per edition" (20 to 50, default 24).
+   Tip: for more than 30 stories use the daily cron job (writing takes longer than a visitor should wait).
+ - All Stories: professional news-portal view with 8 sections (Cyber Crime & Fraud, Ransomware & Data Breaches, Cyber Security, AI & Security,
    Alerts & Vulnerabilities, Quantum Security, Privacy & Policy, India Cyber Watch), search and filters.
  - Live Wire (all live headlines), Archive (album of every past edition).
+ - Learn cyber security: the header button, the paper pages and the footer link to your full website (default https://techguardians.in).
+   Instagram and YouTube links in the footer are the Tech Guardians channels. Change all three in /admin/ -> Site & footer.
 
 DEPLOY ON HOSTINGER
 1. hPanel -> Domains -> Subdomains: create  news.YOURDOMAIN  (note its folder, e.g. public_html/news). Turn SSL on, Force HTTPS on.
