@@ -73,7 +73,7 @@
     document.documentElement.lang = S.lang === 'hi' ? 'hi' : 'en';
     document.body.classList.toggle('lang-hi', S.lang === 'hi');
     document.querySelectorAll('#lang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
-    $('sq').placeholder = L().search; $('l-learn-t').textContent = L().learn;
+    $('sq').placeholder = L().search; if ($('l-learn-t')) $('l-learn-t').textContent = L().learn;
     if (S.ed) { $('d-date').textContent = longDate(S.ed.date); renderAll(); }
     renderFootSecs();
     if (!$('reader').hidden && S.openId) openStory(S.openId);
@@ -162,9 +162,11 @@
     root.innerHTML = html;
   }
   function renderFootSecs() {
+    if (!$('foot-secs')) return;
     $('foot-secs').innerHTML = SEC_ORDER.map((k) => '<a href="#stories" data-sec="' + k + '" data-gostories="1">' + esc(secName(k)) + '</a>').join('') + '<a href="#wire" data-view="wire">Live Wire</a><a href="#archive" data-view="archive">Archive</a>';
   }
   function renderTicker() {
+    if (!$('ticker')) return;
     const items = S.wire.length ? S.wire.slice(0, 14).map((w) => '<a href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(w.title) + '</a>').join('')
       : stories().slice(0, 10).map((s) => '<a data-open="' + s.id + '" href="#">' + esc(T(s).headline) + '</a>').join('');
     $('ticker').innerHTML = items;
@@ -207,8 +209,8 @@
   const PW = 560, PH = 780;
   const learnUrl = () => (S.site && S.site.learnUrl) || 'https://techguardians.in';
   const learnHost = () => { try { return new URL(learnUrl()).host; } catch (e) { return 'techguardians.in'; } };
-  const credit = () => { const c = S.site || {}; const name = c.creditName === undefined ? 'RJ Nehra' : c.creditName; return name ? '<div class="pg-credit"><img src="/img/rj-nehra.jpg" alt=""/><span>© ' + new Date().getFullYear() + ' ' + esc(TITLE) + ' · ' + esc(c.creditNote === undefined ? 'Designed & developed by' : c.creditNote) + ' <b>' + esc(name) + '</b>' + ((c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle) ? ' — ' + esc(c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle) : '') + '</span></div>' : ''; };
-  const foot = (n) => '<div class="pg-foot"><span>' + esc(TITLE) + ' · ' + esc(L().page) + ' ' + n + '</span><span class="learn">🎓 ' + esc(L().learn) + ' · ' + esc(learnHost()) + '</span></div>' + credit();
+  const foot = (n) => { const c = S.site || {}; const name = c.creditName === undefined ? 'RJ Nehra' : c.creditName; const note = c.creditNote === undefined ? 'Designed & developed by' : c.creditNote; const ttl = c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle;
+    return '<div class="pg-foot"><span class="pg-l">© ' + new Date().getFullYear() + ' ' + esc(TITLE) + '</span>' + (name ? '<span class="pg-by"><img src="/img/rj-nehra.jpg" alt=""/>' + esc(note) + ' <b>' + esc(name) + '</b>' + (ttl ? ' — ' + esc(ttl) : '') + '</span>' : '<span></span>') + '<span class="pg-r">' + esc(L().page) + ' ' + n + '</span></div>'; };
   const topBar = (secLabel, n) => '<div class="tp-top"><img class="tp-logo" src="/favicon.png" alt=""/><span class="brand">' + esc(TITLE) + '</span>' + (secLabel ? '<span class="tp-sec">' + esc(secLabel) + '</span>' : '') + '<span class="sp"></span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · ' + esc(L().page) + ' ' + n + '</span></div>';
   /** Split the story text into two balanced columns by hand (safer than CSS columns when the page is turned into a PDF). */
   function twoCols(ps, drop) {
@@ -235,7 +237,7 @@
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    const lead = st[0]; const lt = T(lead); const side = st.slice(1, 8);
+    const lead = st[0]; const lt = T(lead); const side = st.slice(1, 7);
     const secs = SEC_ORDER.filter((k) => st.some((x) => x.section === k));
     const lImg = imgOf(lead);
     const front = '<div class="sheet"><div class="fp-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>' + esc(L().free) + '</span></div>' +
@@ -388,15 +390,15 @@
     $('m-h1').textContent = TITLE; $('m-sub').textContent = c.tagline || ''; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
     $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = c.creditTitle || ''; if (!c.creditName) $('credit').hidden = true;
-    ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a && c.whatsapp) a.href = c.whatsapp; });
-    const lu = c.learnUrl || 'https://techguardians.in'; [['l-learn', lu], ['f-learn', lu], ['f-ig', c.instagram], ['f-yt', c.youtube]].forEach((x) => { const a = $(x[0]); if (a && x[1]) a.href = x[1]; }); if (!c.instagram) $('f-ig').hidden = true; if (!c.youtube) $('f-yt').hidden = true;
+    ['l-wa', 'f-wa', 'm-wa'].forEach((id) => { const a = $(id); if (a && c.whatsapp) a.href = c.whatsapp; });
+    const lu = c.learnUrl || 'https://techguardians.in'; [['l-learn', lu], ['m-learn', lu], ['f-learn', lu], ['f-ig', c.instagram], ['f-yt', c.youtube]].forEach((x) => { const a = $(x[0]); if (a && x[1]) a.href = x[1]; }); if (!c.instagram) $('f-ig').hidden = true; if (!c.youtube) $('f-yt').hidden = true;
     const dOn = c.donateOn !== false; $('donate-btn').hidden = !dOn; $('f-donate').hidden = !dOn; $('donate-lbl').textContent = c.donateLabel || 'Donate'; $('f-donate-lbl').textContent = c.donateLabel || 'Donate';
     if (c.tips && c.tips.length) window.TG_TIPS = c.tips.concat(window.TG_TIPS || []);
     if (c.hindi === false) { S.lang = 'en'; document.getElementById('lang').hidden = true; }
   }
   function init() {
     $('yr').textContent = new Date().getFullYear();
-    ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
+    ['l-wa', 'f-wa', 'm-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
     document.addEventListener('click', (e) => {
       const t = e.target;
       if (dragMoved && t.closest('#car')) { e.preventDefault(); return; }

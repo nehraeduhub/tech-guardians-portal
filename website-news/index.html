@@ -29,6 +29,8 @@
       <a href="#wire" data-view="wire">Live Wire</a>
       <a href="#archive" data-view="archive">Archive</a>
       <a href="#stories" data-view="stories" data-helpline="1" class="sos">Helpline 1930</a>
+      <a class="nav-extra" id="m-learn" href="https://techguardians.in" target="_blank" rel="noopener">🎓 Learn Cyber Security</a>
+      <a class="nav-extra" id="m-wa" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
     </nav>
     <div class="bar-right">
       <div class="lang" id="lang" role="group" aria-label="Language">
@@ -36,9 +38,9 @@
         <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-lang="hl" aria-pressed="false">Hinglish</button>
       </div>
-      <a class="pill learn hide-sm" id="l-learn" href="https://techguardians.in" target="_blank" rel="noopener">🎓 <span id="l-learn-t">Learn Cyber Security</span></a>
-      <button class="pill donate" type="button" id="donate-btn" data-donate="1" hidden>❤ <span id="donate-lbl">Donate</span></button>
-      <a class="pill wa hide-sm" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="pill learn hide-md" id="l-learn" href="https://techguardians.in" target="_blank" rel="noopener">🎓 <span id="l-learn-t">Learn Cyber Security</span></a>
+      <button class="pill donate" type="button" id="donate-btn" data-donate="1" hidden><span class="hrt">❤</span><span id="donate-lbl">Donate</span></button>
+      <a class="pill wa hide-md" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark theme">◐</button>
       <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
@@ -47,24 +49,10 @@
 
 <div class="wrap"><div id="announce" class="announce" hidden></div></div>
 
-<section class="hero">
-  <div class="wrap hero-in">
-    <div class="m-left">
-      <img class="m-logo" src="/favicon.png" alt=""/>
-      <div>
-        <p class="m-kicker">Cyber Crime · Security · AI · Quantum</p>
-        <h1 id="m-h1">Cyber Fouji Times</h1>
-        <p class="m-sub" id="m-sub">20+ cyber stories every day, in simple language — your Cyber Fouji</p>
-      </div>
-    </div>
-    <div class="m-right" aria-label="Edition details">
-      <span id="d-date">—</span>
-      <span><b id="d-vol">Vol. 1</b> · Free digital edition</span>
-      <span class="help">🚨 Cyber fraud helpline <b id="d-help">1930</b></span>
-    </div>
-  </div>
-  <div class="wrap"><div class="ticker" aria-label="Latest headlines"><b>LATEST</b><div class="ticker-in" id="ticker"></div></div></div>
-</section>
+<div class="wrap dateline" aria-label="Edition details">
+  <h1 class="sr-only" id="m-h1">Cyber Fouji Times</h1><p class="sr-only" id="m-sub"></p>
+  <span id="d-date">—</span><span class="dot">·</span><span><b id="d-vol">Vol. 1</b><span class="free"> · Free digital edition</span></span><span class="dot">·</span><span class="help">🚨 Helpline <b id="d-help">1930</b></span>
+</div>
 
 <main id="content" class="wrap" tabindex="-1">
   <div id="notice" class="notice" hidden></div>
@@ -115,13 +103,11 @@
 
 <!-- ============ FOOTER (compact) ============ -->
 <footer class="site-foot">
-  <div class="wrap foot-main">
-    <a class="brand" href="/"><img src="/favicon.png" alt=""/><span>Cyber Fouji<small>Times</small></span></a>
-    <nav class="foot-secs" id="foot-secs" aria-label="Sections"></nav>
-    <p class="foot-help"><a id="f-learn" class="learn-link" href="https://techguardians.in" target="_blank" rel="noopener">🎓 Learn Cyber Security at techguardians.in</a> · Helpline <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> · <a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a> · <a id="f-ig" href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a id="f-yt" href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="#" data-donate="1" id="f-donate" hidden>❤ <span id="f-donate-lbl">Donate</span></a></p>
-  </div>
-  <div class="wrap foot-copy">
-    <span>© <span id="yr">2026</span> <span id="f-title">Cyber Fouji Times</span>. All rights reserved.</span>
+  <div class="wrap foot-one">
+    <span>© <span id="yr">2026</span> <b id="f-title">Cyber Fouji Times</b></span>
+    <a id="f-learn" class="learn-link" href="https://techguardians.in" target="_blank" rel="noopener">🎓 Learn Cyber Security: techguardians.in</a>
+    <span>Helpline <b class="hl">1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a></span>
+    <span><a id="f-ig" href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a id="f-yt" href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="#" data-donate="1" id="f-donate" hidden>❤ <span id="f-donate-lbl">Donate</span></a></span>
     <span class="by" id="credit"><img src="/img/rj-nehra.jpg" alt=""/><span><span id="c-note">Designed &amp; developed by</span> <b id="c-name">RJ Nehra</b> — <span id="c-title">Master in Cyber Security</span></span></span>
   </div>
 </footer>
