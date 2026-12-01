@@ -8,6 +8,7 @@
 // Editions are stored in api/data/editions/. Without an AI key the paper is still published, using the feed summaries.
 require_once __DIR__ . '/lib.php';
 require_once __DIR__ . '/ai-lib.php';
+require_once __DIR__ . '/rank-lib.php';
 
 const TG_ED_FIRST_DAY = '2026-12-01';   // Volume 1, Number 1
 const TG_ED_KEEP_DAYS = 365;
@@ -62,45 +63,31 @@ function tg_ed_news(): array
     }
     return $all;
 }
-/** The 20 stories: newest first, balanced between sections, no repeats. */
+/** The stories of the day, MOST POPULAR FIRST (see rank-lib.php for the signals), with a cap per section so one topic cannot take every place. */
 function tg_ed_pick(array $items, int $total = 20): array
 {
     $block = array_filter(array_map('strval', tg_site_cfg()['blockWords']));
-    $seen = [];
     $rows = [];
     foreach ($items as $it) {
-        $url = (string)($it['url'] ?? '');
-        $title = trim((string)($it['title'] ?? ''));
+        $url = (string)($it['url'] ?? ''); $title = trim((string)($it['title'] ?? ''));
         if ($title === '' || !preg_match('#^https?://#i', $url)) continue;
         if ($block && preg_match('/' . implode('|', array_map(fn($w) => preg_quote($w, '/'), $block)) . '/iu', $title . ' ' . ($it['summary'] ?? ''))) continue;
-        $k = mb_substr(mb_strtolower(preg_replace('/\W+/u', ' ', $title)), 0, 70);
-        if (isset($seen[$k])) continue;
-        $seen[$k] = true;
-        $it['_t'] = strtotime((string)($it['date'] ?? '')) ?: 0;
-        $it['_sec'] = tg_ed_section($it);
         $rows[] = $it;
     }
-    usort($rows, fn($a, $b) => $b['_t'] <=> $a['_t']);
-    // Prefer the last 48 hours when there are enough stories.
-    $fresh = array_values(array_filter($rows, fn($r) => $r['_t'] > time() - 172800));
+    // Stories older than 4 days are only used when there are not enough newer ones.
+    $fresh = array_values(array_filter($rows, fn($r) => (strtotime((string)($r['date'] ?? '')) ?: time()) > time() - 4 * 86400));
     if (count($fresh) >= $total) $rows = $fresh;
-    $w = ['crime' => 0.2, 'breach' => 0.15, 'security' => 0.15, 'ai' => 0.15, 'alert' => 0.1, 'quantum' => 0.08, 'privacy' => 0.07, 'india' => 0.1];
-    $quota = array_map(fn($x) => max(1, (int)round($total * $x)), $w);
-    $picked = [];
-    $used = [];
-    foreach ($rows as $i => $r) {
-        if (($quota[$r['_sec']] ?? 0) > 0) { $picked[] = $r; $quota[$r['_sec']]--; $used[$i] = true; }
+    try { $sig = tg_signals(); } catch (Throwable $e) { $sig = []; }
+    $ranked = tg_rank_items($rows, is_array($sig) ? $sig : []);
+    foreach ($ranked as &$r) $r['_sec'] = tg_ed_section($r);
+    unset($r);
+    $cap = max(2, (int)ceil($total * 0.35)); $count = []; $picked = []; $left = [];
+    foreach ($ranked as $r) {
         if (count($picked) >= $total) break;
+        if (($count[$r['_sec']] ?? 0) < $cap) { $picked[] = $r; $count[$r['_sec']] = ($count[$r['_sec']] ?? 0) + 1; } else $left[] = $r;
     }
-    foreach ($rows as $i => $r) { // top up from what is left
-        if (count($picked) >= $total) break;
-        if (!isset($used[$i])) { $picked[] = $r; $used[$i] = true; }
-    }
-    // The lead story: the newest one that has a picture.
-    usort($picked, fn($a, $b) => $b['_t'] <=> $a['_t']);
-    foreach ($picked as $i => $r) {
-        if (!empty($r['image'])) { array_splice($picked, $i, 1); array_unshift($picked, $r); break; }
-    }
+    foreach ($left as $r) { if (count($picked) >= $total) break; $picked[] = $r; }
+    usort($picked, fn($a, $b) => $b['_rank']['score'] <=> $a['_rank']['score']);   // final order: most popular first
     return $picked;
 }
 
@@ -210,6 +197,7 @@ function tg_ed_build(string $date): array
             'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'tr' => $tr,
             'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'date' => (string)($s['date'] ?? ''),
             'severity' => (string)($s['severity'] ?? ''), 'hidden' => false,
+            'rank' => $s['_rank'] ?? null,
         ];
     }
     $no = max(1, (int)floor((strtotime($date . ' 00:00:00 UTC') - strtotime(TG_ED_FIRST_DAY . ' 00:00:00 UTC')) / 86400) + 1);

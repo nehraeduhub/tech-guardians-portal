@@ -55,6 +55,13 @@ function tg_adm_tr($t): array
     }
     return $out;
 }
+/** Popularity signals shown under a story (kept when you edit it). */
+function tg_adm_rank($r): ?array
+{
+    if (!is_array($r)) return null; $m = fn($x) => is_array($x) ? ['p' => max(0, (int)($x['p'] ?? 0)), 'c' => max(0, (int)($x['c'] ?? 0))] : null;
+    return ['score' => round((float)($r['score'] ?? 0), 1), 'coverage' => max(1, (int)($r['coverage'] ?? 1)), 'sources' => array_slice(array_map(fn($x) => tg_adm_str($x, 60), (array)($r['sources'] ?? [])), 0, 8),
+        'hn' => $m($r['hn'] ?? null), 'reddit' => $m($r['reddit'] ?? null), 'trend' => tg_adm_str($r['trend'] ?? '', 80), 'age' => round((float)($r['age'] ?? 0), 1)];
+}
 function tg_adm_url($v): string { $v = trim((string)$v); return preg_match('#^https?://[^\s"<>]+$#i', $v) && strlen($v) <= 1000 ? $v : ''; }
 
 /* ---------- dashboard ---------- */
@@ -68,6 +75,7 @@ if ($action === 'dashboard') {
         'today' => $today, 'todayEdition' => $cur ? ['no' => $cur['no'], 'ai' => $cur['ai'], 'aiCount' => $cur['aiCount'] ?? 0, 'stories' => count($cur['stories']), 'generated_at' => $cur['generated_at']] : null,
         'editions' => count($idx), 'aiProviders' => count(tg_ai_providers()), 'aiEnabled' => (bool)tg_site_cfg()['aiEnabled'],
         'lastAttempt' => $att ? gmdate('c', $att) : '', 'cron' => $cron ?: null, 'cronCommand' => 'php ' . __DIR__ . '/cron.php',
+        'signals' => (function () { $x = tg_read_json('signals.json', null); return is_array($x) ? ['at' => gmdate('c', (int)$x['at']), 'ok' => $x['ok'] ?? [], 'hn' => count((array)($x['hn'] ?? [])), 'reddit' => count((array)($x['reddit'] ?? [])), 'trends' => count((array)($x['trends'] ?? []))] : null; })(),
         'php' => PHP_VERSION, 'curl' => function_exists('curl_init'), 'zip' => class_exists('ZipArchive'), 'writable' => is_writable(TG_DATA_DIR), 'https' => tg_adm_https(), 'log' => $log,
     ]);
 }
@@ -88,7 +96,7 @@ if ($action === 'edition_save') {
             'headline' => $head, 'standfirst' => tg_adm_str($s['standfirst'] ?? '', 300),
             'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($s['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($s['why'] ?? '', 400), 'action' => tg_adm_str($s['action'] ?? '', 400),
             'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'date' => tg_adm_str($s['date'] ?? '', 60),
-            'severity' => tg_adm_str($s['severity'] ?? '', 20), 'hidden' => !empty($s['hidden']),
+            'severity' => tg_adm_str($s['severity'] ?? '', 20), 'hidden' => !empty($s['hidden']), 'rank' => tg_adm_rank($s['rank'] ?? null),
         ];
     }
     if (count($stories) < 1) tg_error('An edition needs at least one story.');

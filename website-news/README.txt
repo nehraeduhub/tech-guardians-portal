@@ -44,6 +44,17 @@ DONATE BUTTON (QR to support the website)
    Without a UPI ID the QR picture is shown (the bundled Cyber Fouji QR, or the one you upload).
  - Uploaded QR pictures are saved in the folder  uploads/  - it must be writable (permission 755, or 775). The bundled default is img/donate-qr.jpg.
 
+HOW THE ORDER IS DECIDED (most searched, viral, most viewed, top news first)
+ No website shares exact "most viewed" numbers of other sites, so the paper uses the real public popularity signals instead. Each story gets a score from:
+   1. COVERAGE: how many different outlets report the same story (stories about the same event are merged; big stories are everywhere)
+   2. HACKER NEWS: points and comments (public hn.algolia.com API)
+   3. REDDIT: upvotes and comments on r/cybersecurity, r/netsec, r/technology
+   4. GOOGLE TRENDS: cyber-related searches trending in India and the USA
+   5. FRESHNESS, SEVERITY (critical / actively exploited) and the trust of the publisher
+ The album and the "All Stories" list are sorted by this score, highest first (page 1 = the biggest story of the day). A section cannot take more than about a third of
+ the places, so the paper stays balanced. Stories show badges (Viral / Trending, "Covered by N outlets", Hacker News points, trending search) so readers see why they are on top.
+ If a signal source is unreachable from your server (Reddit and Google sometimes block hosting servers), the others still work. /admin/ -> Dashboard shows which signals are working.
+
 THE SITE
  - Today's Paper = a DIGITAL ALBUM in Times-of-India newspaper style: page 1 is the front page (masthead, lead story, top headlines), then ONE STORY ON EVERY PAGE,
    then the cyber safety desk, glossary and about page. Swipe left/right, tap the arrows, press the arrow keys, or scroll the mouse wheel to go to the next story.

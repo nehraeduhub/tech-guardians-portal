@@ -20,7 +20,7 @@ RewriteRule ^(robots\.txt|\.well-known/security\.txt)$ - [L]
 # Hidden files, data, internals, source and backup files are never served.
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 RewriteRule ^api/(data)(/|$) - [F,L]
-RewriteRule ^api/(config|lib|ai-lib|admin-lib|edition-lib|cron)\.php$ - [F,L,NC]
+RewriteRule ^api/(config|lib|ai-lib|admin-lib|edition-lib|rank-lib|cron)\.php$ - [F,L,NC]
 RewriteRule ^api/[^/]+\.json$ - [F,L,NC]
 RewriteRule ^uploads/.*\.(php\d?|phtml|phar|pht|cgi|pl|py|sh|html?|svg|js)$ - [F,L,NC]
 RewriteRule \.(bak|backup|old|orig|sql|log|jsonl|sh|ini|env|map|md|lock|txt)$ - [F,L,NC]
