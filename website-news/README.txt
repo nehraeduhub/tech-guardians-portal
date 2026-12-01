@@ -55,6 +55,13 @@ HOW THE ORDER IS DECIDED (most searched, viral, most viewed, top news first)
  the places, so the paper stays balanced. Stories show badges (Viral / Trending, "Covered by N outlets", Hacker News points, trending search) so readers see why they are on top.
  If a signal source is unreachable from your server (Reddit and Google sometimes block hosting servers), the others still work. /admin/ -> Dashboard shows which signals are working.
 
+PDF DOWNLOAD
+ - "Download PDF" (above the pages) makes a real PDF file of TODAY'S WHOLE EDITION: the front page and every story page, plus the cyber safety, glossary and about pages.
+   Every page carries the Cyber Fouji logo and branding at the top, and a copyright footer "© year Cyber Fouji Times - Designed & developed by RJ Nehra - Master in Cyber Security".
+   It is made in the reader's browser in the language that is selected (English, Hindi or Hinglish), takes about 10-20 seconds, and the links in the PDF ("Read the original report",
+   "Learn Cyber Security") are clickable. Typical size 4-8 MB for about 28 pages. If a browser cannot make the file, it offers the print window instead.
+ - The footer line comes from /admin/ -> Site & footer -> "Footer credit".
+
 THE SITE
  - Today's Paper = a DIGITAL ALBUM in Times-of-India newspaper style: page 1 is the front page (masthead, lead story, top headlines), then ONE STORY ON EVERY PAGE,
    then the cyber safety desk, glossary and about page. Swipe left/right, tap the arrows, press the arrow keys, or scroll the mouse wheel to go to the next story.

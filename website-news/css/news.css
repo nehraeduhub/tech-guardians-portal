@@ -286,3 +286,19 @@ body.lang-hi .sheet .fp-it b{font-family:'Noto Sans Devanagari',serif!important;
 .rank-note{margin:0 0 14px;font-size:12.5px;color:var(--mut);font-style:italic}
 .sheet .tp-heat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font:600 9.5px Inter,'Noto Sans Devanagari',sans-serif!important;color:#58534a}
 .sheet .tp-heat .heat{color:#c8102e;border-color:#c8102e;background:#fbe9ec;font:800 9px Inter!important}
+
+.sheet .tp-top .tp-logo{width:20px;height:20px;border-radius:4px;flex:none;margin-right:-4px}
+.sheet .pg-credit{display:flex;align-items:center;justify-content:center;gap:6px;padding-top:4px;font:600 8.5px Inter,'Noto Sans Devanagari',sans-serif!important;color:#58534a;letter-spacing:.2px}
+.sheet .pg-credit *{font-family:Inter,'Noto Sans Devanagari',sans-serif!important}.sheet .pg-credit img{width:15px;height:15px;border-radius:50%;object-fit:cover}.sheet .pg-credit b{color:#c8102e}
+.pdfp{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:#0d1b30;color:#e8eefc;border:1px solid #00d4ff;border-radius:14px;padding:12px 18px;min-width:260px;box-shadow:0 20px 50px -10px rgba(0,212,255,.4);font:600 14px Inter,sans-serif}
+.pdfp div{height:5px;border-radius:3px;background:#1b2f4d;margin-top:8px;overflow:hidden}.pdfp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00d4ff,#00ff9c);transition:width .25s}
+
+.sheet .tp-body p:first-child::first-letter{all:unset}
+.sheet .tp-body .dc{float:left;font:900 46px/0.82 'Playfair Display',serif!important;padding:5px 7px 0 0;color:#c8102e}
+.sheet .tp-also div{white-space:nowrap;overflow:hidden}.sheet .tp-also div span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+.sheet .tp-body{display:flex;gap:0;columns:auto;column-gap:0;column-rule:0;hyphens:manual;text-align:justify}
+.sheet .tp-body .tc{flex:1 1 0;min-width:0;padding-right:11px}.sheet .tp-body .tc+.tc{padding-right:0;padding-left:11px;border-left:1px solid #d8d2c3}
+.sheet .tp-body p{margin:0 0 7px}
+.sheet .tp-body p:first-child::first-letter,body.lang-hi .sheet .tp-body p:first-child::first-letter{float:none!important;font:inherit!important;padding:0!important;color:inherit!important}
+body.lang-hi .sheet .tp-body{text-align:left}

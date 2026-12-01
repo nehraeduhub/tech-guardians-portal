@@ -207,8 +207,19 @@
   const PW = 560, PH = 780;
   const learnUrl = () => (S.site && S.site.learnUrl) || 'https://techguardians.in';
   const learnHost = () => { try { return new URL(learnUrl()).host; } catch (e) { return 'techguardians.in'; } };
-  const foot = (n) => '<div class="pg-foot"><span>' + esc(TITLE) + ' · ' + esc(L().page) + ' ' + n + '</span><span class="learn">🎓 ' + esc(L().learn) + ' · ' + esc(learnHost()) + '</span></div>';
-  const topBar = (secLabel, n) => '<div class="tp-top"><span class="brand">' + esc(TITLE) + '</span>' + (secLabel ? '<span class="tp-sec">' + esc(secLabel) + '</span>' : '') + '<span class="sp"></span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · ' + esc(L().page) + ' ' + n + '</span></div>';
+  const credit = () => { const c = S.site || {}; const name = c.creditName === undefined ? 'RJ Nehra' : c.creditName; return name ? '<div class="pg-credit"><img src="/img/rj-nehra.jpg" alt=""/><span>© ' + new Date().getFullYear() + ' ' + esc(TITLE) + ' · ' + esc(c.creditNote === undefined ? 'Designed & developed by' : c.creditNote) + ' <b>' + esc(name) + '</b>' + ((c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle) ? ' — ' + esc(c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle) : '') + '</span></div>' : ''; };
+  const foot = (n) => '<div class="pg-foot"><span>' + esc(TITLE) + ' · ' + esc(L().page) + ' ' + n + '</span><span class="learn">🎓 ' + esc(L().learn) + ' · ' + esc(learnHost()) + '</span></div>' + credit();
+  const topBar = (secLabel, n) => '<div class="tp-top"><img class="tp-logo" src="/favicon.png" alt=""/><span class="brand">' + esc(TITLE) + '</span>' + (secLabel ? '<span class="tp-sec">' + esc(secLabel) + '</span>' : '') + '<span class="sp"></span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · ' + esc(L().page) + ' ' + n + '</span></div>';
+  /** Split the story text into two balanced columns by hand (safer than CSS columns when the page is turned into a PDF). */
+  function twoCols(ps, drop) {
+    const toks = []; ps.forEach((p, pi) => p.split(/\s+/).filter(Boolean).forEach((w, wi) => toks.push({ pi, w, first: wi === 0 })));
+    if (toks.length < 2) return '<div class="tc"></div>';
+    let cut = Math.round(toks.length / 2);
+    for (let d = 0; d < 9; d++) { const a = cut + d, b = cut - d; if (a < toks.length && /[.!?।]$/.test(toks[a - 1].w)) { cut = a; break; } if (b > 1 && /[.!?।]$/.test(toks[b - 1].w)) { cut = b; break; } }
+    const build = (list, dc) => { const out = []; let cur = null, last = -1; list.forEach((t, i) => { if (t.pi !== last) { cur = []; out.push(cur); last = t.pi; } cur.push(t.w); });
+      return out.map((ws, k) => '<p>' + ((dc && k === 0 && /^[A-Za-z]/.test(ws[0])) ? '<span class="dc">' + esc(ws[0].charAt(0)) + '</span>' + esc(ws[0].slice(1) + (ws.length > 1 ? ' ' + ws.slice(1).join(' ') : '')) : esc(ws.join(' '))) + '</p>').join(''); };
+    return '<div class="tc">' + build(toks.slice(0, cut), drop) + '</div><div class="tc">' + build(toks.slice(cut), false) + '</div>';
+  }
   function storyPage(s, n, idx, all) {
     const t = T(s); const img = imgOf(s);
     const nx = all.slice(idx + 1, idx + 3); const also = nx.length ? '<div class="tp-also"><h5>' + esc(L().also) + '</h5>' + nx.map((x, k) => '<div data-jump="' + (idx + 2 + k) + '"><small>' + esc(L().page) + ' ' + (idx + 3 + k) + '</small><span>' + esc(T(x).headline) + '</span></div>').join('') + '</div>' : '';
@@ -217,7 +228,7 @@
     const visual = img ? '<img class="tp-img" alt="" src="' + esc(img) + '" data-hide-on-error="1"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(s.source) + '</div>' : '<div class="tp-ban"><img src="/img/logo-1024.png" alt=""/><span>' + esc(secName(s.section)) + '</span></div>';
     return '<div class="sheet">' + topBar(secName(s.section), n) + '<h3 class="tp-h"' + hStyle + '>' + esc(t.headline) + '</h3>' + (t.standfirst ? '<p class="tp-sub">' + esc(t.standfirst) + '</p>' : '') +
       '<div class="tp-by"><b>' + esc(L().deskBy) + '</b><span>' + esc(L().src) + ': ' + esc(s.source) + '</span><span>' + esc(ago(s)) + '</span>' + (s.severity ? '<b>' + esc(s.severity) + '</b>' : '') + (s.ai ? '<span>' + esc(L().ai) + '</span>' : '') + '</div>' + (hh.line || hh.badge ? '<div class="tp-heat">' + hh.badge + (hh.line ? '<span>' + esc(hh.line) + '</span>' : '') + '</div>' : '') + visual +
-      '<div class="tp-body"' + bStyle + '>' + paras(t.body).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div>' +
+      '<div class="tp-body"' + bStyle + '>' + twoCols(paras(t.body), S.lang !== 'hi') + '</div>' +
       ((t.why || t.action) ? '<div class="tp-boxes">' + (t.why ? '<div class="tp-box"><b>' + esc(L().why) + '</b>' + esc(t.why) + '</div>' : '<div></div>') + (t.action ? '<div class="tp-box b2"><b>' + esc(L().act) + '</b>' + esc(t.action) + '</div>' : '') + '</div>' : '') +
       '<div class="tp-link">' + esc(L().orig) + ': <a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(s.source) + ' →</a></div>' + also + foot(n) + '</div>';
   }
@@ -285,6 +296,37 @@
     document.querySelectorAll('.slot').forEach((el) => { el.style.visibility = Math.abs(+el.dataset.i - S.cur) <= 1 ? 'visible' : 'hidden'; });
   }
   const turn = (d) => go(S.cur + d);
+  /* ---------- PDF download: every page of today's edition, with logo, branding and credit ---------- */
+  const loadScript = (src) => new Promise((res, rej) => { if (document.querySelector('script[data-lib="' + src + '"]')) { res(); return; } const el = document.createElement('script'); el.src = src; el.dataset.lib = src; el.onload = res; el.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(el); });
+  const imgsReady = (root) => Promise.all(Array.from(root.querySelectorAll('img')).map((im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; setTimeout(r, 4000); }))));
+  function pdfProgress(msg, frac) {
+    let b = $('pdfp'); if (!b) { b = document.createElement('div'); b.id = 'pdfp'; b.className = 'pdfp'; b.innerHTML = '<b></b><div><i></i></div>'; document.body.appendChild(b); }
+    if (msg === null) { b.remove(); return; } b.querySelector('b').textContent = msg; b.querySelector('i').style.width = Math.round(frac * 100) + '%';
+  }
+  async function downloadPdf() {
+    if (!S.pages.length || S.pdfBusy) return; S.pdfBusy = true; const btn = $('ep-print'); const old = btn.textContent; btn.disabled = true;
+    const holder = document.createElement('div');
+    try {
+      pdfProgress('Preparing your PDF…', 0.02);
+      await loadScript('/js/vendor/html2canvas.min.js'); await loadScript('/js/vendor/jspdf.umd.min.js');
+      const { jsPDF } = window.jspdf; const date = S.ed ? S.ed.date : '';
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+      pdf.setProperties({ title: TITLE + ' – ' + date, subject: 'Daily cyber security newspaper', author: TITLE, creator: TITLE, keywords: 'cyber security, cyber crime, fraud, AI, quantum' });
+      holder.style.cssText = 'position:fixed;left:0;top:0;width:560px;height:780px;z-index:-1;overflow:hidden'; document.body.appendChild(holder);
+      const H = 210 * 780 / 560; const off = (297 - H) / 2; const N = S.pages.length;
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      for (let i = 0; i < N; i++) {
+        pdfProgress('Page ' + (i + 1) + ' of ' + N + '…', 0.05 + 0.9 * (i / N)); holder.innerHTML = S.pages[i].html; await imgsReady(holder);
+        const el = holder.firstElementChild; const canvas = await window.html2canvas(el, { scale: 1.8, backgroundColor: '#fbfaf5', useCORS: true, logging: false, width: 560, height: 780, scrollX: 0, scrollY: 0 });
+        if (i > 0) pdf.addPage(); pdf.addImage(canvas.toDataURL('image/jpeg', 0.78), 'JPEG', 0, off, 210, H, undefined, 'FAST');
+        const base = el.getBoundingClientRect();
+        el.querySelectorAll('a[href]').forEach((a) => { const r = a.getBoundingClientRect(); if (r.width > 2) pdf.link((r.left - base.left) / 560 * 210, off + (r.top - base.top) / 780 * H, r.width / 560 * 210, r.height / 780 * H, { url: a.href }); });
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      pdfProgress('Saving…', 0.98); pdf.save('Cyber-Fouji-Times-' + date + '-' + S.lang + '.pdf');
+    } catch (e) { console.error(e); pdfProgress(null); if (confirm('The PDF could not be made here. Open the print window instead (choose “Save as PDF”)?')) printAll(); }
+    finally { holder.remove(); setTimeout(() => pdfProgress(null), 900); S.pdfBusy = false; btn.disabled = false; btn.textContent = old; }
+  }
   function printAll() {
     if (!S.pages.length) return;
     $('print-area').innerHTML = S.pages.map((p) => p.html).join('');
@@ -385,7 +427,7 @@
     });
     $('ep-prev').addEventListener('click', () => turn(-1)); $('ep-next').addEventListener('click', () => turn(1));
     $('ep-jump').addEventListener('change', (e) => go(+e.target.value)); $('ep-al').addEventListener('click', () => turn(-1)); $('ep-ar').addEventListener('click', () => turn(1));
-    $('ep-print').addEventListener('click', printAll);
+    $('ep-print').addEventListener('click', downloadPdf);
     $('ep-full').addEventListener('click', () => { const s = $('ep-stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); });
     const stage = $('ep-stage'); stage.addEventListener('wheel', onWheel, { passive: false });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'paper') renderViewer(); }, 200); });
