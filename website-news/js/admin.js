@@ -3,7 +3,7 @@
   'use strict';
   const app = document.getElementById('app');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const SEC = { crime: 'Cyber Crime & Fraud', security: 'Cyber Security', ai: 'AI & Security', alert: 'Alerts & Vulnerabilities', quantum: 'Quantum Security' };
+  let SEC = { crime: 'Cyber Crime & Fraud', breach: 'Ransomware & Data Breaches', security: 'Cyber Security', ai: 'AI & Security', alert: 'Alerts & Vulnerabilities', quantum: 'Quantum Security', privacy: 'Privacy & Policy', india: 'India Cyber Watch' };
   const S = { tab: 'dash', mustChange: false, ed: null, dates: [], today: '', site: null, ai: null, src: null, toastT: 0 };
 
   /* ---------- api ---------- */
@@ -83,7 +83,7 @@
 
   /* ---------- editions ---------- */
   async function eds() {
-    loading(); const d = await run(() => api('editions')); if (!d) return; S.dates = d.dates; S.today = d.today;
+    loading(); const d = await run(() => api('editions')); if (!d) return; S.dates = d.dates; S.today = d.today; if (d.sections) SEC = d.sections;
     panel().innerHTML = '<h1>Editions</h1><p class="mut">Edit any edition: headlines, text, order, hide or delete stories. The first story is the lead.</p><div class="card"><div class="dates" id="dates">' +
       (S.dates.length ? S.dates.map((x) => '<button type="button" data-date="' + esc(x.date) + '">' + esc(x.date) + (x.ai ? ' · AI' : '') + '</button>').join('') : '<span class="mut">No editions yet. Use “Write today’s edition now” on the Dashboard.</span>') + '</div></div><div id="ed"></div>';
     document.getElementById('dates').addEventListener('click', (e) => { const b = e.target.closest('[data-date]'); if (b) openEd(b.dataset.date); });
@@ -93,23 +93,28 @@
     const d = await run(() => api('edition&date=' + encodeURIComponent(date))); if (!d) return; S.ed = d.edition;
     document.querySelectorAll('#dates [data-date]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.date === date))); drawEd();
   }
+  function trForm(s, l, name) {
+    const t = (s.tr && s.tr[l]) || {};
+    const f = (k, lab, rows) => '<label>' + lab + '</label>' + (rows ? '<textarea data-tr="' + l + '" data-f="' + k + '" rows="' + rows + '">' + esc(t[k] || '') + '</textarea>' : '<input type="text" data-tr="' + l + '" data-f="' + k + '" value="' + esc(t[k] || '') + '"/>');
+    return '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">' + name + (t.headline ? ' ✔' : ' (empty)') + '</summary>' + f('headline', 'Headline') + f('standfirst', 'Standfirst') + f('body', 'Story text', 5) + f('why', 'Why it matters', 2) + f('action', 'What you can do', 2) + '</details>';
+  }
   function storyForm(s, i, n) {
     return '<div class="story' + (s.hidden ? ' hid' : '') + '" data-i="' + i + '"><div class="head"><b>#' + (i + 1) + (i === 0 ? ' · LEAD' : '') + '</b><span class="pill">' + esc(s.source || 'manual') + '</span>' + (s.ai ? '<span class="pill ok">AI</span>' : '') +
       '<span class="sp"></span><button class="btn ghost sm" data-act="up">↑</button><button class="btn ghost sm" data-act="down">↓</button><button class="btn ghost sm" data-act="lead">Make lead</button><button class="btn ghost sm" data-act="hide">' + (s.hidden ? 'Show' : 'Hide') + '</button><button class="btn red sm" data-act="del">Delete</button></div>' +
-      '<label>Headline</label><input type="text" data-f="headline" value="' + esc(s.headline) + '"/><label>Hindi headline</label><input type="text" data-f="hindi" value="' + esc(s.hindi) + '"/>' +
+      '<label>Headline (English)</label><input type="text" data-f="headline" value="' + esc(s.headline) + '"/>' +
       '<label>Standfirst (one line)</label><input type="text" data-f="standfirst" value="' + esc(s.standfirst) + '"/><label>Story text (blank line between paragraphs)</label><textarea data-f="body" rows="6">' + esc(s.body) + '</textarea>' +
       '<div class="grid g2"><div><label>Why it matters</label><textarea data-f="why" rows="2">' + esc(s.why) + '</textarea></div><div><label>What you can do</label><textarea data-f="action" rows="2">' + esc(s.action) + '</textarea></div></div>' +
       '<div class="grid g2"><div><label>Section</label><select data-f="section">' + Object.keys(SEC).map((k) => '<option value="' + k + '"' + (s.section === k ? ' selected' : '') + '>' + SEC[k] + '</option>').join('') + '</select></div><div><label>Source name</label><input type="text" data-f="source" value="' + esc(s.source) + '"/></div></div>' +
-      '<div class="grid g2"><div><label>Original report link</label><input type="url" data-f="url" value="' + esc(s.url) + '"/></div><div><label>Picture link (optional)</label><input type="url" data-f="image" value="' + esc(s.image) + '"/></div></div></div>';
+      '<div class="grid g2"><div><label>Original report link</label><input type="url" data-f="url" value="' + esc(s.url) + '"/></div><div><label>Picture link (optional)</label><input type="url" data-f="image" value="' + esc(s.image) + '"/></div></div>' + trForm(s, 'hi', 'हिन्दी (Hindi, Devanagari)') + trForm(s, 'hl', 'Hinglish') + '</div>';
   }
   function collect() {
-    document.querySelectorAll('#ed .story').forEach((box) => { const s = S.ed.stories[+box.dataset.i]; if (!s) return; box.querySelectorAll('[data-f]').forEach((f) => { s[f.dataset.f] = f.value; }); });
+    document.querySelectorAll('#ed .story').forEach((box) => { const s = S.ed.stories[+box.dataset.i]; if (!s) return; box.querySelectorAll('[data-f]').forEach((f) => { if (f.dataset.tr) { s.tr = s.tr || {}; s.tr[f.dataset.tr] = s.tr[f.dataset.tr] || {}; s.tr[f.dataset.tr][f.dataset.f] = f.value; } else s[f.dataset.f] = f.value; }); });
   }
   function drawEd() {
     const e = S.ed; const box = document.getElementById('ed');
     box.innerHTML = '<div class="card"><div class="row"><h2 style="margin:0">Edition ' + esc(e.date) + ' · No. ' + e.no + '</h2><span class="sp"></span><button class="btn" id="sv">Save changes</button><button class="btn ghost" id="ad">+ Add story</button><button class="btn red" id="dl">Delete edition</button></div><p class="mut">' + e.stories.length + ' stories' + (e.edited_at ? ' · last edited ' + esc(fmt(e.edited_at)) : '') + (e.date === S.today ? '' : '') + '</p></div>' + e.stories.map((s, i) => storyForm(s, i, e.stories.length)).join('');
     document.getElementById('sv').addEventListener('click', () => { collect(); run(async () => { const d = await api('edition_save', { edition: S.ed }); S.ed = d.edition; drawEd(); }, 'Saved. The paper is updated.'); });
-    document.getElementById('ad').addEventListener('click', () => { collect(); S.ed.stories.push({ headline: 'New story', hindi: '', standfirst: '', body: '', why: '', action: '', section: 'security', source: 'Tech Guardians', url: '', image: '', date: '', severity: '', hidden: false, ai: false }); drawEd(); });
+    document.getElementById('ad').addEventListener('click', () => { collect(); S.ed.stories.push({ headline: 'New story', tr: {}, standfirst: '', body: '', why: '', action: '', section: 'security', source: 'Tech Guardians', url: '', image: '', date: '', severity: '', hidden: false, ai: false }); drawEd(); });
     document.getElementById('dl').addEventListener('click', () => { if (confirm('Delete the edition of ' + e.date + ' from the album? This cannot be undone.')) run(async () => { await api('edition_delete', { date: e.date }); S.ed = null; eds(); }, 'Deleted'); });
   }
   function onStory(ev) {
@@ -133,8 +138,8 @@
         '<div class="grid g2"><div><label>Kind</label><select data-f="type"><option value="gemini"' + (p.type === 'gemini' ? ' selected' : '') + '>Google Gemini</option><option value="openai"' + (p.type === 'openai' ? ' selected' : '') + '>OpenAI-compatible (Groq, OpenAI, OpenRouter, Mistral, DeepSeek…)</option><option value="anthropic"' + (p.type === 'anthropic' ? ' selected' : '') + '>Anthropic Claude</option></select></div>' +
         '<div><label>Address (https://…)</label><input type="url" data-f="baseUrl" value="' + esc(p.baseUrl) + '"/></div><div><label>Model id</label><input type="text" data-f="model" value="' + esc(p.model) + '"/></div>' +
         '<div><label>API key ' + (p.hasKey ? '(saved, ends in ' + esc(p.keyEnd) + ' — leave empty to keep)' : '(not saved yet)') + '</label><input type="password" data-f="apiKey" autocomplete="off" placeholder="paste key"/></div></div><p class="mut" id="t' + i + '"></p></div>').join('') +
-      '<div class="card"><div class="row"><select id="preset"><option value="">Add a provider…</option>' + Object.keys(d.presets).map((k) => '<option value="' + k + '">' + k + '</option>').join('') + '<option value="custom">custom</option></select><button class="btn" id="save">Save providers</button></div><p class="mut">Free keys: aistudio.google.com (Gemini) or console.groq.com (Groq). Model id: copy the current model name from the provider’s model list.</p></div>';
-    document.getElementById('preset').addEventListener('change', (e) => { const k = e.target.value; if (!k) return; collectAi(); const pr = d.presets[k] || { type: 'openai', baseUrl: '' }; d.providers.push({ id: 'p' + (Date.now() % 100000), type: pr.type, baseUrl: pr.baseUrl, model: '', enabled: true, hasKey: false, keyEnd: '' }); drawAi(); });
+      '<div class="card"><div class="row"><select id="preset"><option value="">Add a provider…</option>' + Object.keys(d.presets).map((k) => '<option value="' + k + '">' + k + '</option>').join('') + '<option value="custom">custom</option></select><button class="btn" id="save">Save providers</button></div><p class="mut"><b>Free setup:</b> add <b>gemini</b> first (free key from aistudio.google.com), then <b>groq</b> as a back-up (free key from console.groq.com). Paste the key, press Save, then Test. If a model name stops working, copy the current model id from the provider’s model list.</p></div>';
+    document.getElementById('preset').addEventListener('change', (e) => { const k = e.target.value; if (!k) return; collectAi(); const pr = d.presets[k] || { type: 'openai', baseUrl: '' }; d.providers.push({ id: 'p' + (Date.now() % 100000), type: pr.type, baseUrl: pr.baseUrl, model: pr.model || '', enabled: true, hasKey: false, keyEnd: '' }); drawAi(); });
     document.getElementById('save').addEventListener('click', () => { collectAi(); run(async () => { const r = await api('ai_save', { providers: d.providers }); d.providers = r.providers; drawAi(); }, 'Saved'); });
   }
   function collectAi() { S.ai.providers.forEach((p, i) => { const c = document.querySelector('[data-p="' + i + '"]'); if (!c) return; c.querySelectorAll('[data-f]').forEach((f) => { p[f.dataset.f] = f.type === 'checkbox' ? f.checked : f.value; }); }); }
@@ -169,16 +174,16 @@
     loading(); const d = await run(() => api('site')); if (!d) return; S.site = d.site; drawSite();
   }
   function creditPrev() {
-    const c = S.site; return '<div class="credit-prev"><div class="credit"><span class="c-ring"><img src="/img/rj-nehra.jpg" alt=""/></span><div class="c-txt"><small>' + esc(c.creditNote) + '</small><b>' + esc(c.creditName) + '</b><span class="c-chip">🛡 ' + esc(c.creditTitle) + '</span></div></div></div>';
+    const c = S.site; return '<div class="credit-prev"><span class="by"><img src="/img/rj-nehra.jpg" alt=""/><span>' + esc(c.creditNote) + ' <b>' + esc(c.creditName) + '</b> — ' + esc(c.creditTitle) + '</span></span></div>';
   }
   function drawSite() {
     const c = S.site;
     panel().innerHTML = '<h1>Site & footer</h1><div class="card"><h2>Paper</h2><div class="grid g2"><div><label for="s-title">Newspaper name</label><input id="s-title" type="text" value="' + esc(c.title) + '"/></div><div><label for="s-tag">Tagline</label><input id="s-tag" type="text" value="' + esc(c.tagline) + '"/></div>' +
       '<div><label for="s-wa">WhatsApp link (https://…)</label><input id="s-wa" type="url" value="' + esc(c.whatsapp) + '"/></div><div><label for="s-hl">Helpline number shown</label><input id="s-hl" type="text" value="' + esc(c.helpline) + '"/></div></div>' +
       '<label for="s-an">Announcement bar (shows above the paper; empty = hidden)</label><input id="s-an" type="text" value="' + esc(c.announcement) + '"/></div>' +
-      '<div class="card"><h2>Footer credit</h2><div class="grid g2"><div><label for="s-cn">Small line</label><input id="s-cn" type="text" value="' + esc(c.creditNote) + '"/></div><div><label for="s-cm">Name</label><input id="s-cm" type="text" value="' + esc(c.creditName) + '"/></div><div><label for="s-ct">Title</label><input id="s-ct" type="text" value="' + esc(c.creditTitle) + '"/></div></div><p class="mut">Preview (updates after Save):</p><div id="cp">' + creditPrev() + '</div></div>' +
+      '<div class="card"><h2>Footer credit (shown in the copyright line)</h2><div class="grid g2"><div><label for="s-cn">Small line</label><input id="s-cn" type="text" value="' + esc(c.creditNote) + '"/></div><div><label for="s-cm">Name</label><input id="s-cm" type="text" value="' + esc(c.creditName) + '"/></div><div><label for="s-ct">Title</label><input id="s-ct" type="text" value="' + esc(c.creditTitle) + '"/></div></div><p class="mut">Preview (updates after Save):</p><div id="cp">' + creditPrev() + '</div></div>' +
       '<div class="card"><h2>Daily edition</h2><div class="grid g2"><div><label for="s-n">Stories per edition (10–30)</label><input id="s-n" type="number" min="10" max="30" value="' + esc(c.stories) + '"/></div></div>' +
-      '<label class="chk"><input id="s-ai" type="checkbox"' + (c.aiEnabled ? ' checked' : '') + '/> Use AI to write the stories (off = short report summaries only)</label><label class="chk"><input id="s-hi" type="checkbox"' + (c.hindi ? ' checked' : '') + '/> Write a Hindi headline under each story</label>' +
+      '<label class="chk"><input id="s-ai" type="checkbox"' + (c.aiEnabled ? ' checked' : '') + '/> Use AI to write the stories (off = short report summaries only)</label><label class="chk"><input id="s-hi" type="checkbox"' + (c.hindi ? ' checked' : '') + '/> Write Hindi (Devanagari) and Hinglish versions of every story (shows the language switch)</label>' +
       '<label for="s-ex">Your instructions for the AI editor (tone, style…)</label><textarea id="s-ex" placeholder="Example: Use very simple words. Mention Indian laws only if the report does.">' + esc(c.extra) + '</textarea>' +
       '<label for="s-bw">Block words — stories containing any of these are never used (comma separated)</label><input id="s-bw" type="text" value="' + esc((c.blockWords || []).join(', ')) + '"/></div>' +
       '<div class="card"><h2>Cyber tips of the day</h2><p class="mut">Your tips join the daily rotation together with the built-in ones.</p><div id="tips">' + (c.tips || []).map((t, i) => tipRow(t, i)).join('') + '</div><button class="btn ghost" id="addt">+ Add tip</button></div>' +

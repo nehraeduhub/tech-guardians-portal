@@ -35,15 +35,19 @@ function tg_ed_index(): array
 
 /* ---------- choosing the stories ---------- */
 const TG_ED_SECTIONS = [
-    'crime' => 'Cyber Crime & Fraud', 'security' => 'Cyber Security', 'ai' => 'AI & Security', 'quantum' => 'Quantum Security', 'alert' => 'Alerts & Vulnerabilities',
+    'crime' => 'Cyber Crime & Fraud', 'breach' => 'Ransomware & Data Breaches', 'security' => 'Cyber Security', 'ai' => 'AI & Security',
+    'alert' => 'Alerts & Vulnerabilities', 'quantum' => 'Quantum Security', 'privacy' => 'Privacy & Policy', 'india' => 'India Cyber Watch',
 ];
 function tg_ed_section(array $it): string
 {
     $t = ($it['title'] ?? '') . ' ' . ($it['summary'] ?? '') . ' ' . ($it['category'] ?? '');
     if (preg_match('/quantum|qubit|\bpqc\b/i', $t)) return 'quantum';
     if (!empty($it['severity']) || preg_match('/\bCVE-\d{4}|advisory|patch tuesday|zero[- ]day/i', $t) || in_array($it['source'] ?? '', ['CISA', 'CERT-In', 'NVD', 'NCSC UK', 'Project Zero'], true)) return 'alert';
+    if (preg_match('/ransom|data breach|breached|leak(?:ed)? (?:data|database)|data leak|data theft|stolen data|hacked|exfiltrat/i', $t)) return 'breach';
     if (preg_match('/fraud|scam|digital arrest|sextort|upi|\botp\b|sim[- ]swap|loan app|arrest|police|cyber ?crime|extortion|blackmail|vishing|smishing|swindl|identity theft|honey ?trap|investment/i', $t)) return 'crime';
+    if (preg_match('/privacy|dpdp|gdpr|regulat|compliance|\blaw\b|\bbill\b|court|ruling|fine[sd]? |directive|policy|rbi\b|sebi|surveillance/i', $t)) return 'privacy';
     if (preg_match('/\bai\b|a\.i\.|artificial intelligence|\bllms?\b|chatgpt|openai|anthropic|deepseek|prompt injection|jailbreak|ai agents?|generative|deepfake/i', $t)) return 'ai';
+    if (($it['_feed'] ?? '') === 'india') return 'india';
     return 'security';
 }
 function tg_ed_news(): array
@@ -80,7 +84,7 @@ function tg_ed_pick(array $items, int $total = 20): array
     // Prefer the last 48 hours when there are enough stories.
     $fresh = array_values(array_filter($rows, fn($r) => $r['_t'] > time() - 172800));
     if (count($fresh) >= $total) $rows = $fresh;
-    $w = ['crime' => 0.3, 'security' => 0.3, 'ai' => 0.2, 'alert' => 0.1, 'quantum' => 0.1];
+    $w = ['crime' => 0.2, 'breach' => 0.15, 'security' => 0.15, 'ai' => 0.15, 'alert' => 0.1, 'quantum' => 0.08, 'privacy' => 0.07, 'india' => 0.1];
     $quota = array_map(fn($x) => max(1, (int)round($total * $x)), $w);
     $picked = [];
     $used = [];
@@ -107,20 +111,31 @@ function tg_ed_clean(string $s, int $max): string
     return mb_strlen($s) > $max ? rtrim(mb_substr($s, 0, $max - 1)) . '…' : $s;
 }
 const TG_ED_SYSTEM = <<<TXT
-You are the news editor of "The Tech Guardians Times", an Indian cyber security newspaper. You rewrite short feed items as original newspaper copy.
+You are the news editor of "The Tech Guardians Times", an Indian cyber security newspaper. You rewrite short feed items as original newspaper copy in THREE languages.
 STRICT RULES:
 - Use ONLY the facts given in each item (title, summary, source, section). Never invent names, numbers, dates, quotes, victims, amounts or technical details. If a detail is not given, leave it out.
-- Neutral, clear newspaper tone. Plain English that a student or shopkeeper can follow. No hype, no fear-mongering.
-- Do not copy sentences from the item; rewrite in your own words. Mention the source name once in the body ("according to <source>" or similar).
-- "headline": max 12 words, no clickbait. "hindi": the same headline in simple Hindi (Devanagari), technical words like UPI/OTP/AI may stay in English.
-- "standfirst": one sentence (max 28 words) that sums up the story.
-- "body": 70 to 110 words, 2 short paragraphs separated by \n\n.
-- "why": one sentence on why this matters to ordinary people or organisations in India.
-- "action": one or two short practical safety steps the reader can take (no invented tool names).
-Return ONLY a JSON array, no markdown, one object per item in the same order: [{"i":0,"headline":"","hindi":"","standfirst":"","body":"","why":"","action":""}]
+- Neutral, clear newspaper tone. Plain language that a student or shopkeeper can follow. No hype, no fear-mongering.
+- Do not copy sentences from the item; rewrite in your own words. Mention the source name once in the body.
+- Each story gets three versions with the SAME facts:
+  "en"  = English newspaper copy.
+  "hi"  = simple Hindi in Devanagari script (technical words like OTP, UPI, AI, malware may stay in English).
+  "hl"  = Hinglish: Hindi written in English (Roman) letters, conversational, e.g. "Is hamle mein hackers ne ...".
+- Fields of each version: "headline" (max 12 words, no clickbait), "standfirst" (one sentence, max 28 words), "body" (70 to 110 words, 2 short paragraphs separated by \n\n),
+  "why" (one sentence: why this matters to ordinary people in India), "action" (one or two short practical safety steps; no invented tool names).
+Return ONLY a JSON array, no markdown, one object per item in the same order:
+[{"i":0,"en":{"headline":"","standfirst":"","body":"","why":"","action":""},"hi":{...same fields...},"hl":{...same fields...}}]
 TXT;
 
-/** Turn the model's answer into [index => fields]. Unknown or broken parts are simply left out. */
+function tg_ed_fields($r, int $minBody): ?array
+{
+    if (!is_array($r)) return null;
+    $body = trim(preg_replace("/\r/", '', strip_tags((string)($r['body'] ?? ''))));
+    $headline = tg_ed_clean((string)($r['headline'] ?? ''), 160);
+    if ($headline === '' || mb_strlen($body) < $minBody) return null;
+    return ['headline' => $headline, 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 240), 'body' => mb_substr($body, 0, 1300),
+        'why' => tg_ed_clean((string)($r['why'] ?? ''), 280), 'action' => tg_ed_clean((string)($r['action'] ?? ''), 280)];
+}
+/** Turn the model's answer into [index => ['en' => fields, 'hi' => fields|null, 'hl' => fields|null]]. Broken parts are left out. */
 function tg_ed_parse(string $text): array
 {
     $a = strpos($text, '[');
@@ -131,13 +146,12 @@ function tg_ed_parse(string $text): array
     $out = [];
     foreach ($rows as $r) {
         if (!is_array($r) || !isset($r['i']) || !is_numeric($r['i'])) continue;
-        $body = trim(preg_replace("/\r/", '', strip_tags((string)($r['body'] ?? ''))));
-        $headline = tg_ed_clean((string)($r['headline'] ?? ''), 140);
-        if ($headline === '' || mb_strlen($body) < 40) continue;
-        $out[(int)$r['i']] = [
-            'headline' => $headline, 'hindi' => tg_ed_clean((string)($r['hindi'] ?? ''), 160), 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 220),
-            'body' => mb_substr($body, 0, 1100), 'why' => tg_ed_clean((string)($r['why'] ?? ''), 260), 'action' => tg_ed_clean((string)($r['action'] ?? ''), 260),
-        ];
+        $en = tg_ed_fields($r['en'] ?? null, 40);
+        if (!$en) continue;
+        $hi = tg_ed_fields($r['hi'] ?? null, 20);
+        if ($hi && !preg_match('/\p{Devanagari}/u', $hi['headline'] . $hi['body'])) $hi = null;   // must really be Devanagari
+        $hl = tg_ed_fields($r['hl'] ?? null, 20);
+        $out[(int)$r['i']] = ['en' => $en, 'hi' => $hi, 'hl' => $hl];
     }
     return $out;
 }
@@ -145,7 +159,7 @@ function tg_ed_system(): string
 {
     $c = tg_site_cfg();
     $s = TG_ED_SYSTEM;
-    if (!$c['hindi']) $s .= "\nDo not write Hindi: set \"hindi\" to an empty string.";
+    if (!$c['hindi']) $s .= "\nWrite ONLY the \"en\" version; leave out \"hi\" and \"hl\".";
     if (trim((string)$c['extra']) !== '') $s .= "\nEditor's extra instructions (follow them, but never break the strict rules above): " . mb_substr(trim((string)$c['extra']), 0, 800);
     return $s;
 }
@@ -157,11 +171,14 @@ function tg_ed_write_batch(array $stories, array $providers): array
             'title' => tg_ed_clean((string)$s['title'], 220), 'summary' => tg_ed_clean((string)($s['summary'] ?? ''), 500)];
     }
     $msgs = [['role' => 'user', 'content' => "Rewrite these " . count($items) . " items:\n" . json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]];
-    foreach ($providers as $p) {
-        [$reply, $err] = tg_ai_ask($p, tg_ed_system(), $msgs, 4500);
-        if ($err !== '') { error_log('edition AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
-        $parsed = tg_ed_parse($reply);
-        if ($parsed) return $parsed;
+    for ($round = 0; $round < 2; $round++) {                       // a second round after a pause helps with free-tier rate limits
+        foreach ($providers as $p) {
+            [$reply, $err] = tg_ai_ask($p, tg_ed_system(), $msgs, 8000);
+            if ($err !== '') { error_log('edition AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
+            $parsed = tg_ed_parse($reply);
+            if ($parsed) return $parsed;
+        }
+        if ($round === 0) sleep(20);
     }
     return [];
 }
@@ -172,20 +189,25 @@ function tg_ed_build(string $date): array
     $providers = tg_ai_providers();
     $written = [];
     if ($providers && $picked) {
-        foreach (array_chunk($picked, 5, true) as $chunk) {
+        foreach (array_chunk($picked, 4, true) as $chunk) {
             $got = tg_ed_write_batch($chunk, $providers);
             foreach ($got as $i => $w) $written[$i] = $w;
+            sleep(2);
         }
     }
     $stories = [];
     foreach ($picked as $i => $s) {
         $w = $written[$i] ?? null;
         $summary = tg_ed_clean((string)($s['summary'] ?? ''), 600);
+        $en = $w['en'] ?? null;
+        $tr = [];
+        if ($w && !empty($w['hi'])) $tr['hi'] = $w['hi'];
+        if ($w && !empty($w['hl'])) $tr['hl'] = $w['hl'];
         $stories[] = [
             'id' => count($stories) + 1, 'section' => $s['_sec'], 'ai' => $w !== null,
-            'headline' => $w['headline'] ?? tg_ed_clean((string)$s['title'], 160), 'hindi' => $w['hindi'] ?? '', 'standfirst' => $w['standfirst'] ?? '',
-            'body' => $w['body'] ?? ($summary !== '' && $summary !== $s['title'] ? $summary : 'Read the full report at ' . ($s['source'] ?? 'the source') . '.'),
-            'why' => $w['why'] ?? '', 'action' => $w['action'] ?? '',
+            'headline' => $en['headline'] ?? tg_ed_clean((string)$s['title'], 160), 'standfirst' => $en['standfirst'] ?? '',
+            'body' => $en['body'] ?? ($summary !== '' && $summary !== $s['title'] ? $summary : 'Read the full report at ' . ($s['source'] ?? 'the source') . '.'),
+            'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'tr' => $tr,
             'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'date' => (string)($s['date'] ?? ''),
             'severity' => (string)($s['severity'] ?? ''), 'hidden' => false,
         ];

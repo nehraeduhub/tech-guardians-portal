@@ -1,6 +1,6 @@
 THE TECH GUARDIANS TIMES - separate newspaper website
 =====================================================
-A fully SEPARATE daily digital newspaper (own domain or sub-domain, e.g. news.yourdomain.com), same look as Tech Guardians, no links to your main site:
+A fully SEPARATE daily digital cyber security newspaper (own domain or sub-domain, e.g. news.yourdomain.com), same look as Tech Guardians, no links to your main site:
  - Front Page: top story + sections (Cyber Crime & Fraud, Cyber Security, AI & Security, Alerts, Quantum), tip of the day, 1930 helpline
  - TOP 20 STORIES every day, rewritten by AI in newspaper style (simple English + Hindi headline, "Why it matters", "What to do"),
    each linking to the original publisher
@@ -21,11 +21,27 @@ ADMIN PANEL  ->  https://news.YOURDOMAIN/admin/
  - Security & backup: change password, download a full backup zip, sign-in/activity log. Wrong passwords: 8 tries per 15 minutes per address, then blocked.
  - Keep the /admin/ address private. Cloudflare in front of the site is a good extra layer.
 
+FREE AI SETUP (Gemini + Groq) - 5 minutes, in /admin/ -> "AI setup"
+ 1. Get a FREE Gemini key: open aistudio.google.com -> "Get API key". Get a FREE Groq key (back-up): console.groq.com -> API Keys.
+ 2. /admin/ -> AI setup -> choose "gemini" in the list, paste the key, check the model id (default gemini-2.5-flash), Save, then press Test.
+ 3. Add "groq" the same way (default model llama-3.3-70b-versatile), Save, Test. Gemini is tried first; if it is busy or its free limit is reached, Groq writes the story instead.
+ 4. If a Test says the model is unknown, open the provider's model list and paste the current model id.
+ 5. Dashboard -> "Write today's edition now". In 3-8 minutes the new edition appears (free plans are rate-limited, so the paper waits a little between batches).
+ What the AI does: from the top stories of the day it writes each story in ENGLISH newspaper style, plus a HINDI (Devanagari) and a HINGLISH version.
+ Readers switch the language with the buttons at the top of the site (English / हिन्दी / Hinglish). If a language version is missing for a story, English is shown.
+
 HOW THE AI PART WORKS (honest notes)
- - The first visitor of the day (or your cron job) starts today's edition. It takes about 1-3 minutes; visitors see yesterday's edition meanwhile.
- - AI is told to use ONLY the facts in the published report and to link to the source. AI can still make mistakes, so the paper says
-   "AI can make mistakes - check the original report". Do not remove that note.
- - Without an AI key the paper still publishes every day, using the short summaries from the reports (no AI text).
+ - The first visitor of the day (or your cron job) starts today's edition; visitors see yesterday's edition meanwhile.
+ - AI is told to use ONLY the facts in the published report and to link to the source. AI can still make mistakes, so the paper says "AI can make mistakes - check the original report". Do not remove that note.
+ - Without an AI key the paper still publishes every day, using the short summaries from the reports (English only).
+ - You can edit any story (English, Hindi, Hinglish) in /admin/ -> Editions.
+
+THE SITE
+ - Today's Paper: the full-page e-paper (flip book). Click the page edges or arrows, use the keyboard, swipe, or scroll the mouse wheel to turn pages.
+   "Mode: Scroll" shows the pages one below the other (default on phones). Zoom, full screen and "PDF" (save all pages) are in the toolbar.
+ - Top Stories: professional news-portal view with 8 sections (Cyber Crime & Fraud, Ransomware & Data Breaches, Cyber Security, AI & Security,
+   Alerts & Vulnerabilities, Quantum Security, Privacy & Policy, India Cyber Watch), search and filters.
+ - Live Wire (all live headlines), Archive (album of every past edition).
 
 DEPLOY ON HOSTINGER
 1. hPanel -> Domains -> Subdomains: create  news.YOURDOMAIN  (note its folder, e.g. public_html/news). Turn SSL on, Force HTTPS on.

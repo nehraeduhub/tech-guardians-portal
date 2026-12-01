@@ -4,85 +4,94 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <script src="/js/theme.js"></script>
-<title>The Tech Guardians Times – Cyber Crime, Security, AI &amp; Quantum News Daily</title>
-<meta name="description" content="The Tech Guardians Times: a free daily digital newspaper with the top 20 cyber crime, fraud, cyber security, AI security and quantum security stories, written in simple language. E-paper and album of past editions."/>
+<title>The Tech Guardians Times – Cyber Security News, Crime, Fraud, AI &amp; Quantum | Daily E-Paper</title>
+<meta name="description" content="The Tech Guardians Times: professional daily cyber security news. Top 20 stories on cyber crime, fraud, ransomware, data breaches, AI security and quantum security — in English, Hindi and Hinglish. Read the full-page e-paper and the album of past editions."/>
 <meta name="theme-color" content="#050a14"/>
 <link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="icon" href="/favicon.png" type="image/png"/>
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
 <meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-title" content="TG Times"/>
 <meta property="og:type" content="website"/><meta property="og:title" content="The Tech Guardians Times"/>
-<meta property="og:description" content="Daily digital newspaper: top 20 cyber crime, security, AI and quantum security stories."/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;900&amp;family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Devanagari:wght@500;700&amp;display=swap"/>
+<meta property="og:description" content="Daily cyber security newspaper: top 20 stories in English, Hindi and Hinglish."/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;900&amp;family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Devanagari:wght@400;500;700&amp;display=swap"/>
 <link rel="stylesheet" href="/css/news.css"/>
-<link rel="stylesheet" href="/css/credit.css"/>
 </head>
 <body>
-<a class="skip" href="#content">Skip to the newspaper</a>
+<a class="skip" href="#content">Skip to the news</a>
 
-<!-- ============ SITE HEADER (same look as the main Tech Guardians website) ============ -->
+<!-- ============ HEADER (Tech Guardians theme) ============ -->
 <header class="site-bar" id="top">
   <div class="wrap bar-in">
-    <a class="brand" href="/" aria-label="Tech Guardians Times home"><img src="/favicon.png" alt=""/><span>Tech Guardians<small>Times</small></span></a>
+    <a class="brand" href="/" aria-label="The Tech Guardians Times"><img src="/favicon.png" alt=""/><span>Tech Guardians<small>Times</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Main">
-      <a href="#front" data-view="front">Front Page</a>
-      <a href="#epaper" data-view="epaper">E-Paper</a>
+      <a href="#paper" data-view="paper">Today’s Paper</a>
+      <a href="#stories" data-view="stories">Top Stories</a>
       <a href="#wire" data-view="wire">Live Wire</a>
-      <a href="#archive" data-view="archive">Album</a>
-      <a href="#helpline" data-view="front" data-helpline="1" class="sos">Cyber Crime Helpline 1930</a>
+      <a href="#archive" data-view="archive">Archive</a>
+      <a href="#stories" data-view="stories" data-helpline="1" class="sos">Cyber Crime Helpline 1930</a>
     </nav>
     <div class="bar-right">
-      <a class="pill wa" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark paper">◐</button>
-      <a class="pill pri hide-sm" href="#epaper" data-view="epaper">Read E-Paper</a>
+      <div class="lang" id="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+        <button type="button" data-lang="hl" aria-pressed="false">Hinglish</button>
+      </div>
+      <a class="pill wa hide-sm" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark theme">◐</button>
       <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
   </div>
 </header>
 
-<main id="content" tabindex="-1">
-<div class="wrap">
-<div id="announce" class="announce" hidden></div>
-<div class="paper">
-  <div class="dateline" aria-label="Edition details">
-    <span id="d-date">—</span><span id="d-vol">Vol. 1</span><span class="hide-sm">Free Digital Edition</span><span class="hide-sm">Cyber Safety · India</span>
-    <span class="sp"></span><span>Helpline <b id="d-help">1930</b></span>
-  </div>
-  <div class="masthead">
-    <img class="m-logo" src="/favicon.png" alt=""/>
-    <div class="m-title">
-      <p class="m-kicker">Cyber Crime · Security · AI · Quantum</p>
-      <h1 id="m-h1">The Tech Guardians Times</h1>
-      <p class="m-sub" id="m-sub">Top 20 stories every day, in simple language — by Tech Guardians</p>
+<div class="wrap"><div id="announce" class="announce" hidden></div></div>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="m-left">
+      <img class="m-logo" src="/favicon.png" alt=""/>
+      <div>
+        <p class="m-kicker">Cyber Crime · Security · AI · Quantum</p>
+        <h1 id="m-h1">The Tech Guardians Times</h1>
+        <p class="m-sub" id="m-sub">Top 20 stories every day, in simple language — by Tech Guardians</p>
+      </div>
     </div>
-    <div class="m-box"><b>Report cyber fraud</b><span>Call <strong>1930</strong><br/>cybercrime.gov.in</span></div>
+    <div class="m-right" aria-label="Edition details">
+      <span id="d-date">—</span>
+      <span><b id="d-vol">Vol. 1</b> · Free digital edition</span>
+      <span class="help">🚨 Cyber fraud helpline <b id="d-help">1930</b></span>
+    </div>
   </div>
-  <div class="ticker" aria-label="Latest headlines"><b>LATEST</b><div class="ticker-in" id="ticker"></div></div>
-  <nav class="sections" role="tablist" aria-label="Newspaper sections" id="views">
-    <button type="button" role="tab" data-view="front" aria-selected="true">Front Page</button>
-    <button type="button" role="tab" data-view="epaper" aria-selected="false">E-Paper (flip edition)</button>
-    <button type="button" role="tab" data-view="wire" aria-selected="false">Live Wire</button>
-    <button type="button" role="tab" data-view="archive" aria-selected="false">Album · Past Editions</button>
-  </nav>
+  <div class="wrap"><div class="ticker" aria-label="Latest headlines"><b>LATEST</b><div class="ticker-in" id="ticker"></div></div></div>
+</section>
+
+<main id="content" class="wrap" tabindex="-1">
   <div id="notice" class="notice" hidden></div>
 
-  <section id="v-front" class="view" role="tabpanel"></section>
-
-  <section id="v-epaper" class="view" role="tabpanel" hidden>
-    <div class="ep-bar">
+  <!-- TODAY'S PAPER: full-page e-paper / album -->
+  <section id="v-paper" class="view" aria-label="Today’s paper">
+    <div class="ep-bar" id="ep-bar">
       <button type="button" id="ep-prev" aria-label="Previous page">‹ Prev</button>
-      <span id="ep-pos" aria-live="polite">—</span>
+      <span id="ep-pos" class="ep-pos" aria-live="polite">—</span>
       <button type="button" id="ep-next" aria-label="Next page">Next ›</button>
       <select id="ep-jump" aria-label="Go to page"></select>
       <span class="sp"></span>
+      <button type="button" id="ep-mode" title="Switch between page-flip and scroll">Mode: Flip</button>
+      <span class="zoom"><button type="button" id="ep-zo" aria-label="Zoom out">−</button><button type="button" id="ep-zf" aria-label="Fit to screen">Fit</button><button type="button" id="ep-zi" aria-label="Zoom in">+</button></span>
       <button type="button" id="ep-full">⛶ Full screen</button>
-      <button type="button" id="ep-print">⬇ Save as PDF</button>
+      <button type="button" id="ep-print">⬇ PDF</button>
     </div>
     <div class="ep-stage" id="ep-stage"></div>
-    <p class="ep-hint">Tip: use ← → keys, swipe on a phone, or click the page corners. “Save as PDF” opens your print window — choose <i>Save as PDF</i>.</p>
+    <p class="ep-hint">Click a page or the arrows, press ← →, swipe, or scroll your mouse wheel to turn the page. Switch to “Scroll” mode to read page after page by scrolling down.</p>
   </section>
 
-  <section id="v-wire" class="view" role="tabpanel" hidden>
+  <!-- TOP STORIES: portal view -->
+  <section id="v-stories" class="view" aria-label="Top stories" hidden>
+    <div class="st-tools"><div class="chips" id="chips" role="tablist" aria-label="Sections"></div><input id="sq" type="search" placeholder="Search today’s stories…" aria-label="Search today’s stories" autocomplete="off"/></div>
+    <div id="portal"></div>
+  </section>
+
+  <!-- LIVE WIRE -->
+  <section id="v-wire" class="view" aria-label="Live wire" hidden>
     <div class="wire-tabs" id="wire-tabs" role="tablist" aria-label="Wire desks"></div>
     <div class="wire-row">
       <input id="q" type="search" placeholder="Search the wire (UPI fraud, ransomware, prompt injection, quantum…)" aria-label="Search the wire" autocomplete="off"/>
@@ -92,36 +101,30 @@
     <button type="button" id="wire-more" class="btn-more" hidden>Load more</button>
   </section>
 
-  <section id="v-archive" class="view" role="tabpanel" hidden>
+  <!-- ARCHIVE: album of past editions -->
+  <section id="v-archive" class="view" aria-label="Archive" hidden>
     <h2 class="sec-h">The Album — every past edition</h2>
     <p class="muted">One edition every day. Open any date to read it page by page.</p>
     <div id="album" class="album"></div>
   </section>
 
-  <p class="paper-foot">Stories are written by AI from the facts in published reports and always link to the original publisher. AI can make mistakes — check the original report before you act. Never share OTP, PIN or passwords.</p>
-</div>
-</div>
+  <p class="disc">Stories are written by AI from the facts in published reports and always link to the original publisher. AI can make mistakes — check the original report before you act. Never share OTP, PIN or passwords.</p>
 </main>
 
-<!-- ============ SITE FOOTER (same look as the main Tech Guardians website) ============ -->
+<!-- ============ FOOTER (compact) ============ -->
 <footer class="site-foot">
-  <div class="wrap foot-grid">
-    <div>
-      <a class="brand" href="/"><img src="/favicon.png" alt=""/><span>Tech Guardians<small>Times</small></span></a>
-      <p class="foot-tag">Keep Learning, Keep Sharing. A free daily digital newspaper on cyber crime, security, AI and quantum security.</p>
-      <p class="foot-social"><a href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a><a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp Support</a></p>
-    </div>
-    <div><h3>The Paper</h3><a href="#front" data-view="front">Front Page</a><a href="#epaper" data-view="epaper">E-Paper</a><a href="#wire" data-view="wire">Live Wire</a><a href="#archive" data-view="archive">Album · Past Editions</a></div>
-    <div><h3>Sections</h3><a href="#front" data-view="front">Cyber Crime &amp; Fraud</a><a href="#front" data-view="front">Cyber Security</a><a href="#front" data-view="front">AI &amp; Security</a><a href="#front" data-view="front">Quantum Security</a></div>
-    <div id="helpline"><h3>Get help</h3><span>Cyber fraud helpline: <b>1930</b></span><a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a><a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a></div>
+  <div class="wrap foot-main">
+    <a class="brand" href="/"><img src="/favicon.png" alt=""/><span>Tech Guardians<small>Times</small></span></a>
+    <nav class="foot-secs" id="foot-secs" aria-label="Sections"></nav>
+    <p class="foot-help">Helpline <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> · <a href="https://www.cert-in.org.in" target="_blank" rel="noopener noreferrer">CERT-In</a> · <a href="https://www.instagram.com/techguardianss/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.youtube.com/@TECHGUARDIANS_IT" target="_blank" rel="noopener noreferrer">YouTube</a> · <a id="f-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
   </div>
-  <div class="wrap credit-wrap" id="credit-wrap"><div class="credit"><span class="c-ring"><img src="/img/rj-nehra.jpg" alt="RJ Nehra"/></span><div class="c-txt"><small id="c-note">Designed &amp; developed by</small><b id="c-name">RJ Nehra</b><span class="c-chip" id="c-title">🛡 Master in Cyber Security</span></div></div></div>
-  <div class="wrap foot-bottom"><span>© The Tech Guardians Times. Stories link to their original publishers. AI-written text can contain mistakes.</span><span><a href="#archive" data-view="archive">Album</a></span></div>
+  <div class="wrap foot-copy">
+    <span>© <span id="yr">2026</span> <span id="f-title">The Tech Guardians Times</span>. All rights reserved.</span>
+    <span class="by" id="credit"><img src="/img/rj-nehra.jpg" alt=""/><span><span id="c-note">Designed &amp; developed by</span> <b id="c-name">RJ Nehra</b> — <span id="c-title">Master in Cyber Security</span></span></span>
+  </div>
 </footer>
 
-<div id="reader" class="reader" role="dialog" aria-modal="true" aria-label="Story" hidden>
-  <div class="reader-in" id="reader-in"></div>
-</div>
+<div id="reader" class="reader" role="dialog" aria-modal="true" aria-label="Story" hidden><div class="reader-in" id="reader-in"></div></div>
 <div id="print-area" aria-hidden="true"></div>
 <div id="install" role="region" aria-label="Install app"><span style="flex:1">Install The Tech Guardians Times as an app.</span><button class="go" id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Dismiss">✕</button></div>
 <script src="/js/config.js"></script>

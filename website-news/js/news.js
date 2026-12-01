@@ -2,11 +2,37 @@
 (function () {
   'use strict';
   const C = window.TG_NEWS || {};
-  const SEC = { crime: 'Cyber Crime & Fraud', security: 'Cyber Security', ai: 'AI & Security', alert: 'Alerts & Vulnerabilities', quantum: 'Quantum Security' };
-  const SEC_ORDER = ['crime', 'security', 'ai', 'alert', 'quantum'];
-  const $ = (id) => document.getElementById(id);
   let TITLE = 'The Tech Guardians Times';
-  const S = { site: null, ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'front', pages: [], p: 0, mode: 'book', polls: 0 };
+  const SEC_ORDER = ['crime', 'breach', 'security', 'ai', 'alert', 'quantum', 'privacy', 'india'];
+  const SEC_COLOR = { crime: '#ff6b6b', breach: '#ff9f43', security: '#00d4ff', ai: '#c084fc', alert: '#fbbf24', quantum: '#34d399', privacy: '#60a5fa', india: '#f472b6' };
+  const SECN = {
+    en: { crime: 'Cyber Crime & Fraud', breach: 'Ransomware & Data Breaches', security: 'Cyber Security', ai: 'AI & Security', alert: 'Alerts & Vulnerabilities', quantum: 'Quantum Security', privacy: 'Privacy & Policy', india: 'India Cyber Watch' },
+    hi: { crime: 'साइबर अपराध और धोखाधड़ी', breach: 'रैनसमवेयर और डेटा लीक', security: 'साइबर सुरक्षा', ai: 'एआई और सुरक्षा', alert: 'अलर्ट और कमज़ोरियां', quantum: 'क्वांटम सुरक्षा', privacy: 'प्राइवेसी और नीति', india: 'भारत साइबर वॉच' },
+    hl: { crime: 'Cyber Apradh aur Fraud', breach: 'Ransomware aur Data Leak', security: 'Cyber Security', ai: 'AI aur Security', alert: 'Alerts aur Vulnerabilities', quantum: 'Quantum Security', privacy: 'Privacy aur Niti', india: 'India Cyber Watch' },
+  };
+  const UI = {
+    en: { why: 'Why it matters', act: 'What you can do', read: 'Read full story', orig: 'Read the original report', src: 'Source', top: 'Top story', ai: 'AI-WRITTEN', all: 'All', search: 'Search today’s stories…', inside: 'Inside this edition', page: 'Page', front: 'Front page', tip: 'Cyber tip of the day',
+      aiNote: (s) => 'Written by the Tech Guardians AI desk from the report published by ' + s + '. AI can make mistakes — please check the original report before you act.', summ: (s) => 'Summary of the report published by ' + s + '.', none: 'No stories match.',
+      desk: 'Cyber safety desk', help: 'Citizen’s helpline', helpIntro: 'If you lose money to online fraud, act in the first hour:', steps: ['Call <b>1930</b> (National Cyber Crime Helpline).', 'Report at <b>cybercrime.gov.in</b>.', 'Tell your bank and block the card / UPI.', 'Keep screenshots, numbers and transaction IDs. Do not delete chats.', 'Never share OTP, PIN or passwords — nobody genuine asks.'],
+      ahead: 'Stay a step ahead', aheadTxt: 'Pause before you click. Verify before you pay. Report before it spreads. Share this paper with one family member who is not tech-savvy.', about: 'About this edition', gloss: 'Glossary — words in the news' },
+    hi: { why: 'यह क्यों मायने रखता है', act: 'आप क्या करें', read: 'पूरी खबर पढ़ें', orig: 'मूल रिपोर्ट पढ़ें', src: 'स्रोत', top: 'मुख्य खबर', ai: 'एआई-लिखित', all: 'सभी', search: 'आज की खबरें खोजें…', inside: 'इस अंक में', page: 'पृष्ठ', front: 'पहला पन्ना', tip: 'आज की साइबर सलाह',
+      aiNote: (s) => s + ' की रिपोर्ट के आधार पर टेक गार्डियन्स एआई डेस्क ने लिखा। एआई से गलती हो सकती है — कोई कदम उठाने से पहले मूल रिपोर्ट ज़रूर देखें।', summ: (s) => s + ' द्वारा प्रकाशित रिपोर्ट का सार।', none: 'कोई खबर नहीं मिली।',
+      desk: 'साइबर सुरक्षा डेस्क', help: 'नागरिक हेल्पलाइन', helpIntro: 'ऑनलाइन ठगी में पैसा गया तो पहले घंटे में ये करें:', steps: ['<b>1930</b> (राष्ट्रीय साइबर क्राइम हेल्पलाइन) पर कॉल करें।', '<b>cybercrime.gov.in</b> पर रिपोर्ट करें।', 'बैंक को बताएं और कार्ड / UPI ब्लॉक करवाएं।', 'स्क्रीनशॉट, नंबर और ट्रांज़ैक्शन ID संभालकर रखें। चैट डिलीट न करें।', 'OTP, PIN या पासवर्ड किसी को न बताएं — असली व्यक्ति कभी नहीं मांगता।'],
+      ahead: 'एक कदम आगे रहें', aheadTxt: 'क्लिक से पहले रुकें। पैसे देने से पहले जांचें। फैलने से पहले रिपोर्ट करें। इस अखबार को परिवार के किसी एक सदस्य के साथ शेयर करें।', about: 'इस अंक के बारे में', gloss: 'शब्दावली — खबरों के शब्द' },
+    hl: { why: 'Yeh kyun zaroori hai', act: 'Aap kya karein', read: 'Poori khabar padhein', orig: 'Original report padhein', src: 'Source', top: 'Mukhya khabar', ai: 'AI-LIKHI', all: 'Sab', search: 'Aaj ki khabrein khojein…', inside: 'Is ank mein', page: 'Page', front: 'Pehla page', tip: 'Aaj ki cyber salah',
+      aiNote: (s) => s + ' ki report ke aadhar par Tech Guardians AI desk ne likhi. AI se galti ho sakti hai — koi kadam uthane se pehle original report zaroor dekhein.', summ: (s) => s + ' dwara chhapi report ka saar.', none: 'Koi khabar nahi mili.',
+      desk: 'Cyber safety desk', help: 'Nagrik helpline', helpIntro: 'Online fraud mein paisa gaya to pehle ghante mein yeh karein:', steps: ['<b>1930</b> (National Cyber Crime Helpline) par call karein.', '<b>cybercrime.gov.in</b> par report karein.', 'Bank ko batayein aur card / UPI block karwayein.', 'Screenshot, number aur transaction ID sambhal kar rakhein. Chat delete na karein.', 'OTP, PIN ya password kisi ko na batayein — asli insaan kabhi nahi maangta.'],
+      ahead: 'Ek kadam aage rahein', aheadTxt: 'Click se pehle ruk jayein. Paisa dene se pehle verify karein. Phailne se pehle report karein. Is akhbaar ko apne parivar ke ek sadasya ke saath share karein.', about: 'Is ank ke baare mein', gloss: 'Shabdavali — khabron ke shabd' },
+  };
+  const GLOSS = {
+    en: [['Phishing', 'A fake message or website that tricks you into giving passwords, OTPs or card details.'], ['Ransomware', 'Malware that locks your files and demands money to unlock them.'], ['Deepfake', 'AI-made fake voice, photo or video of a real person.'], ['Prompt injection', 'Hidden instructions that make an AI tool do something its owner did not intend.'], ['Zero-day', 'A security hole that attackers use before a fix exists.'], ['Post-quantum', 'New encryption designed to stay safe even against future quantum computers.'], ['SIM swap', 'A criminal moves your number to their SIM to steal OTPs.'], ['Digital arrest', 'A scam where fraudsters pretend to be police on video call. No such thing exists in law.']],
+    hi: [['फ़िशिंग', 'नकली मैसेज या वेबसाइट जो पासवर्ड, OTP या कार्ड की जानकारी निकलवाती है।'], ['रैनसमवेयर', 'ऐसा मैलवेयर जो आपकी फ़ाइलें लॉक कर पैसे मांगता है।'], ['डीपफेक', 'एआई से बनी किसी असली व्यक्ति की नकली आवाज़, फोटो या वीडियो।'], ['प्रॉम्प्ट इंजेक्शन', 'छिपे निर्देश जिनसे एआई टूल मालिक की मर्ज़ी के खिलाफ काम करने लगता है।'], ['ज़ीरो-डे', 'सुरक्षा में ऐसी खामी जिसका हल आने से पहले ही हमलावर फायदा उठा लेते हैं।'], ['पोस्ट-क्वांटम', 'ऐसी नई एन्क्रिप्शन जो भविष्य के क्वांटम कंप्यूटर से भी सुरक्षित रहे।'], ['सिम स्वैप', 'अपराधी आपका नंबर अपने सिम पर ले जाकर OTP चुराता है।'], ['डिजिटल अरेस्ट', 'वीडियो कॉल पर पुलिस बनकर ठगी। कानून में ऐसा कुछ नहीं होता।']],
+    hl: [['Phishing', 'Nakli message ya website jo password, OTP ya card details nikalwati hai.'], ['Ransomware', 'Aisa malware jo aapki files lock karke paise maangta hai.'], ['Deepfake', 'AI se bani kisi asli insaan ki nakli awaaz, photo ya video.'], ['Prompt injection', 'Chhupe instructions jinse AI tool malik ki marzi ke khilaf kaam karne lagta hai.'], ['Zero-day', 'Security ki aisi khami jiska fix aane se pehle hi hacker faayda uthate hain.'], ['Post-quantum', 'Nayi encryption jo future ke quantum computer se bhi safe rahe.'], ['SIM swap', 'Criminal aapka number apni SIM par le jaakar OTP churata hai.'], ['Digital arrest', 'Video call par police ban kar thagi. Kanoon mein aisa kuch nahi hota.']],
+  };
+  const $ = (id) => document.getElementById(id);
+  const S = { site: null, ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'paper', lang: 'en', sec: 'all', sq: '',
+    pages: [], p: 0, cur: 0, mode: 'flip', eff: 'flip', zoom: 1, polls: 0, wheelT: 0, openId: null };
+  try { const l = localStorage.getItem('tgn-lang'); if (l === 'en' || l === 'hi' || l === 'hl') S.lang = l; } catch (e) { /* ignore */ }
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,42 +41,56 @@
   const imgTag = (s, cls) => { const u = imgOf(s); return u ? '<img class="' + cls + '" loading="lazy" alt="" src="' + esc(u) + '" data-hide-on-error="1"/>' : ''; };
   const tsOf = (it) => { const t = Date.parse(it.date || ''); return isNaN(t) ? 0 : t; };
   const ago = (it) => { const t = tsOf(it); if (!t) return 'recent'; const m = Math.floor((Date.now() - t) / 60000); if (m < 60) return Math.max(m, 1) + ' min ago'; const h = Math.floor(m / 60); if (h < 24) return h + ' hr ago'; const d = Math.floor(h / 24); return d < 30 ? d + ' d ago' : new Date(t).toLocaleDateString('en-IN'); };
-  const longDate = (d) => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
-  const shortDate = (d) => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const LOC = { en: 'en-IN', hi: 'hi-IN', hl: 'en-IN' };
+  const longDate = (d) => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString(LOC[S.lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+  const shortDate = (d) => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString(LOC[S.lang], { day: 'numeric', month: 'short', year: 'numeric' }); };
   const paras = (t) => String(t || '').split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean);
   const words = (t, n) => { const w = String(t || '').split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : String(t || ''); };
   const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+  const L = () => UI[S.lang];
+  const secName = (k) => SECN[S.lang][k] || SECN.en[k] || k;
   const stories = () => (S.ed ? S.ed.stories : []);
   const byId = (id) => stories().find((s) => String(s.id) === String(id));
-
-  /* ---------- notice ---------- */
+  /** The story text in the chosen language; missing parts fall back to English. */
+  function T(s) {
+    const o = (s.tr && s.tr[S.lang]) || {};
+    return { headline: o.headline || s.headline, standfirst: o.standfirst || s.standfirst || '', body: o.body || s.body || '', why: o.why || s.why || '', action: o.action || s.action || '' };
+  }
+  const col = (s) => SEC_COLOR[s.section] || '#00d4ff';
   function notice(html) { const n = $('notice'); if (!html) { n.hidden = true; return; } n.hidden = false; n.innerHTML = html; }
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    document.documentElement.lang = S.lang === 'hi' ? 'hi' : 'en';
+    document.body.classList.toggle('lang-hi', S.lang === 'hi');
+    document.querySelectorAll('#lang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+    $('sq').placeholder = L().search;
+    if (S.ed) { $('d-date').textContent = longDate(S.ed.date); renderAll(); }
+    renderFootSecs();
+    if (!$('reader').hidden && S.openId) openStory(S.openId);
+  }
+  function setLang(l) { S.lang = l; try { localStorage.setItem('tgn-lang', l); } catch (e) { /* ignore */ } applyLang(); }
 
   /* ---------- edition loading ---------- */
   function setEdition(ed) {
     ed = Object.assign({}, ed, { stories: (ed.stories || []).filter((s) => !s.hidden) });
-    S.ed = ed;
-    $('d-date').textContent = longDate(ed.date);
-    $('d-vol').textContent = 'Vol. 1 · No. ' + ed.no;
-    renderFront(); buildPages(); if (S.view === 'epaper') renderEpaper(); renderAlbum();
-    if (!S.wire.length) renderTickerFromEdition();
+    S.ed = ed; $('d-date').textContent = longDate(ed.date); $('d-vol').textContent = 'Vol. 1 · No. ' + ed.no;
+    S.p = 0; S.cur = 0; renderAll(); renderAlbum();
   }
+  function renderAll() { renderPortal(); buildPages(); if (S.view === 'paper') renderViewer(); renderTicker(); }
   function loadLatest() {
     getJSON('/api/edition.php').then((d) => {
       S.dates = d.dates || []; S.today = d.today; S.aiReady = !!d.aiReady;
-      if (d.edition) setEdition(d.edition); else $('v-front').innerHTML = '<div class="empty">Preparing the first edition… this takes about a minute. The page will fill itself.</div>';
-      renderAlbum();
-      if (d.pending) kick(d);
-    }).catch(() => { $('v-front').innerHTML = '<div class="empty">The edition could not be loaded. Check your connection and try again. The Live Wire tab still works.</div>'; });
+      if (d.edition) setEdition(d.edition); else { $('ep-stage').innerHTML = '<div class="empty" style="margin:20px;width:100%">Preparing the first edition… this takes a minute or two. The page fills itself.</div>'; $('portal').innerHTML = ''; }
+      renderAlbum(); if (d.pending) kick(d);
+    }).catch(() => { $('ep-stage').innerHTML = '<div class="empty" style="margin:20px;width:100%">The edition could not be loaded. Check your connection. The Live Wire tab still works.</div>'; });
   }
   function kick(d) {
-    notice(d.edition ? '📰 Today’s edition is being written by our AI desk. You are reading the edition of <b>' + esc(shortDate(d.edition.date)) + '</b>; the new one appears here automatically in a minute or two.'
-      : '📰 Today’s first edition is being written by our AI desk — it appears here automatically in a minute or two.');
-    fetch('/api/edition.php?make=1', { cache: 'no-store' }).catch(() => {});
-    poll();
+    notice(d.edition ? '📰 Today’s edition is being written by our AI desk. You are reading the edition of <b>' + esc(shortDate(d.edition.date)) + '</b>; the new one appears automatically in a few minutes.' : '📰 Today’s first edition is being written by our AI desk — it appears here automatically in a few minutes.');
+    fetch('/api/edition.php?make=1', { cache: 'no-store' }).catch(() => {}); poll();
   }
   function poll() {
-    if (S.polls++ > 16) { notice(''); return; }
+    if (S.polls++ > 24) { notice(''); return; }
     setTimeout(() => {
       getJSON('/api/edition.php').then((d) => {
         S.dates = d.dates || S.dates;
@@ -65,148 +105,175 @@
       setEdition(d.edition);
       const latest = S.dates[0] && S.dates[0].date;
       notice(latest && latest !== d.edition.date ? '🗂️ You are reading the edition of <b>' + esc(longDate(d.edition.date)) + '</b>. <a href="#" data-latest="1"><u>Back to the latest edition</u></a>' : '');
-      showView(view || 'front'); window.scrollTo({ top: 0 });
+      showView(view || 'paper'); window.scrollTo({ top: 0 });
     }).catch(() => notice('That edition could not be opened.'));
   }
 
-  /* ---------- front page ---------- */
-  function tipHtml() {
-    const tips = window.TG_TIPS || []; if (!tips.length) return '';
-    const d = new Date(), day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), t = tips[day % tips.length];
-    return '<div class="side-box"><h5>💡 Cyber tip of the day</h5><p>' + esc(t.en) + '</p>' + (t.hi ? '<p class="hi">' + esc(t.hi) + '</p>' : '') + '</div>';
+  /* ---------- top stories (portal) ---------- */
+  function tipOf() {
+    const tips = window.TG_TIPS || []; if (!tips.length) return null;
+    const d = new Date(S.ed ? S.ed.date + 'T00:00:00' : Date.now()); return tips[Math.floor(d.getTime() / 864e5) % tips.length];
   }
-  function storyCard(s, withImg) {
-    return '<article class="story">' + (withImg ? imgTag(s, 'th') : '') + '<div class="meta">' + esc(s.source) + (s.ai ? '<span class="ai-badge">AI-WRITTEN</span>' : '') + '</div>' +
-      '<h4 data-open="' + s.id + '" tabindex="0" role="link">' + esc(s.headline) + '</h4>' + (s.hindi ? '<p class="hi">' + esc(s.hindi) + '</p>' : '') +
-      '<p class="stand">' + esc(s.standfirst || words(paras(s.body)[0] || '', 28)) + '</p><button class="more" type="button" data-open="' + s.id + '">Read full story →</button></article>';
+  const tagHtml = (s, extra) => '<div class="tags"><span class="tag">' + esc(secName(s.section)) + '</span>' + (s.severity ? '<span class="sev">' + esc(s.severity) + '</span>' : '') + (extra || '') + '</div>';
+  const metaHtml = (s) => '<div class="meta"><span>' + esc(s.source) + '</span><span>·</span><span>' + esc(ago(s)) + '</span>' + (s.ai ? '<span class="badge">' + esc(L().ai) + '</span>' : '') + '</div>';
+  function cardHtml(s) {
+    const t = T(s);
+    return '<article class="pc" style="--cc:' + col(s) + '" data-open="' + s.id + '" tabindex="0" role="link">' + tagHtml(s) + '<h3>' + esc(t.headline) + '</h3><p>' + esc(t.standfirst || words(paras(t.body)[0], 30)) + '</p>' + metaHtml(s) + '<button type="button" class="btn-read" data-open="' + s.id + '">' + esc(L().read) + ' →</button></article>';
   }
-  function renderFront() {
-    const st = stories(); const root = $('v-front');
-    if (!st.length) { root.innerHTML = '<div class="empty">No stories yet.</div>'; return; }
-    const lead = st[0]; const rest = st.slice(1);
-    const lp = paras(lead.body);
-    let main = '<article class="lead"><span class="tagline">' + esc(SEC[lead.section] || 'Top story') + ' · Top story</span><h2 data-open="' + lead.id + '" tabindex="0" role="link">' + esc(lead.headline) + '</h2>' +
-      (lead.hindi ? '<p class="hi">' + esc(lead.hindi) + '</p>' : '') + (lead.standfirst ? '<p class="stand">' + esc(lead.standfirst) + '</p>' : '') +
-      (imgOf(lead) ? '<figure>' + imgTag(lead, '') + '<figcaption>Source: ' + esc(lead.source) + '</figcaption></figure>' : '') +
-      '<div class="txt">' + lp.map((p, i) => '<p' + (i === 0 ? ' class="dropcap"' : '') + '>' + esc(p) + '</p>').join('') + '</div>' +
-      (lead.why ? '<p class="stand"><b>Why it matters:</b> ' + esc(lead.why) + '</p>' : '') + '<button class="more" type="button" data-open="' + lead.id + '">Read the full story and what to do →</button></article>';
-    SEC_ORDER.forEach((k) => {
-      const rows = rest.filter((s) => s.section === k); if (!rows.length) return;
-      main += '<section class="sec-block"><h3>' + esc(SEC[k]) + '</h3><div class="story-grid">' + rows.map((s, i) => storyCard(s, i === 0)).join('') + '</div></section>';
-    });
-    const wire = S.wire.slice(0, 8).map((w) => '<div class="brief"><a href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(w.title) + '</a><small>' + esc(w.source) + ' · ' + esc(ago(w)) + '</small></div>').join('');
-    const side = tipHtml() +
-      '<div class="side-box dark"><h5>🚨 Citizen’s helpline</h5><p><b style="font-size:30px;font-family:\'Playfair Display\',serif">1930</b></p><p>Lost money to online fraud? Call within the first hour and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>. Keep screenshots and transaction IDs.</p></div>' +
-      '<div class="side-box"><h5>⚡ Live wire</h5>' + (wire || '<p class="muted">Loading the latest headlines…</p>') + '<button class="more" type="button" data-view="wire">All live headlines →</button></div>' +
-      '<div class="side-box"><h5>📖 Read the full paper</h5><p>All 20 stories as a flip-book, with “Save as PDF”.</p><button class="more" type="button" data-view="epaper">Open the E-Paper →</button></div>';
-    root.innerHTML = '<div class="front"><div class="col-main">' + main + '</div><aside class="col-side">' + side + '</aside></div>';
+  function filtered() {
+    const w = S.sq.toLowerCase().split(/\s+/).filter(Boolean);
+    return stories().filter((s) => (S.sec === 'all' || s.section === S.sec) && w.every((x) => { const t = T(s); return (t.headline + ' ' + t.standfirst + ' ' + t.body + ' ' + s.source + ' ' + s.headline).toLowerCase().indexOf(x) !== -1; }));
   }
-  function renderTickerFromEdition() { $('ticker').innerHTML = stories().slice(0, 10).map((s) => '<a data-open="' + s.id + '" href="#">' + esc(s.headline) + '</a>').join(''); }
-  function renderTicker() { if (!S.wire.length) return; $('ticker').innerHTML = S.wire.slice(0, 14).map((w) => '<a href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(w.title) + '</a>').join(''); }
+  function renderPortal() {
+    const all = stories(); const root = $('portal');
+    if (!all.length) { root.innerHTML = '<div class="empty">' + esc(L().none) + '</div>'; $('chips').innerHTML = ''; return; }
+    const counts = {}; all.forEach((s) => { counts[s.section] = (counts[s.section] || 0) + 1; });
+    $('chips').innerHTML = '<button type="button" class="chip" role="tab" data-sec="all" aria-selected="' + (S.sec === 'all') + '">' + esc(L().all) + ' (' + all.length + ')</button>' +
+      SEC_ORDER.filter((k) => counts[k]).map((k) => '<button type="button" class="chip" role="tab" style="--cc:' + SEC_COLOR[k] + '" data-sec="' + k + '" aria-selected="' + (S.sec === k) + '"><i></i>' + esc(secName(k)) + ' (' + counts[k] + ')</button>').join('');
+    const rows = filtered();
+    if (!rows.length) { root.innerHTML = '<div class="empty">' + esc(L().none) + '</div>'; return; }
+    let html = ''; let rest = rows;
+    if (S.sec === 'all' && !S.sq) {
+      const lead = rows[0]; const lt = T(lead); const side = rows.slice(1, 4); rest = rows.slice(4);
+      const tip = tipOf();
+      html += '<div class="p-hero"><article class="lead-card" style="--cc:' + col(lead) + '" data-open="' + lead.id + '" tabindex="0" role="link">' + imgTag(lead, '') + '<div class="lc">' + tagHtml(lead, '<span class="tag" style="color:#fff">· ' + esc(L().top) + '</span>') + '<h2>' + esc(lt.headline) + '</h2><p>' + esc(lt.standfirst || words(paras(lt.body)[0], 34)) + '</p>' + metaHtml(lead) + '</div></article>' +
+        '<div class="side-list">' + side.map((s) => '<article class="mini" style="--cc:' + col(s) + '" data-open="' + s.id + '" tabindex="0" role="link">' + tagHtml(s) + '<h3>' + esc(T(s).headline) + '</h3>' + metaHtml(s) + '</article>').join('') +
+        (tip ? '<div class="mini" style="--cc:#f59e0b;cursor:default"><span class="tag">💡 ' + esc(L().tip) + '</span><h3 style="font-size:15.5px">' + esc(S.lang === 'en' ? tip.en : (tip.hi || tip.en)) + '</h3></div>' : '') + '</div></div>';
+    }
+    html += '<div class="cards">' + rest.map(cardHtml).join('') + '</div>';
+    root.innerHTML = html;
+  }
+  function renderFootSecs() {
+    $('foot-secs').innerHTML = SEC_ORDER.map((k) => '<a href="#stories" data-sec="' + k + '" data-gostories="1">' + esc(secName(k)) + '</a>').join('') + '<a href="#wire" data-view="wire">Live Wire</a><a href="#archive" data-view="archive">Archive</a>';
+  }
+  function renderTicker() {
+    const items = S.wire.length ? S.wire.slice(0, 14).map((w) => '<a href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(w.title) + '</a>').join('')
+      : stories().slice(0, 10).map((s) => '<a data-open="' + s.id + '" href="#">' + esc(T(s).headline) + '</a>').join('');
+    $('ticker').innerHTML = items;
+  }
 
   /* ---------- story reader ---------- */
   function openStory(id) {
-    const s = byId(id); if (!s) return;
-    $('reader-in').innerHTML = '<button class="reader-x" type="button" data-close="1" aria-label="Close">×</button><span class="tagline">' + esc(SEC[s.section] || '') + (s.severity ? ' · ' + esc(s.severity) : '') + '</span><h2>' + esc(s.headline) + '</h2>' +
-      (s.hindi ? '<p class="hi">' + esc(s.hindi) + '</p>' : '') + (s.standfirst ? '<p class="stand">' + esc(s.standfirst) + '</p>' : '') + imgTag(s, '') +
-      '<div class="body">' + paras(s.body).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div>' +
-      (s.why ? '<div class="box"><b>Why it matters</b>' + esc(s.why) + '</div>' : '') + (s.action ? '<div class="box"><b>What you can do</b>' + esc(s.action) + '</div>' : '') +
-      '<div class="src"><span>Source: ' + esc(s.source) + (s.date ? ' · ' + esc(new Date(s.date).toString() === 'Invalid Date' ? '' : new Date(s.date).toLocaleDateString('en-IN')) : '') + '</span><a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer nofollow">Read the original report →</a></div>' +
-      '<p class="reader-note">' + (s.ai ? 'Written by the Tech Guardians AI desk from the report published by ' + esc(s.source) + '. AI can make mistakes — please check the original report before you act.' : 'Summary of the report published by ' + esc(s.source) + '.') + '</p>';
+    const s = byId(id); if (!s) return; S.openId = id; const t = T(s);
+    $('reader-in').style.setProperty('--cc', col(s));
+    $('reader-in').innerHTML = '<button class="reader-x" type="button" data-close="1" aria-label="Close">×</button><div class="lang rl" role="group" aria-label="Language">' + [['en', 'English'], ['hi', 'हिन्दी'], ['hl', 'Hinglish']].map((l) => '<button type="button" data-lang="' + l[0] + '" aria-pressed="' + (S.lang === l[0]) + '">' + l[1] + '</button>').join('') + '</div><span class="tag" style="--cc:' + col(s) + '">' + esc(secName(s.section)) + '</span>' + (s.severity ? '<span class="sev">' + esc(s.severity) + '</span>' : '') + '<h2>' + esc(t.headline) + '</h2>' +
+      (t.standfirst ? '<p class="stand">' + esc(t.standfirst) + '</p>' : '') + imgTag(s, '') + '<div class="body">' + paras(t.body).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div>' +
+      (t.why ? '<div class="box"><b>' + esc(L().why) + '</b>' + esc(t.why) + '</div>' : '') + (t.action ? '<div class="box"><b>' + esc(L().act) + '</b>' + esc(t.action) + '</div>' : '') +
+      '<div class="src"><span>' + esc(L().src) + ': ' + esc(s.source) + '</span><a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(L().orig) + ' →</a></div>' +
+      '<p class="reader-note">' + esc(s.ai ? L().aiNote(s.source) : L().summ(s.source)) + '</p>';
     $('reader').hidden = false; document.body.style.overflow = 'hidden'; $('reader').scrollTop = 0;
     const x = document.querySelector('.reader-x'); if (x) x.focus();
   }
-  function closeReader() { $('reader').hidden = true; document.body.style.overflow = ''; }
+  function closeReader() { $('reader').hidden = true; S.openId = null; document.body.style.overflow = ''; }
 
   /* ---------- e-paper pages ---------- */
-  const run = (n) => '<div class="run"><span>' + esc(TITLE) + '</span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · Page ' + n + '</span></div>';
-  const foot = (t) => '<div class="pg-foot"><span>' + esc(t || 'Cyber Crime · Security · AI · Quantum') + '</span><span>' + esc(TITLE) + '</span></div>';
-  const stHtml = (s) => '<div class="st"><div class="src">' + esc(s.source) + '</div><h4 data-open="' + s.id + '">' + esc(s.headline) + '</h4>' + (s.hindi ? '<div class="hi">' + esc(s.hindi) + '</div>' : '') +
-    '<p>' + esc(paras(s.body).join(' ')) + '</p>' + (s.why ? '<p class="why"><b>Why it matters:</b> ' + esc(s.why) + '</p>' : '') + (s.action ? '<p class="why"><b>What to do:</b> ' + esc(s.action) + '</p>' : '') + '</div>';
-  const GLOSS = [['Phishing', 'A fake message or website that tricks you into giving passwords, OTPs or card details.'], ['Ransomware', 'Malware that locks your files and demands money to unlock them.'], ['Deepfake', 'AI-made fake voice, photo or video of a real person.'],
-    ['Prompt injection', 'Hidden instructions that make an AI tool do something its owner did not intend.'], ['Zero-day', 'A security hole that attackers use before a fix exists.'], ['Post-quantum', 'New encryption designed to stay safe even against future quantum computers.'],
-    ['SIM swap', 'A criminal moves your number to their SIM to steal OTPs.'], ['Digital arrest', 'A scam where fraudsters pretend to be police on video call. No such thing exists in law.']];
+  const PW = 560, PH = 780;
+  const run = (n) => '<div class="run"><span>' + esc(TITLE) + '</span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · ' + esc(L().page) + ' ' + n + '</span></div>';
+  const foot = (t) => '<div class="pg-foot"><span>' + esc(t || '') + '</span><span>' + esc(TITLE) + '</span></div>';
+  function stHtml(s) {
+    const t = T(s);
+    return '<div class="st"><div class="src">' + esc(s.source) + ' · ' + esc(secName(s.section)) + '</div><h4 data-open="' + s.id + '">' + esc(t.headline) + '</h4><p>' + esc(paras(t.body).join(' ')) + '</p>' +
+      (t.why ? '<p class="why"><b>' + esc(L().why) + ':</b> ' + esc(t.why) + '</p>' : '') + (t.action ? '<p class="why"><b>' + esc(L().act) + ':</b> ' + esc(t.action) + '</p>' : '') + '</div>';
+  }
   function buildPages() {
     const st = stories(); const pages = []; const toc = [];
     if (!st.length) { S.pages = []; return; }
-    const lead = st[0], two = st.slice(1, 3), rest = st.slice(3);
+    const lead = st[0]; const lt = T(lead); const two = st.slice(1, 3); const rest = st.slice(3);
     const ordered = []; SEC_ORDER.forEach((k) => rest.filter((s) => s.section === k).forEach((s) => ordered.push(s)));
-    const inner = []; for (let i = 0; i < ordered.length; i += 4) inner.push(ordered.slice(i, i + 4));
+    const inner = []; for (let i = 0; i < ordered.length; i += 3) inner.push(ordered.slice(i, i + 3));
     inner.forEach((g, i) => { const k = g[0].section; if (!toc.some((t) => t.k === k)) toc.push({ k, p: 2 + i }); });
-    const front = '<div class="sheet"><div class="p1-title"><h2>' + esc(TITLE) + '</h2><span>' + esc(longDate(S.ed.date)) + ' · Vol. 1 · No. ' + S.ed.no + ' · Free Digital Edition</span></div>' +
-      '<div class="p1-lead"><span class="secname" style="border:0;margin:0">' + esc(SEC[lead.section] || '') + ' · Top story</span><h3 data-open="' + lead.id + '">' + esc(lead.headline) + '</h3>' + (lead.hindi ? '<div class="hi" style="font:500 11px \'Noto Sans Devanagari\',sans-serif;color:var(--ink2)">' + esc(lead.hindi) + '</div>' : '') +
-      imgTag(lead, '') + (lead.standfirst ? '<div class="stand">' + esc(lead.standfirst) + '</div>' : '') + '<p>' + esc(words(paras(lead.body).join(' '), 75)) + '</p></div>' +
-      '<div class="cols" style="flex:none;margin-top:6px">' + two.map((s) => '<div class="st"><div class="src">' + esc(s.source) + '</div><h4 data-open="' + s.id + '">' + esc(s.headline) + '</h4><p>' + esc(words(s.standfirst || paras(s.body)[0], 26)) + '</p></div>').join('') + '</div>' +
-      '<div class="inside"><b>Inside this edition</b>' + toc.map((t) => '<div><span>' + esc(SEC[t.k]) + '</span><span>Page ' + t.p + '</span></div>').join('') + '<div><span>Cyber safety desk &amp; helpline</span><span>Page ' + (inner.length + 2) + '</span></div></div>' + foot() + '</div>';
-    pages.push({ html: front, label: 'Front page' });
-    inner.forEach((g, i) => { const n = i + 2; pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">' + esc(SEC[g[0].section]) + '</div><div class="cols">' + g.map(stHtml).join('') + '</div>' + foot(SEC[g[0].section]) + '</div>', label: SEC[g[0].section] }); });
-    const t = (window.TG_TIPS || []); const d = new Date(S.ed.date + 'T00:00:00'); const tip = t.length ? t[Math.floor(d.getTime() / 864e5) % t.length] : null; let n = pages.length + 1;
-    pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">Cyber safety desk</div>' + (tip ? '<div class="tipbox"><h4>Cyber tip of the day</h4><p><b>' + esc(tip.en) + '</b></p><p>' + esc(tip.hi || '') + '</p></div>' : '') +
-      '<div class="tipbox"><h4>Citizen’s helpline</h4><div class="big-num">1930</div><p>If you lose money to online fraud, act in the first hour:</p><ol><li>Call <b>1930</b> (National Cyber Crime Helpline).</li><li>Report at <b>cybercrime.gov.in</b>.</li><li>Tell your bank and block the card / UPI.</li><li>Keep screenshots, numbers and transaction IDs. Do not delete chats.</li><li>Never share OTP, PIN or passwords — nobody genuine asks.</li></ol></div>' +
-      '<div class="tipbox"><h4>Stay a step ahead</h4><p>Pause before you click. Verify before you pay. Report before it spreads. Share this paper with one family member who is not tech-savvy.</p></div>' + foot('Cyber safety desk') + '</div>', label: 'Cyber safety desk' });
+    const front = '<div class="sheet"><div class="p1-title"><h2>' + esc(TITLE) + '</h2><span>' + esc(longDate(S.ed.date)) + ' · Vol. 1 · No. ' + S.ed.no + '</span></div>' +
+      '<div class="p1-lead"><span class="secname" style="border:0;margin:0">' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</span><h3 data-open="' + lead.id + '">' + esc(lt.headline) + '</h3>' + imgTag(lead, '') +
+      (lt.standfirst ? '<div class="stand">' + esc(lt.standfirst) + '</div>' : '') + '<p>' + esc(words(paras(lt.body).join(' '), 80)) + '</p></div>' +
+      '<div class="cols" style="flex:none;margin-top:6px">' + two.map((s) => { const t = T(s); return '<div class="st"><div class="src">' + esc(s.source) + '</div><h4 data-open="' + s.id + '">' + esc(t.headline) + '</h4><p>' + esc(words(t.standfirst || paras(t.body)[0], 28)) + '</p></div>'; }).join('') + '</div>' +
+      '<div class="inside"><b>' + esc(L().inside) + '</b>' + toc.map((t) => '<div><span>' + esc(secName(t.k)) + '</span><span>' + esc(L().page) + ' ' + t.p + '</span></div>').join('') + '<div><span>' + esc(L().desk) + '</span><span>' + esc(L().page) + ' ' + (inner.length + 2) + '</span></div></div>' + foot(L().front) + '</div>';
+    pages.push({ html: front, label: L().front });
+    inner.forEach((g, i) => {
+      const names = Array.from(new Set(g.map((s) => secName(s.section)))); const lab = names.slice(0, 2).join(' / ');
+      pages.push({ html: '<div class="sheet">' + run(i + 2) + '<div class="secname">' + esc(lab) + '</div><div class="cols">' + g.map(stHtml).join('') + '</div>' + foot(lab) + '</div>', label: lab });
+    });
+    const tips = window.TG_TIPS || []; const d = new Date(S.ed.date + 'T00:00:00'); const tip = tips.length ? tips[Math.floor(d.getTime() / 864e5) % tips.length] : null; let n = pages.length + 1;
+    pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">' + esc(L().desk) + '</div>' + (tip ? '<div class="tipbox"><h4>' + esc(L().tip) + '</h4><p><b>' + esc(S.lang === 'en' ? tip.en : (tip.hi || tip.en)) + '</b></p></div>' : '') +
+      '<div class="tipbox"><h4>' + esc(L().help) + '</h4><div class="big-num">1930</div><p>' + esc(L().helpIntro) + '</p><ol>' + L().steps.map((x) => '<li>' + x + '</li>').join('') + '</ol></div>' +
+      '<div class="tipbox"><h4>' + esc(L().ahead) + '</h4><p>' + esc(L().aheadTxt) + '</p></div>' + foot(L().desk) + '</div>', label: L().desk });
     n++;
-    if ((pages.length + 1) % 2 === 1) { pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">Glossary — words in the news</div><div class="cols" style="columns:1">' + GLOSS.map((g) => '<div class="st"><h4 style="font-size:14px">' + esc(g[0]) + '</h4><p>' + esc(g[1]) + '</p></div>').join('') + '</div>' + foot('Glossary') + '</div>', label: 'Glossary' }); n++; }
+    if ((pages.length + 1) % 2 === 1) { pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">' + esc(L().gloss) + '</div><div class="cols" style="columns:1">' + GLOSS[S.lang].map((g) => '<div class="st"><h4 style="font-size:15px;cursor:default">' + esc(g[0]) + '</h4><p>' + esc(g[1]) + '</p></div>').join('') + '</div>' + foot(L().gloss) + '</div>', label: L().gloss }); n++; }
     const srcs = Array.from(new Set(st.map((s) => s.source))).sort();
-    pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">About this edition</div><div class="cols" style="columns:1"><div class="st"><h4>How this paper is made</h4><p>Every day our system collects cyber crime, fraud, cyber security, AI security and quantum security reports from trusted publishers worldwide and in India. ' +
-      (S.ed.ai ? 'The Tech Guardians AI desk rewrites the top 20 stories in simple language, using only the facts in those reports.' : 'This edition shows short summaries of the reports.') + ' Every story links to the original publisher.</p></div>' +
-      '<div class="st"><h4>Please note</h4><p>AI can make mistakes. Check the original report before you act, and report errors to us on WhatsApp. This paper is for awareness and is not legal advice.</p></div>' +
-      '<div class="st"><h4>Reports in this edition came from</h4><p>' + esc(srcs.join(' · ')) + '</p></div><div class="st"><h4>Tech Guardians</h4><p>Cyber safety education for India. Questions or corrections? Message us on WhatsApp.</p></div></div>' + foot('About') + '</div>', label: 'About this edition' });
-    S.pages = pages; if (S.p > pages.length) S.p = 0;
+    pages.push({ html: '<div class="sheet">' + run(n) + '<div class="secname">' + esc(L().about) + '</div><div class="cols" style="columns:1"><div class="st"><h4 style="cursor:default">' + esc(TITLE) + '</h4><p>' + esc(S.site && S.site.tagline ? S.site.tagline : '') + '</p></div>' +
+      '<div class="st"><h4 style="cursor:default">AI</h4><p>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</p></div>' +
+      '<div class="st"><h4 style="cursor:default">' + esc(L().src) + '</h4><p>' + esc(srcs.join(' · ')) + '</p></div></div>' + foot(L().about) + '</div>', label: L().about });
+    S.pages = pages; if (S.p > Math.ceil(pages.length / 2)) S.p = 0; if (S.cur >= pages.length) S.cur = 0;
   }
 
-  /* ---------- e-paper viewer ---------- */
-  const PW = 560, PH = 780;
-  function renderEpaper() {
-    const stage = $('ep-stage'); if (!S.pages.length) { stage.innerHTML = '<div class="empty" style="margin:20px">The edition is not ready yet.</div>'; return; }
-    const avail = stage.clientWidth - 24; S.mode = avail < 760 ? 'slide' : 'book';
-    const pg = S.pages; const N = pg.length;
-    $('ep-jump').innerHTML = pg.map((p, i) => '<option value="' + i + '">Page ' + (i + 1) + ' — ' + esc(p.label) + '</option>').join('');
-    if (S.mode === 'slide') {
-      const s = Math.min(1, avail / PW);
-      stage.innerHTML = '<div class="slider" id="slider">' + pg.map((p) => '<div class="sheet-wrap" style="width:' + PW * s + 'px;height:' + PH * s + 'px;overflow:hidden"><div style="transform:scale(' + s + ');transform-origin:top left;width:' + PW + 'px">' + p.html + '</div></div>').join('') + '</div>';
-      const sl = $('slider'); sl.addEventListener('scroll', () => { const w = sl.firstChild.offsetWidth + 14; S.p = Math.round(sl.scrollLeft / w); pos(); }, { passive: true });
+  /* ---------- e-paper viewer (flip book or scroll) ---------- */
+  const pageAreaH = () => (document.fullscreenElement ? window.innerHeight - 28 : Math.max(460, window.innerHeight - 64 - 64 - 28));
+  function renderViewer() {
+    const stage = $('ep-stage'); const pg = S.pages; if (!pg.length) return;
+    const N = pg.length; const w = stage.clientWidth - 20;
+    S.eff = w < 800 ? 'scroll' : S.mode;
+    $('ep-mode').textContent = 'Mode: ' + (S.eff === 'flip' ? 'Flip' : 'Scroll'); $('ep-mode').disabled = w < 800;
+    $('ep-jump').innerHTML = pg.map((p, i) => '<option value="' + i + '">' + esc(L().page) + ' ' + (i + 1) + ' — ' + esc(p.label) + '</option>').join('');
+    if (S.eff === 'scroll') {
+      const s = Math.min(1.5, w / PW) * S.zoom;
+      stage.style.display = 'block';
+      stage.innerHTML = '<div class="scrollpages">' + pg.map((p, i) => '<div class="sheet-wrap" data-pg="' + i + '" style="width:' + PW * s + 'px;height:' + PH * s + 'px;scroll-margin-top:140px"><div style="transform:scale(' + s + ');transform-origin:top left;width:' + PW + 'px;height:' + PH + 'px">' + p.html + '</div></div>').join('') + '</div>';
       pos(); return;
     }
-    const s = Math.min(1, avail / (PW * 2)); const L = Math.ceil(N / 2);
+    const fit = Math.min(w / (PW * 2), pageAreaH() / PH, 1.6); const s = fit * S.zoom; const L2 = Math.ceil(N / 2);
     let leaves = '';
-    for (let k = 0; k < L; k++) {
-      const flipped = k < S.p;
-      leaves += '<div class="leaf' + (flipped ? ' flipped' : '') + '" data-k="' + k + '" style="z-index:' + (flipped ? k + 1 : L - k) + '"><div class="face front">' + (pg[2 * k] ? pg[2 * k].html : '') + '</div><div class="face back">' + (pg[2 * k + 1] ? pg[2 * k + 1].html : '') + '</div></div>';
-    }
+    for (let k = 0; k < L2; k++) { const f = k < S.p; leaves += '<div class="leaf' + (f ? ' flipped' : '') + '" data-k="' + k + '" style="z-index:' + (f ? k + 1 : L2 - k) + '"><div class="face front">' + (pg[2 * k] ? pg[2 * k].html : '') + '</div><div class="face back">' + (pg[2 * k + 1] ? pg[2 * k + 1].html : '') + '</div></div>'; }
     const blank = '<div class="cover-blank"><div><img src="/favicon.png" alt=""/><b>' + esc(TITLE) + '</b><span>Cyber Crime · Security · AI · Quantum</span></div></div>';
+    stage.style.display = 'flex';
     stage.innerHTML = '<div class="ep-fit" style="width:' + PW * 2 * s + 'px;height:' + PH * s + 'px"><div class="book" id="book" style="width:' + PW * 2 + 'px;height:' + PH + 'px;transform:scale(' + s + ')">' +
       '<div style="position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden">' + blank + '</div><div style="position:absolute;right:0;top:0;width:50%;height:100%;overflow:hidden">' + blank + '</div>' +
       leaves + '<div class="book-shadow"></div><div class="hot l" data-go="-1" title="Previous page"></div><div class="hot r" data-go="1" title="Next page"></div></div></div>';
     pos();
   }
   function pos() {
-    const N = S.pages.length; if (!N) return;
-    let t;
-    if (S.mode === 'slide') t = 'Page ' + (Math.min(S.p, N - 1) + 1) + ' of ' + N;
-    else { const L = Math.ceil(N / 2); t = S.p === 0 ? 'Front page · 1 of ' + N : (S.p >= L && N % 2 === 0 ? 'Page ' + N + ' of ' + N : 'Pages ' + (2 * S.p) + '–' + (2 * S.p + 1) + ' of ' + N); }
-    $('ep-pos').textContent = t;
-    const idx = S.mode === 'slide' ? S.p : Math.min(2 * S.p, N - 1); $('ep-jump').value = String(Math.max(0, Math.min(idx, N - 1)));
+    const N = S.pages.length; if (!N) return; let t; let idx;
+    if (S.eff === 'scroll') { idx = Math.min(S.cur, N - 1); t = L().page + ' ' + (idx + 1) + ' / ' + N; }
+    else { const Lc = Math.ceil(N / 2); t = S.p === 0 ? L().front + ' · 1 / ' + N : (S.p >= Lc && N % 2 === 0 ? L().page + ' ' + N + ' / ' + N : L().page + ' ' + (2 * S.p) + '–' + (2 * S.p + 1) + ' / ' + N); idx = Math.min(2 * S.p, N - 1); }
+    $('ep-pos').textContent = t; $('ep-jump').value = String(Math.max(0, Math.min(idx, N - 1)));
   }
   function turn(dir) {
     const N = S.pages.length; if (!N) return;
-    if (S.mode === 'slide') { const sl = $('slider'); if (!sl) return; const w = sl.firstChild.offsetWidth + 14; S.p = Math.max(0, Math.min(N - 1, S.p + dir)); sl.scrollTo({ left: S.p * w, behavior: 'smooth' }); pos(); return; }
-    const L = Math.ceil(N / 2); const np = Math.max(0, Math.min(L, S.p + dir)); if (np === S.p) return;
+    if (S.eff === 'scroll') { S.cur = Math.max(0, Math.min(N - 1, S.cur + dir)); const el = document.querySelector('.sheet-wrap[data-pg="' + S.cur + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); pos(); return; }
+    const Lc = Math.ceil(N / 2); const np = Math.max(0, Math.min(Lc, S.p + dir)); if (np === S.p) return;
     const k = dir > 0 ? S.p : np; const leaf = document.querySelector('.leaf[data-k="' + k + '"]'); S.p = np;
-    if (leaf) { leaf.style.zIndex = L + 5; leaf.classList.toggle('flipped', dir > 0); setTimeout(() => settle(), 900); } else settle();
+    if (leaf) { leaf.style.zIndex = Lc + 5; leaf.classList.toggle('flipped', dir > 0); setTimeout(settle, 950); } else settle();
     pos();
   }
-  function settle() { const N = S.pages.length, L = Math.ceil(N / 2); document.querySelectorAll('.leaf').forEach((lf) => { const k = +lf.dataset.k; lf.style.zIndex = k < S.p ? k + 1 : L - k; }); }
+  function settle() { const Lc = Math.ceil(S.pages.length / 2); document.querySelectorAll('.leaf').forEach((lf) => { const k = +lf.dataset.k; lf.style.zIndex = k < S.p ? k + 1 : Lc - k; }); }
   function jump(i) {
     const N = S.pages.length;
-    if (S.mode === 'slide') { S.p = i; const sl = $('slider'); sl.scrollTo({ left: i * (sl.firstChild.offsetWidth + 14), behavior: 'smooth' }); pos(); return; }
-    const L = Math.ceil(N / 2); S.p = Math.min(L, i % 2 === 0 ? i / 2 : (i + 1) / 2);
+    if (S.eff === 'scroll') { S.cur = i; const el = document.querySelector('.sheet-wrap[data-pg="' + i + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); pos(); return; }
+    S.p = Math.min(Math.ceil(N / 2), Math.ceil(i / 2));
     document.querySelectorAll('.leaf').forEach((lf) => { lf.classList.toggle('flipped', +lf.dataset.k < S.p); }); settle(); pos();
   }
+  function toggleMode() {
+    const N = S.pages.length; if (!N) return;
+    if (S.eff === 'flip') { S.cur = Math.min(2 * S.p, N - 1); S.mode = 'scroll'; } else { S.p = Math.min(Math.ceil(N / 2), Math.ceil(S.cur / 2)); S.mode = 'flip'; }
+    S.zoom = 1; renderViewer();
+    if (S.eff === 'scroll') setTimeout(() => { const el = document.querySelector('.sheet-wrap[data-pg="' + S.cur + '"]'); if (el) el.scrollIntoView({ block: 'start' }); }, 50);
+  }
+  function setZoom(z) { S.zoom = Math.max(0.6, Math.min(2.2, z)); renderViewer(); }
   function printAll() {
     if (!S.pages.length) return;
     $('print-area').innerHTML = S.pages.map((p) => p.html).join('');
-    const prev = document.title; document.title = 'Tech-Guardians-Times-' + (S.ed ? S.ed.date : '');
-    window.print(); setTimeout(() => { document.title = prev; }, 800);
+    const prev = document.title; document.title = 'Tech-Guardians-Times-' + (S.ed ? S.ed.date : ''); window.print(); setTimeout(() => { document.title = prev; }, 800);
+  }
+  function onWheel(e) {
+    if (S.view !== 'paper' || S.eff !== 'flip' || S.zoom > 1.001 || !S.pages.length) return;
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) < 6) return;
+    const dir = d > 0 ? 1 : -1; const Lc = Math.ceil(S.pages.length / 2);
+    if ((dir > 0 && S.p >= Lc) || (dir < 0 && S.p <= 0)) return;      // at the ends the page scrolls normally
+    e.preventDefault(); const now = Date.now(); if (now - S.wheelT < 800) return; S.wheelT = now; turn(dir);
+  }
+  function trackScroll() {
+    if (S.view !== 'paper' || S.eff !== 'scroll') return;
+    const mid = window.innerHeight * 0.45; let best = 0, bd = 1e9;
+    document.querySelectorAll('.sheet-wrap').forEach((el, i) => { const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    if (best !== S.cur) { S.cur = best; pos(); }
   }
 
   /* ---------- album ---------- */
@@ -239,38 +306,44 @@
       all.sort((a, b) => tsOf(b) - tsOf(a)); S.wire = all;
       const set = {}; all.forEach((i) => { if (i.source) set[i.source] = (set[i.source] || 0) + 1; });
       $('src').innerHTML = '<option value="">All sources (' + Object.keys(set).length + ')</option>' + Object.keys(set).sort().map((s) => '<option value="' + esc(s) + '"' + (s === S.src ? ' selected' : '') + '>' + esc(s) + ' (' + set[s] + ')</option>').join('');
-      renderTicker(); renderWire(); if (S.ed) renderFront();
+      renderTicker(); renderWire();
     });
   }
 
   /* ---------- views and wiring ---------- */
   function showView(v) {
     S.view = v;
-    document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    ['front', 'epaper', 'wire', 'archive'].forEach((x) => { $('v-' + x).hidden = x !== v; });
-    if (v === 'epaper') renderEpaper();
+    document.querySelectorAll('#main-nav [data-view]').forEach((a) => { if (!a.dataset.helpline) { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
+    ['paper', 'stories', 'wire', 'archive'].forEach((x) => { $('v-' + x).hidden = x !== v; });
+    if (v === 'paper') renderViewer();
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ }
   }
   function applySite(c) {
     S.site = c; TITLE = c.title || TITLE; C.whatsapp = c.whatsapp || C.whatsapp;
-    document.title = TITLE + ' – Cyber Crime, Security, AI & Quantum News Daily';
-    $('m-h1').textContent = TITLE; $('m-sub').textContent = c.tagline || ''; $('d-help').textContent = c.helpline || '1930';
+    document.title = TITLE + ' – Cyber Security News, Crime, Fraud, AI & Quantum | Daily E-Paper';
+    $('m-h1').textContent = TITLE; $('m-sub').textContent = c.tagline || ''; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
-    $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = '🛡 ' + (c.creditTitle || '');
-    if (!c.creditName) $('credit-wrap').hidden = true;
+    $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = c.creditTitle || ''; if (!c.creditName) $('credit').hidden = true;
     ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a && c.whatsapp) a.href = c.whatsapp; });
     if (c.tips && c.tips.length) window.TG_TIPS = c.tips.concat(window.TG_TIPS || []);
-    if (c.hindi === false) document.body.classList.add('no-hindi');
+    if (c.hindi === false) { S.lang = 'en'; document.getElementById('lang').hidden = true; }
   }
   function init() {
+    $('yr').textContent = new Date().getFullYear();
     ['l-wa', 'f-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
-    $('views').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
     document.addEventListener('click', (e) => {
       const t = e.target;
       const o = t.closest('[data-open]'); if (o) { e.preventDefault(); openStory(o.dataset.open); return; }
-      const v = t.closest('[data-view]'); if (v && !v.closest('#views')) { e.preventDefault(); showView(v.dataset.view); $('main-nav').classList.remove('open'); if (v.dataset.helpline) { const hb = document.querySelector('.side-box.dark'); if (hb) hb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else window.scrollTo({ top: 0 }); return; }
-      const ed = t.closest('[data-edition]'); if (ed) { openEdition(ed.dataset.edition, 'epaper'); return; }
-      if (t.closest('[data-latest]')) { e.preventDefault(); notice(''); const l = S.dates[0]; if (l) openEdition(l.date, 'front'); return; }
+      const lg = t.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
+      const sc = t.closest('[data-sec]'); if (sc) { e.preventDefault(); S.sec = sc.dataset.sec; renderPortal(); if (sc.dataset.gostories) { showView('stories'); window.scrollTo({ top: 0 }); } return; }
+      const v = t.closest('[data-view]'); if (v) {
+        e.preventDefault(); $('main-nav').classList.remove('open'); showView(v.dataset.view);
+        if (v.dataset.helpline) { S.sec = 'crime'; renderPortal(); window.scrollTo({ top: 0 }); }
+        else if (v.dataset.view === 'paper') $('ep-bar').scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0 });
+        return;
+      }
+      const ed = t.closest('[data-edition]'); if (ed) { openEdition(ed.dataset.edition, 'paper'); return; }
+      if (t.closest('[data-latest]')) { e.preventDefault(); notice(''); const l = S.dates[0]; if (l) openEdition(l.date, 'paper'); return; }
       const g = t.closest('[data-go]'); if (g) { turn(+g.dataset.go); return; }
       if (t.closest('[data-close]') || t === $('reader')) closeReader();
     });
@@ -278,29 +351,32 @@
       if (e.key === 'Escape') closeReader();
       if (!$('reader').hidden) return;
       if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-open]')) openStory(e.target.dataset.open);
-      if (S.view === 'epaper' && !/INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); }
+      if (S.view === 'paper' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName || '')) { if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (S.eff === 'flip') { e.preventDefault(); turn(1); } } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (S.eff === 'flip') { e.preventDefault(); turn(-1); } } }
     });
     $('ep-prev').addEventListener('click', () => turn(-1)); $('ep-next').addEventListener('click', () => turn(1));
-    $('ep-jump').addEventListener('change', (e) => jump(+e.target.value));
+    $('ep-jump').addEventListener('change', (e) => jump(+e.target.value)); $('ep-mode').addEventListener('click', toggleMode);
+    $('ep-zi').addEventListener('click', () => setZoom(S.zoom + 0.2)); $('ep-zo').addEventListener('click', () => setZoom(S.zoom - 0.2)); $('ep-zf').addEventListener('click', () => setZoom(1));
     $('ep-print').addEventListener('click', printAll);
     $('ep-full').addEventListener('click', () => { const s = $('ep-stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); });
-    let ts0 = 0; $('ep-stage').addEventListener('touchstart', (e) => { ts0 = e.touches[0].clientX; }, { passive: true });
-    $('ep-stage').addEventListener('touchend', (e) => { if (S.mode !== 'book') return; const dx = e.changedTouches[0].clientX - ts0; if (Math.abs(dx) > 50) turn(dx < 0 ? 1 : -1); }, { passive: true });
-    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'epaper') renderEpaper(); }, 200); });
-    document.addEventListener('fullscreenchange', () => setTimeout(() => { if (S.view === 'epaper') renderEpaper(); }, 150));
-    // wire
+    const stage = $('ep-stage'); stage.addEventListener('wheel', onWheel, { passive: false });
+    let x0 = 0; stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', (e) => { if (S.eff !== 'flip') return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) turn(dx < 0 ? 1 : -1); }, { passive: true });
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'paper') renderViewer(); }, 200); });
+    let st; window.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(trackScroll, 80); }, { passive: true });
+    document.addEventListener('fullscreenchange', () => setTimeout(() => { if (S.view === 'paper') renderViewer(); }, 150));
+    $('sq').addEventListener('input', (e) => { S.sq = e.target.value; renderPortal(); });
     $('wire-tabs').innerHTML = DESKS.map((d) => '<button type="button" role="tab" data-desk="' + d[0] + '" aria-selected="' + (d[0] === S.desk) + '">' + d[1] + '</button>').join('');
     $('wire-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-desk]'); if (!b) return; S.desk = b.dataset.desk; S.shown = 30; Array.from($('wire-tabs').children).forEach((x) => x.setAttribute('aria-selected', String(x === b))); renderWire(); });
     let qt; $('q').addEventListener('input', (e) => { clearTimeout(qt); const v = e.target.value; qt = setTimeout(() => { S.q = v; S.shown = 30; renderWire(); }, 200); });
     $('src').addEventListener('change', (e) => { S.src = e.target.value; S.shown = 30; renderWire(); });
     $('wire-more').addEventListener('click', () => { S.shown += 30; renderWire(); });
-    // chrome
-    $('theme').addEventListener('click', () => { const c = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', c); try { localStorage.setItem('tgn-theme', c); } catch (x) { /* ignore */ } });
+    $('theme').addEventListener('click', () => { const c = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', c); try { localStorage.setItem('tgn-theme', c); } catch (x) { /* ignore */ } });
     $('menu').addEventListener('click', () => { const n = $('main-nav'); const o = n.classList.toggle('open'); $('menu').setAttribute('aria-expanded', String(o)); });
     document.addEventListener('error', (e) => { const el = e.target; if (el && el.tagName === 'IMG' && el.dataset.hideOnError) el.style.display = 'none'; }, true);
-    const h = (location.hash || '').slice(1); if (['front', 'epaper', 'wire', 'archive'].indexOf(h) !== -1) showView(h);
-    $('v-front').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000); });
+    const h = (location.hash || '').slice(1); if (['paper', 'stories', 'wire', 'archive'].indexOf(h) !== -1) S.view = h;
+    $('ep-stage').innerHTML = '<div class="sk" style="width:100%;margin:20px"></div>';
+    applyLang(); showView(S.view);
+    getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { applyLang(); loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000); });
   }
 
   if ('serviceWorker' in navigator && window.isSecureContext) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });

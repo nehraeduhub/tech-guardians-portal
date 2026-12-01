@@ -44,6 +44,17 @@ if (tg_adm_must_change()) tg_error('Please choose a new password first.', 403);
 /* ---------- helpers ---------- */
 function tg_adm_clear_news_cache(): void { foreach (['news-global.json', 'news-india.json'] as $f) @unlink(TG_DATA_DIR . '/' . $f); }
 function tg_adm_str($v, int $max): string { return mb_substr(trim(strip_tags((string)$v)), 0, $max); }
+/** Hindi (hi) and Hinglish (hl) versions of a story. */
+function tg_adm_tr($t): array
+{
+    $out = [];
+    foreach (['hi', 'hl'] as $l) {
+        $x = is_array($t) && is_array($t[$l] ?? null) ? $t[$l] : null; if (!$x) continue;
+        $f = ['headline' => tg_adm_str($x['headline'] ?? '', 200), 'standfirst' => tg_adm_str($x['standfirst'] ?? '', 300), 'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($x['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($x['why'] ?? '', 400), 'action' => tg_adm_str($x['action'] ?? '', 400)];
+        if ($f['headline'] !== '' && $f['body'] !== '') $out[$l] = $f;
+    }
+    return $out;
+}
 function tg_adm_url($v): string { $v = trim((string)$v); return preg_match('#^https?://[^\s"<>]+$#i', $v) && strlen($v) <= 1000 ? $v : ''; }
 
 /* ---------- dashboard ---------- */
@@ -62,8 +73,8 @@ if ($action === 'dashboard') {
 }
 
 /* ---------- editions ---------- */
-if ($action === 'editions') tg_json(['dates' => tg_ed_index(), 'today' => tg_ed_today()]);
-if ($action === 'edition') { $e = tg_ed_read((string)($_GET['date'] ?? '')); if (!$e) tg_error('No edition for that date.', 404); tg_json(['edition' => $e]); }
+if ($action === 'editions') tg_json(['dates' => tg_ed_index(), 'today' => tg_ed_today(), 'sections' => TG_ED_SECTIONS]);
+if ($action === 'edition') { $e = tg_ed_read((string)($_GET['date'] ?? '')); if (!$e) tg_error('No edition for that date.', 404); tg_json(['edition' => $e, 'sections' => TG_ED_SECTIONS]); }
 if ($action === 'edition_save') {
     $in = (array)($body['edition'] ?? []); $date = (string)($in['date'] ?? '');
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) tg_error('Bad date.');
@@ -74,9 +85,9 @@ if ($action === 'edition_save') {
         $head = tg_adm_str($s['headline'] ?? '', 200); if ($head === '') continue;
         $stories[] = [
             'id' => count($stories) + 1, 'section' => in_array($s['section'] ?? '', $secs, true) ? $s['section'] : 'security', 'ai' => !empty($s['ai']),
-            'headline' => $head, 'hindi' => tg_adm_str($s['hindi'] ?? '', 200), 'standfirst' => tg_adm_str($s['standfirst'] ?? '', 300),
+            'headline' => $head, 'standfirst' => tg_adm_str($s['standfirst'] ?? '', 300),
             'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($s['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($s['why'] ?? '', 400), 'action' => tg_adm_str($s['action'] ?? '', 400),
-            'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'date' => tg_adm_str($s['date'] ?? '', 60),
+            'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'date' => tg_adm_str($s['date'] ?? '', 60),
             'severity' => tg_adm_str($s['severity'] ?? '', 20), 'hidden' => !empty($s['hidden']),
         ];
     }
@@ -109,7 +120,7 @@ if ($action === 'edition_make') {
 
 /* ---------- AI providers ---------- */
 $PRESETS = [
-    'gemini' => ['type' => 'gemini', 'baseUrl' => 'https://generativelanguage.googleapis.com/v1beta'], 'groq' => ['type' => 'openai', 'baseUrl' => 'https://api.groq.com/openai/v1'],
+    'gemini' => ['type' => 'gemini', 'baseUrl' => 'https://generativelanguage.googleapis.com/v1beta', 'model' => 'gemini-2.5-flash'], 'groq' => ['type' => 'openai', 'baseUrl' => 'https://api.groq.com/openai/v1', 'model' => 'llama-3.3-70b-versatile'],
     'openai' => ['type' => 'openai', 'baseUrl' => 'https://api.openai.com/v1'], 'anthropic' => ['type' => 'anthropic', 'baseUrl' => 'https://api.anthropic.com/v1'],
     'openrouter' => ['type' => 'openai', 'baseUrl' => 'https://openrouter.ai/api/v1'], 'mistral' => ['type' => 'openai', 'baseUrl' => 'https://api.mistral.ai/v1'], 'deepseek' => ['type' => 'openai', 'baseUrl' => 'https://api.deepseek.com'],
 ];
