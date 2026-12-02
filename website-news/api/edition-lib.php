@@ -81,6 +81,18 @@ function tg_ed_pick(array $items, int $total = 20): array
     $ranked = tg_rank_items($rows, is_array($sig) ? $sig : []);
     foreach ($ranked as &$r) $r['_sec'] = tg_ed_section($r);
     unset($r);
+    // ONE story = ONE page: drop repeats of the same event or the same article.
+    $uniq = []; $seenUrl = []; $seenTok = [];
+    foreach ($ranked as $r) {
+        $u = strtolower(preg_replace('#^https?://(www\.)?#i', '', strtok((string)$r['url'], '?#')));
+        $tok = tg_ed_tokens((string)$r['title']);
+        if (isset($seenUrl[$u])) continue;
+        $dup = false;
+        foreach ($seenTok as $t) if (tg_ed_sim($tok, $t) >= 0.5) { $dup = true; break; }
+        if ($dup) continue;
+        $seenUrl[$u] = 1; $seenTok[] = $tok; $uniq[] = $r;
+    }
+    $ranked = $uniq;
     $cap = max(2, (int)ceil($total * 0.35)); $count = []; $picked = []; $left = [];
     foreach ($ranked as $r) {
         if (count($picked) >= $total) break;
@@ -91,6 +103,58 @@ function tg_ed_pick(array $items, int $total = 20): array
     return $picked;
 }
 
+/** Significant lower-case words of a headline (for spotting the same story twice). */
+function tg_ed_tokens(string $t): array
+{
+    $t = mb_strtolower(preg_replace('/[^\p{L}\p{N} ]+/u', ' ', $t));
+    $stop = ['the','a','an','of','to','in','on','for','and','or','with','by','as','at','is','are','from','after','over','new','how','what','why','says','said','its','this','that','be','has','have'];
+    $w = array_filter(preg_split('/\s+/u', $t), fn($x) => mb_strlen($x) > 2 && !in_array($x, $stop, true));
+    return array_values(array_unique($w));
+}
+function tg_ed_sim(array $a, array $b): float
+{
+    if (!$a || !$b) return 0.0;
+    $i = count(array_intersect($a, $b)); $u = count(array_unique(array_merge($a, $b)));
+    return $u ? $i / $u : 0.0;
+}
+/** Read the real article (public pages only) so the AI can write a full page: returns ['text' => ..., 'image' => ...]. */
+function tg_ed_article(string $url): array
+{
+    $out = ['text' => '', 'image' => ''];
+    if (!preg_match('#^https?://#i', $url) || !tg_public_url($url)) return $out;
+    $ch = curl_init($url);
+    tg_curl_pin($ch, $url);
+    $body = ''; $max = 700000;
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 12,
+        CURLOPT_ENCODING => '', CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+        CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; CyberFoujiTimesBot/1.0)', CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml'],
+        CURLOPT_WRITEFUNCTION => function ($c, $chunk) use (&$body, $max) { $body .= $chunk; return strlen($body) > $max ? 0 : strlen($chunk); },
+    ]);
+    curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $final = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+    curl_close($ch);
+    if ($code !== 200 || $body === '') return $out;
+    if (preg_match('/<meta[^>]+(?:property|name)=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']/i', $body, $m)
+        || preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']og:image["\']/i', $body, $m)) {
+        $img = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if (strpos($img, '//') === 0) $img = 'https:' . $img;
+        if (preg_match('#^https?://#i', $img) && strlen($img) < 1500) $out['image'] = $img;
+    }
+    $h = preg_replace('#<(script|style|nav|header|footer|aside|form|noscript|svg|iframe)\b.*?</\1>#is', ' ', $body);
+    if (preg_match('#<article\b.*?</article>#is', $h, $m)) $h = $m[0];
+    preg_match_all('#<p\b[^>]*>(.*?)</p>#is', $h, $mm);
+    $paras = [];
+    foreach ($mm[1] as $p) {
+        $t = tg_ed_clean($p, 700);
+        if (mb_strlen($t) < 60 || preg_match('/cookie|subscribe|newsletter|sign up|all rights reserved|privacy policy/i', $t)) continue;
+        $paras[] = $t;
+    }
+    $out['text'] = mb_substr(implode("\n", array_slice($paras, 0, 12)), 0, 2600);
+    return $out;
+}
+
 /* ---------- AI rewriting ---------- */
 function tg_ed_clean(string $s, int $max): string
 {
@@ -98,19 +162,26 @@ function tg_ed_clean(string $s, int $max): string
     return mb_strlen($s) > $max ? rtrim(mb_substr($s, 0, $max - 1)) . '…' : $s;
 }
 const TG_ED_SYSTEM = <<<TXT
-You are the news editor of "Cyber Fouji Times", an Indian cyber security newspaper. You rewrite short feed items as original newspaper copy in THREE languages.
+You are the news editor of "Cyber Fouji Times", an Indian cyber security newspaper. Every story fills ONE FULL NEWSPAPER PAGE: headline, photo, article, a diagram and a conclusion. You rewrite feed items as original newspaper copy in THREE languages.
 STRICT RULES:
-- Use ONLY the facts given in each item (title, summary, source, section). Never invent names, numbers, dates, quotes, victims, amounts or technical details. If a detail is not given, leave it out.
+- Use ONLY the facts given in each item (title, summary, article text, source, section). Never invent names, numbers, dates, quotes, victims, amounts or technical details. If a detail is not given, leave it out.
 - Neutral, clear newspaper tone. Plain language that a student or shopkeeper can follow. No hype, no fear-mongering.
 - Do not copy sentences from the item; rewrite in your own words. Mention the source name once in the body.
+- Each item is a DIFFERENT story. Never reuse sentences between items.
 - Each story gets three versions with the SAME facts:
   "en"  = English newspaper copy.
   "hi"  = simple Hindi in Devanagari script (technical words like OTP, UPI, AI, malware may stay in English).
   "hl"  = Hinglish: Hindi written in English (Roman) letters, conversational, e.g. "Is hamle mein hackers ne ...".
-- Fields of each version: "headline" (max 12 words, no clickbait), "standfirst" (one sentence, max 28 words), "body" (70 to 110 words, 2 short paragraphs separated by \n\n),
-  "why" (one sentence: why this matters to ordinary people in India), "action" (one or two short practical safety steps; no invented tool names).
+- Fields of each version:
+  "headline" (max 12 words, no clickbait),
+  "standfirst" (one sentence, max 28 words),
+  "body" (150 to 220 words when the article text gives enough facts, otherwise 100 to 150; 3 short paragraphs separated by \n\n: what happened, how/why it happened, what it means),
+  "why" (one sentence: why this matters to ordinary people in India),
+  "action" (two or three short practical safety steps; no invented tool names),
+  "conclusion" (a COMPLETE closing paragraph of 35 to 60 words that sums up the story and ends with a clear takeaway; it must end with a full stop),
+  "diagram" = {"title": "short label such as How the attack works / What to do now", "steps": [3 to 5 very short steps, max 9 words each, in order, showing how it happened or the safe way to respond; only facts from the item or general safety steps]}.
 Return ONLY a JSON array, no markdown, one object per item in the same order:
-[{"i":0,"en":{"headline":"","standfirst":"","body":"","why":"","action":""},"hi":{...same fields...},"hl":{...same fields...}}]
+[{"i":0,"en":{"headline":"","standfirst":"","body":"","why":"","action":"","conclusion":"","diagram":{"title":"","steps":["","",""]}},"hi":{...same fields...},"hl":{...same fields...}}]
 TXT;
 
 function tg_ed_fields($r, int $minBody): ?array
@@ -119,8 +190,13 @@ function tg_ed_fields($r, int $minBody): ?array
     $body = trim(preg_replace("/\r/", '', strip_tags((string)($r['body'] ?? ''))));
     $headline = tg_ed_clean((string)($r['headline'] ?? ''), 160);
     if ($headline === '' || mb_strlen($body) < $minBody) return null;
-    return ['headline' => $headline, 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 240), 'body' => mb_substr($body, 0, 1300),
-        'why' => tg_ed_clean((string)($r['why'] ?? ''), 280), 'action' => tg_ed_clean((string)($r['action'] ?? ''), 280)];
+    $steps = [];
+    $d = is_array($r['diagram'] ?? null) ? $r['diagram'] : [];
+    foreach ((array)($d['steps'] ?? []) as $st) { $st = tg_ed_clean((string)(is_array($st) ? '' : $st), 80); if ($st !== '') $steps[] = $st; }
+    $diagram = count($steps) >= 2 ? ['title' => tg_ed_clean((string)($d['title'] ?? ''), 60), 'steps' => array_slice($steps, 0, 5)] : null;
+    return ['headline' => $headline, 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 240), 'body' => mb_substr($body, 0, 1800),
+        'why' => tg_ed_clean((string)($r['why'] ?? ''), 280), 'action' => tg_ed_clean((string)($r['action'] ?? ''), 360),
+        'conclusion' => tg_ed_clean((string)($r['conclusion'] ?? ''), 520), 'diagram' => $diagram];
 }
 /** Turn the model's answer into [index => ['en' => fields, 'hi' => fields|null, 'hl' => fields|null]]. Broken parts are left out. */
 function tg_ed_parse(string $text): array
@@ -155,7 +231,8 @@ function tg_ed_write_batch(array $stories, array $providers): array
     $items = [];
     foreach ($stories as $i => $s) {
         $items[] = ['i' => $i, 'section' => TG_ED_SECTIONS[$s['_sec']] ?? 'Cyber Security', 'source' => (string)($s['source'] ?? ''),
-            'title' => tg_ed_clean((string)$s['title'], 220), 'summary' => tg_ed_clean((string)($s['summary'] ?? ''), 500)];
+            'title' => tg_ed_clean((string)$s['title'], 220), 'summary' => tg_ed_clean((string)($s['summary'] ?? ''), 500),
+            'article' => (string)($s['_text'] ?? '')];
     }
     $msgs = [['role' => 'user', 'content' => "Rewrite these " . count($items) . " items:\n" . json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]];
     for ($round = 0; $round < 2; $round++) {                       // a second round after a pause helps with free-tier rate limits
@@ -175,8 +252,13 @@ function tg_ed_build(string $date): array
     $picked = tg_ed_pick(tg_ed_news(), max(20, min(50, (int)tg_site_cfg()['stories'])));
     $providers = tg_ai_providers();
     $written = [];
+    foreach ($picked as $i => $s) {                       // read each article: more facts = a full page, plus a real photo
+        $a = tg_ed_article((string)$s['url']);
+        $picked[$i]['_text'] = $a['text'];
+        if ($a['image'] !== '' && empty($s['image'])) $picked[$i]['image'] = $a['image'];
+    }
     if ($providers && $picked) {
-        foreach (array_chunk($picked, 4, true) as $chunk) {
+        foreach (array_chunk($picked, 2, true) as $chunk) {
             $got = tg_ed_write_batch($chunk, $providers);
             foreach ($got as $i => $w) $written[$i] = $w;
             sleep(2);
@@ -194,7 +276,7 @@ function tg_ed_build(string $date): array
             'id' => count($stories) + 1, 'section' => $s['_sec'], 'ai' => $w !== null,
             'headline' => $en['headline'] ?? tg_ed_clean((string)$s['title'], 160), 'standfirst' => $en['standfirst'] ?? '',
             'body' => $en['body'] ?? ($summary !== '' && $summary !== $s['title'] ? $summary : 'Read the full report at ' . ($s['source'] ?? 'the source') . '.'),
-            'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'tr' => $tr,
+            'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'conclusion' => $en['conclusion'] ?? '', 'diagram' => $en['diagram'] ?? null, 'tr' => $tr,
             'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'date' => (string)($s['date'] ?? ''),
             'severity' => (string)($s['severity'] ?? ''), 'hidden' => false,
             'rank' => $s['_rank'] ?? null,

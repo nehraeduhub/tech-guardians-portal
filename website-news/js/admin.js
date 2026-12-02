@@ -97,7 +97,7 @@
   function trForm(s, l, name) {
     const t = (s.tr && s.tr[l]) || {};
     const f = (k, lab, rows) => '<label>' + lab + '</label>' + (rows ? '<textarea data-tr="' + l + '" data-f="' + k + '" rows="' + rows + '">' + esc(t[k] || '') + '</textarea>' : '<input type="text" data-tr="' + l + '" data-f="' + k + '" value="' + esc(t[k] || '') + '"/>');
-    return '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">' + name + (t.headline ? ' ✔' : ' (empty)') + '</summary>' + f('headline', 'Headline') + f('standfirst', 'Standfirst') + f('body', 'Story text', 5) + f('why', 'Why it matters', 2) + f('action', 'What you can do', 2) + '</details>';
+    return '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">' + name + (t.headline ? ' ✔' : ' (empty)') + '</summary>' + f('headline', 'Headline') + f('standfirst', 'Standfirst') + f('body', 'Story text', 5) + f('why', 'Why it matters', 2) + f('action', 'What you can do', 2) + f('conclusion', 'Conclusion', 3) + '<label>Diagram title</label><input type="text" data-tr="' + l + '" data-f="dtitle" value="' + esc((t.diagram && t.diagram.title) || '') + '"/><label>Diagram steps (one per line, 2 to 5)</label><textarea data-tr="' + l + '" data-f="dsteps" rows="4">' + esc(((t.diagram && t.diagram.steps) || []).join('\n')) + '</textarea></details>';
   }
   function storyForm(s, i, n) {
     return '<div class="story' + (s.hidden ? ' hid' : '') + '" data-i="' + i + '"><div class="head"><b>#' + (i + 1) + (i === 0 ? ' · LEAD' : '') + '</b><span class="pill">' + esc(s.source || 'manual') + '</span>' + (s.ai ? '<span class="pill ok">AI</span>' : '') +
@@ -105,11 +105,17 @@
       '<label>Headline (English)</label><input type="text" data-f="headline" value="' + esc(s.headline) + '"/>' +
       '<label>Standfirst (one line)</label><input type="text" data-f="standfirst" value="' + esc(s.standfirst) + '"/><label>Story text (blank line between paragraphs)</label><textarea data-f="body" rows="6">' + esc(s.body) + '</textarea>' +
       '<div class="grid g2"><div><label>Why it matters</label><textarea data-f="why" rows="2">' + esc(s.why) + '</textarea></div><div><label>What you can do</label><textarea data-f="action" rows="2">' + esc(s.action) + '</textarea></div></div>' +
+      '<label>Conclusion (complete closing paragraph)</label><textarea data-f="conclusion" rows="3">' + esc(s.conclusion || '') + '</textarea><div class="grid g2"><div><label>Diagram title</label><input type="text" data-f="dtitle" value="' + esc((s.diagram && s.diagram.title) || '') + '"/></div><div><label>Diagram steps (one per line, 2 to 5)</label><textarea data-f="dsteps" rows="3">' + esc(((s.diagram && s.diagram.steps) || []).join('\n')) + '</textarea></div></div>' +
       '<div class="grid g2"><div><label>Section</label><select data-f="section">' + Object.keys(SEC).map((k) => '<option value="' + k + '"' + (s.section === k ? ' selected' : '') + '>' + SEC[k] + '</option>').join('') + '</select></div><div><label>Source name</label><input type="text" data-f="source" value="' + esc(s.source) + '"/></div></div>' +
       '<div class="grid g2"><div><label>Original report link</label><input type="url" data-f="url" value="' + esc(s.url) + '"/></div><div><label>Picture link (optional)</label><input type="url" data-f="image" value="' + esc(s.image) + '"/></div></div>' + trForm(s, 'hi', 'हिन्दी (Hindi, Devanagari)') + trForm(s, 'hl', 'Hinglish') + '</div>';
   }
+  function setF(o, k, v) {
+    if (k === 'dtitle') { o.diagram = o.diagram || { title: '', steps: [] }; o.diagram.title = v; }
+    else if (k === 'dsteps') { o.diagram = o.diagram || { title: '', steps: [] }; o.diagram.steps = v.split('\n').map((x) => x.trim()).filter(Boolean); }
+    else o[k] = v;
+  }
   function collect() {
-    document.querySelectorAll('#ed .story').forEach((box) => { const s = S.ed.stories[+box.dataset.i]; if (!s) return; box.querySelectorAll('[data-f]').forEach((f) => { if (f.dataset.tr) { s.tr = s.tr || {}; s.tr[f.dataset.tr] = s.tr[f.dataset.tr] || {}; s.tr[f.dataset.tr][f.dataset.f] = f.value; } else s[f.dataset.f] = f.value; }); });
+    document.querySelectorAll('#ed .story').forEach((box) => { const s = S.ed.stories[+box.dataset.i]; if (!s) return; box.querySelectorAll('[data-f]').forEach((f) => { if (f.dataset.tr) { s.tr = s.tr || {}; s.tr[f.dataset.tr] = s.tr[f.dataset.tr] || {}; setF(s.tr[f.dataset.tr], f.dataset.f, f.value); } else setF(s, f.dataset.f, f.value); }); });
   }
   function drawEd() {
     const e = S.ed; const box = document.getElementById('ed');

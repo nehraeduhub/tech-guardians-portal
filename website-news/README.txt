@@ -110,3 +110,11 @@ EXTRA SAFETY (optional): Cloudflare in front; then create an empty file api/data
 APP: on a phone open the site -> Install. For a Play Store APK use pwabuilder.com with https://news.YOURDOMAIN
 
 IF /admin/ SAYS 403 WHEN YOU SIGN IN: the .htaccess on the server is an old copy that blocks every POST request. Replace it with the .htaccess from this package (hidden file!).
+
+FULL-PAGE STORIES (one story per page)
+- Every page = one different story: headline, photo, article, flow diagram, conclusion.
+- The AI reads the real article text and writes 100-220 words + conclusion + diagram steps in English, Hindi and Hinglish.
+- Repeated stories (same link or very similar headline) are dropped before the edition is built.
+- The page auto-fits the text and photo size so no big empty area remains. Without a photo, a Cyber Fouji banner is used.
+- Editing: Admin > Editions has Conclusion and Diagram fields for each language.
+- Building an edition now takes longer (2 stories per AI request): use the daily cron job.
