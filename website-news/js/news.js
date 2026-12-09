@@ -10,26 +10,27 @@
     hi: { crime: 'साइबर अपराध और धोखाधड़ी', breach: 'रैनसमवेयर और डेटा लीक', security: 'साइबर सुरक्षा', ai: 'एआई और सुरक्षा', alert: 'अलर्ट और कमज़ोरियां', quantum: 'क्वांटम सुरक्षा', privacy: 'प्राइवेसी और नीति', india: 'भारत साइबर वॉच' },
     hl: { crime: 'Cyber Apradh aur Fraud', breach: 'Ransomware aur Data Leak', security: 'Cyber Security', ai: 'AI aur Security', alert: 'Alerts aur Vulnerabilities', quantum: 'Quantum Security', privacy: 'Privacy aur Niti', india: 'India Cyber Watch' },
   };
+  const SUBTITLE = 'Digital News & Security Journal';
   const UI = {
     en: { why: 'Why it matters', act: 'What you can do', read: 'Read full story', orig: 'Read the original report', src: 'Source', top: 'Top story', ai: 'AI-WRITTEN', all: 'All', search: 'Search today’s stories…', inside: 'Inside this edition', page: 'Page', front: 'Front page', tip: 'Cyber tip of the day',
       aiNote: (s) => 'Written by the Cyber Fouji AI desk from the report published by ' + s + '. AI can make mistakes — please check the original report before you act.', summ: (s) => 'Summary of the report published by ' + s + '.', none: 'No stories match.',
       dHead: 'Support Cyber Fouji Times', dMsg: 'Your donation helps us improve this website, write better cyber safety news and keep it free for everyone. Scan the QR code with any UPI app.', dScan: 'Scan with Google Pay, PhonePe, Paytm or any UPI app', dCopy: 'Copy', dOpen: 'Pay with a UPI app', dThanks: 'Thank you for supporting cyber safety! 🙏', dAmt: 'Choose an amount',
       viral: 'Viral', trending: 'Trending', covered: (n) => 'Covered by ' + n + ' outlets', hnLine: (p, c) => 'Hacker News: ' + p + ' points, ' + c + ' comments', rdLine: (p) => 'Reddit: ' + p + ' upvotes', trendLine: (q) => 'Trending search: ' + q, rankNote: 'Stories are ordered by popularity: how many outlets report them, how much people discuss them (Hacker News, Reddit), what is trending in Google searches, how fresh and how severe they are. Exact view counts of other websites are not public, so these signals are used instead.',
-      also: 'Also in this edition', concl: 'Conclusion', learn: 'Learn Cyber Security', learnTxt: 'Courses, CTF labs, forensic tools and PDF handbooks — learn cyber security on the full Tech Guardians website:', deskBy: 'By Cyber Fouji Desk', free: 'Free digital edition', headlines: 'Top headlines',
+      also: 'Also in this edition', concl: 'Conclusion', dlT: 'Today’s Newspaper', dlS: (n, d) => d + ' · ' + n + ' pages · one story per page · free PDF', dlB: 'Download Newspaper (PDF)', dlP: 'Read as e-paper', dlH: 'Download Newspaper', topH: 'Top headlines', learn: 'Learn Cyber Security', learnTxt: 'Courses, CTF labs, forensic tools and PDF handbooks — learn cyber security on the full Tech Guardians website:', deskBy: 'By Cyber Fouji Desk', free: 'Free digital edition', headlines: 'Top headlines',
       desk: 'Cyber safety desk', help: 'Citizen’s helpline', helpIntro: 'If you lose money to online fraud, act in the first hour:', steps: ['Call <b>1930</b> (National Cyber Crime Helpline).', 'Report at <b>cybercrime.gov.in</b>.', 'Tell your bank and block the card / UPI.', 'Keep screenshots, numbers and transaction IDs. Do not delete chats.', 'Never share OTP, PIN or passwords — nobody genuine asks.'],
       ahead: 'Stay a step ahead', aheadTxt: 'Pause before you click. Verify before you pay. Report before it spreads. Share this paper with one family member who is not tech-savvy.', about: 'About this edition', gloss: 'Glossary — words in the news' },
     hi: { why: 'यह क्यों मायने रखता है', act: 'आप क्या करें', read: 'पूरी खबर पढ़ें', orig: 'मूल रिपोर्ट पढ़ें', src: 'स्रोत', top: 'मुख्य खबर', ai: 'एआई-लिखित', all: 'सभी', search: 'आज की खबरें खोजें…', inside: 'इस अंक में', page: 'पृष्ठ', front: 'पहला पन्ना', tip: 'आज की साइबर सलाह',
       aiNote: (s) => s + ' की रिपोर्ट के आधार पर साइबर फौजी एआई डेस्क ने लिखा। एआई से गलती हो सकती है — कोई कदम उठाने से पहले मूल रिपोर्ट ज़रूर देखें।', summ: (s) => s + ' द्वारा प्रकाशित रिपोर्ट का सार।', none: 'कोई खबर नहीं मिली।',
       dHead: 'साइबर फौजी टाइम्स को सहयोग दें', dMsg: 'आपका दान इस वेबसाइट को बेहतर बनाने, बेहतर साइबर सुरक्षा समाचार लिखने और इसे सबके लिए मुफ़्त रखने में मदद करता है। किसी भी UPI ऐप से QR कोड स्कैन करें।', dScan: 'Google Pay, PhonePe, Paytm या किसी भी UPI ऐप से स्कैन करें', dCopy: 'कॉपी', dOpen: 'UPI ऐप से भुगतान करें', dThanks: 'साइबर सुरक्षा का साथ देने के लिए धन्यवाद! 🙏', dAmt: 'राशि चुनें',
       viral: 'वायरल', trending: 'ट्रेंडिंग', covered: (n) => n + ' समाचार स्रोतों ने छापा', hnLine: (p, c) => 'Hacker News: ' + p + ' पॉइंट, ' + c + ' कमेंट', rdLine: (p) => 'Reddit: ' + p + ' अपवोट', trendLine: (q) => 'ट्रेंडिंग सर्च: ' + q, rankNote: 'खबरें लोकप्रियता के क्रम में हैं: कितने स्रोतों ने छापा, लोग कितनी चर्चा कर रहे हैं (Hacker News, Reddit), Google में क्या ट्रेंड कर रहा है, खबर कितनी ताज़ा और गंभीर है। दूसरी वेबसाइटों के व्यूज़ के सटीक आंकड़े सार्वजनिक नहीं होते, इसलिए इन संकेतों का उपयोग किया गया है।',
-      also: 'इसी अंक में भी', concl: 'निष्कर्ष', learn: 'साइबर सुरक्षा सीखें', learnTxt: 'कोर्स, CTF लैब, फॉरेंसिक टूल्स और PDF हैंडबुक — पूरी टेक गार्डियन्स वेबसाइट पर साइबर सुरक्षा सीखें:', deskBy: 'साइबर फौजी डेस्क', free: 'मुफ़्त डिजिटल अंक', headlines: 'मुख्य सुर्खियां',
+      also: 'इसी अंक में भी', concl: 'निष्कर्ष', dlT: 'आज का अखबार', dlS: (n, d) => d + ' · ' + n + ' पेज · हर पेज पर एक खबर · मुफ़्त PDF', dlB: 'अखबार डाउनलोड करें (PDF)', dlP: 'ई-पेपर में पढ़ें', dlH: 'अखबार डाउनलोड', topH: 'मुख्य सुर्खियां', learn: 'साइबर सुरक्षा सीखें', learnTxt: 'कोर्स, CTF लैब, फॉरेंसिक टूल्स और PDF हैंडबुक — पूरी टेक गार्डियन्स वेबसाइट पर साइबर सुरक्षा सीखें:', deskBy: 'साइबर फौजी डेस्क', free: 'मुफ़्त डिजिटल अंक', headlines: 'मुख्य सुर्खियां',
       desk: 'साइबर सुरक्षा डेस्क', help: 'नागरिक हेल्पलाइन', helpIntro: 'ऑनलाइन ठगी में पैसा गया तो पहले घंटे में ये करें:', steps: ['<b>1930</b> (राष्ट्रीय साइबर क्राइम हेल्पलाइन) पर कॉल करें।', '<b>cybercrime.gov.in</b> पर रिपोर्ट करें।', 'बैंक को बताएं और कार्ड / UPI ब्लॉक करवाएं।', 'स्क्रीनशॉट, नंबर और ट्रांज़ैक्शन ID संभालकर रखें। चैट डिलीट न करें।', 'OTP, PIN या पासवर्ड किसी को न बताएं — असली व्यक्ति कभी नहीं मांगता।'],
       ahead: 'एक कदम आगे रहें', aheadTxt: 'क्लिक से पहले रुकें। पैसे देने से पहले जांचें। फैलने से पहले रिपोर्ट करें। इस अखबार को परिवार के किसी एक सदस्य के साथ शेयर करें।', about: 'इस अंक के बारे में', gloss: 'शब्दावली — खबरों के शब्द' },
     hl: { why: 'Yeh kyun zaroori hai', act: 'Aap kya karein', read: 'Poori khabar padhein', orig: 'Original report padhein', src: 'Source', top: 'Mukhya khabar', ai: 'AI-LIKHI', all: 'Sab', search: 'Aaj ki khabrein khojein…', inside: 'Is ank mein', page: 'Page', front: 'Pehla page', tip: 'Aaj ki cyber salah',
       aiNote: (s) => s + ' ki report ke aadhar par Cyber Fouji AI desk ne likhi. AI se galti ho sakti hai — koi kadam uthane se pehle original report zaroor dekhein.', summ: (s) => s + ' dwara chhapi report ka saar.', none: 'Koi khabar nahi mili.',
       dHead: 'Cyber Fouji Times ko support karein', dMsg: 'Aapka donation is website ko behtar banane, behtar cyber safety khabrein likhne aur ise sabke liye free rakhne mein madad karta hai. Kisi bhi UPI app se QR code scan karein.', dScan: 'Google Pay, PhonePe, Paytm ya kisi bhi UPI app se scan karein', dCopy: 'Copy', dOpen: 'UPI app se payment karein', dThanks: 'Cyber safety ka saath dene ke liye dhanyavaad! 🙏', dAmt: 'Amount chunein',
       viral: 'Viral', trending: 'Trending', covered: (n) => n + ' outlets ne chhapi', hnLine: (p, c) => 'Hacker News: ' + p + ' points, ' + c + ' comments', rdLine: (p) => 'Reddit: ' + p + ' upvotes', trendLine: (q) => 'Trending search: ' + q, rankNote: 'Khabrein popularity ke order mein hain: kitne outlets ne chhapi, log kitni charcha kar rahe hain (Hacker News, Reddit), Google par kya trend kar raha hai, khabar kitni taazi aur serious hai. Doosri websites ke views ke exact aankde public nahi hote, isliye in signals ka use hua hai.',
-      also: 'Is ank mein yeh bhi', concl: 'Nishkarsh', learn: 'Cyber Security seekhein', learnTxt: 'Course, CTF lab, forensic tools aur PDF handbook — poori Tech Guardians website par cyber security seekhein:', deskBy: 'Cyber Fouji Desk', free: 'Free digital ank', headlines: 'Mukhya surkhiyan',
+      also: 'Is ank mein yeh bhi', concl: 'Nishkarsh', dlT: 'Aaj ka akhbaar', dlS: (n, d) => d + ' · ' + n + ' page · har page par ek khabar · free PDF', dlB: 'Akhbaar download karein (PDF)', dlP: 'E-paper mein padhein', dlH: 'Akhbaar download', topH: 'Mukhya surkhiyan', learn: 'Cyber Security seekhein', learnTxt: 'Course, CTF lab, forensic tools aur PDF handbook — poori Tech Guardians website par cyber security seekhein:', deskBy: 'Cyber Fouji Desk', free: 'Free digital ank', headlines: 'Mukhya surkhiyan',
       desk: 'Cyber safety desk', help: 'Nagrik helpline', helpIntro: 'Online fraud mein paisa gaya to pehle ghante mein yeh karein:', steps: ['<b>1930</b> (National Cyber Crime Helpline) par call karein.', '<b>cybercrime.gov.in</b> par report karein.', 'Bank ko batayein aur card / UPI block karwayein.', 'Screenshot, number aur transaction ID sambhal kar rakhein. Chat delete na karein.', 'OTP, PIN ya password kisi ko na batayein — asli insaan kabhi nahi maangta.'],
       ahead: 'Ek kadam aage rahein', aheadTxt: 'Click se pehle ruk jayein. Paisa dene se pehle verify karein. Phailne se pehle report karein. Is akhbaar ko apne parivar ke ek sadasya ke saath share karein.', about: 'Is ank ke baare mein', gloss: 'Shabdavali — khabron ke shabd' },
   };
@@ -39,7 +40,7 @@
     hl: [['Phishing', 'Nakli message ya website jo password, OTP ya card details nikalwati hai.'], ['Ransomware', 'Aisa malware jo aapki files lock karke paise maangta hai.'], ['Deepfake', 'AI se bani kisi asli insaan ki nakli awaaz, photo ya video.'], ['Prompt injection', 'Chhupe instructions jinse AI tool malik ki marzi ke khilaf kaam karne lagta hai.'], ['Zero-day', 'Security ki aisi khami jiska fix aane se pehle hi hacker faayda uthate hain.'], ['Post-quantum', 'Nayi encryption jo future ke quantum computer se bhi safe rahe.'], ['SIM swap', 'Criminal aapka number apni SIM par le jaakar OTP churata hai.'], ['Digital arrest', 'Video call par police ban kar thagi. Kanoon mein aisa kuch nahi hota.']],
   };
   const $ = (id) => document.getElementById(id);
-  const S = { site: null, ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'paper', lang: 'en', sec: 'all', sq: '',
+  const S = { site: null, ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'stories', lang: 'en', sec: 'all', sq: '',
     pages: [], p: 0, cur: 0, mode: 'flip', eff: 'flip', zoom: 1, polls: 0, wheelT: 0, openId: null };
   try { const l = localStorage.getItem('tgn-lang'); if (l === 'en' || l === 'hi' || l === 'hl') S.lang = l; } catch (e) { /* ignore */ }
 
@@ -73,7 +74,7 @@
     document.documentElement.lang = S.lang === 'hi' ? 'hi' : 'en';
     document.body.classList.toggle('lang-hi', S.lang === 'hi');
     document.querySelectorAll('#lang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
-    $('sq').placeholder = L().search; if ($('l-learn-t')) $('l-learn-t').textContent = L().learn;
+    $('sq').placeholder = L().search; if ($('hdr-dl-t')) $('hdr-dl-t').textContent = L().dlH;
     if (S.ed) { $('d-date').textContent = longDate(S.ed.date); renderAll(); }
     renderFootSecs();
     if (!$('reader').hidden && S.openId) openStory(S.openId);
@@ -87,7 +88,7 @@
     S.ed = ed; $('d-date').textContent = longDate(ed.date); $('d-vol').textContent = 'Vol. 1 · No. ' + ed.no;
     S.p = 0; S.cur = 0; renderAll(); renderAlbum();
   }
-  function renderAll() { renderPortal(); buildPages(); if (S.view === 'paper') renderViewer(); renderTicker(); }
+  function renderAll() { buildPages(); renderPortal(); dlBanner(); if (S.view === 'paper') renderViewer(); renderTicker(); }
   function loadLatest() {
     getJSON('/api/edition.php').then((d) => {
       S.dates = d.dates || []; S.today = d.today; S.aiReady = !!d.aiReady;
@@ -141,6 +142,11 @@
     const w = S.sq.toLowerCase().split(/\s+/).filter(Boolean);
     return stories().filter((s) => (S.sec === 'all' || s.section === S.sec) && w.every((x) => { const t = T(s); return (t.headline + ' ' + t.standfirst + ' ' + t.body + ' ' + s.source + ' ' + s.headline).toLowerCase().indexOf(x) !== -1; }));
   }
+  function dlBanner() {
+    const el = $('dl-banner'); if (!el) return; if (!S.ed || !S.pages.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="dl-ban"><div class="dl-t"><span class="dl-k">📰 ' + esc(L().dlT) + '</span><b>' + esc(TITLE) + ' · ' + esc(SUBTITLE) + '</b><small>' + esc(L().dlS(S.pages.length, longDate(S.ed.date))) + '</small></div><div class="dl-b"><button type="button" class="btn-dl" data-pdf="1">⬇ ' + esc(L().dlB) + '</button><button type="button" class="btn-pp" data-view-go="paper">📖 ' + esc(L().dlP) + '</button></div></div>';
+  }
+  const secBlock = (k, rows) => '<section class="sec-block" style="--cc:' + SEC_COLOR[k] + '"><h2 class="sec-title"><i></i>' + esc(secName(k)) + '<small>' + rows.length + '</small></h2><div class="cards">' + rows.map(cardHtml).join('') + '</div></section>';
   function renderPortal() {
     const all = stories(); const root = $('portal');
     if (!all.length) { root.innerHTML = '<div class="empty">' + esc(L().none) + '</div>'; $('chips').innerHTML = ''; return; }
@@ -150,15 +156,15 @@
     const rows = filtered();
     $('rank-note').textContent = L().rankNote;
     if (!rows.length) { root.innerHTML = '<div class="empty">' + esc(L().none) + '</div>'; return; }
-    let html = ''; let rest = rows;
+    let html = '';
     if (S.sec === 'all' && !S.sq) {
-      const lead = rows[0]; const lt = T(lead); const side = rows.slice(1, 4); rest = rows.slice(4);
+      const lead = rows[0]; const lt = T(lead); const side = rows.slice(1, 7); const used = new Set([lead.id].concat(side.map((x) => x.id)));
       const tip = tipOf();
       html += '<div class="p-hero"><article class="lead-card" style="--cc:' + col(lead) + '" data-open="' + lead.id + '" tabindex="0" role="link">' + imgTag(lead, '') + '<div class="lc">' + tagHtml(lead, '<span class="tag" style="color:#fff">· ' + esc(L().top) + '</span>') + '<h2>' + esc(lt.headline) + '</h2><p>' + esc(lt.standfirst || words(paras(lt.body)[0], 34)) + '</p>' + metaHtml(lead) + '</div></article>' +
-        '<div class="side-list">' + side.map((s) => '<article class="mini" style="--cc:' + col(s) + '" data-open="' + s.id + '" tabindex="0" role="link">' + tagHtml(s) + '<h3>' + esc(T(s).headline) + '</h3>' + metaHtml(s) + '</article>').join('') +
-        (tip ? '<div class="mini" style="--cc:#f59e0b;cursor:default"><span class="tag">💡 ' + esc(L().tip) + '</span><h3 style="font-size:15.5px">' + esc(S.lang === 'en' ? tip.en : (tip.hi || tip.en)) + '</h3></div>' : '') + '</div></div>';
-    }
-    html += '<div class="cards">' + rest.map(cardHtml).join('') + '</div>';
+        '<aside class="side-list"><h3 class="side-h">' + esc(L().topH) + '</h3>' + side.map((x, i) => '<article class="mini" style="--cc:' + col(x) + '" data-open="' + x.id + '" tabindex="0" role="link"><span class="no">' + (i + 2) + '</span><div><span class="tag">' + esc(secName(x.section)) + '</span><h4>' + esc(T(x).headline) + '</h4><div class="meta"><span>' + esc(x.source) + '</span><span>·</span><span>' + esc(ago(x)) + '</span></div></div></article>').join('') +
+        (tip ? '<div class="tipbar"><span class="tag">💡 ' + esc(L().tip) + '</span><p>' + esc(S.lang === 'en' ? tip.en : (tip.hi || tip.en)) + '</p></div>' : '') + '</aside></div>';
+      SEC_ORDER.forEach((k) => { const r = rows.filter((x) => x.section === k && !used.has(x.id)); if (r.length) html += secBlock(k, r); });
+    } else html += '<div class="cards">' + rows.map(cardHtml).join('') + '</div>';
     root.innerHTML = html;
   }
   function renderFootSecs() {
@@ -279,7 +285,7 @@
     const secs = SEC_ORDER.filter((k) => st.some((x) => x.section === k));
     const lImg = imgOf(lead);
     const front = '<div class="sheet"><div class="fp-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>' + esc(L().free) + '</span></div>' +
-      '<div class="fp-mast"><img src="/favicon.png" alt=""/><h2>' + esc(TITLE) + '</h2><p>' + esc(S.site && S.site.tagline ? S.site.tagline : '') + '</p></div>' +
+      '<div class="fp-mast"><img src="/favicon.png" alt=""/><h2>' + esc(TITLE) + '</h2><p>' + esc(SUBTITLE) + '</p></div>' +
       '<div class="fp-grid"><div class="fp-lead"><span class="fp-tag">' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</span><h3 data-jump="1">' + esc(lt.headline) + '</h3>' +
       (lImg ? '<img alt="" src="' + esc(lImg) + '" data-hide-on-error="1"/>' : '<div class="ban"><img src="/img/logo-1024.png" alt=""/></div>') + '<p>' + esc(words(lt.standfirst ? lt.standfirst + ' ' + paras(lt.body).join(' ') : paras(lt.body).join(' '), 95)) + '</p>' + (lt.why ? '<div class="fp-why"><b>' + esc(L().why) + '</b>' + esc(lt.why) + '</div>' : '') + '</div>' +
       '<div class="fp-side"><h4>' + esc(L().headlines) + '</h4>' + side.map((x, i) => '<div class="fp-it" data-jump="' + (i + 2) + '"><small>' + esc(secName(x.section)) + ' · ' + esc(L().page) + ' ' + (i + 3) + '</small><b>' + esc(T(x).headline) + '</b></div>').join('') + '</div></div>' +
@@ -345,7 +351,7 @@
     if (msg === null) { b.remove(); return; } b.querySelector('b').textContent = msg; b.querySelector('i').style.width = Math.round(frac * 100) + '%';
   }
   async function downloadPdf() {
-    if (!S.pages.length || S.pdfBusy) return; S.pdfBusy = true; const btn = $('ep-print'); const old = btn.textContent; btn.disabled = true;
+    if (!S.pages.length || S.pdfBusy) return; S.pdfBusy = true; const btns = Array.from(document.querySelectorAll('[data-pdf]')); btns.forEach((x) => { x.disabled = true; x.classList.add('busy'); });
     const holder = document.createElement('div');
     try {
       pdfProgress('Preparing your PDF…', 0.02);
@@ -366,7 +372,7 @@
       }
       pdfProgress('Saving…', 0.98); pdf.save('Cyber-Fouji-Times-' + date + '-' + S.lang + '.pdf');
     } catch (e) { console.error(e); pdfProgress(null); if (confirm('The PDF could not be made here. Open the print window instead (choose “Save as PDF”)?')) printAll(); }
-    finally { holder.remove(); setTimeout(() => pdfProgress(null), 900); S.pdfBusy = false; btn.disabled = false; btn.textContent = old; }
+    finally { holder.remove(); setTimeout(() => pdfProgress(null), 900); S.pdfBusy = false; btns.forEach((x) => { x.disabled = false; x.classList.remove('busy'); }); }
   }
   function printAll() {
     if (!S.pages.length) return;
@@ -425,8 +431,8 @@
   }
   function applySite(c) {
     S.site = c; TITLE = c.title || TITLE; C.whatsapp = c.whatsapp || C.whatsapp;
-    document.title = TITLE + ' – Cyber Security News, Crime, Fraud, AI & Quantum | Daily E-Paper';
-    $('m-h1').textContent = TITLE; $('m-sub').textContent = c.tagline || ''; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
+    document.title = TITLE + ' – ' + SUBTITLE;
+    $('m-h1').textContent = TITLE; $('m-sub').textContent = SUBTITLE; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
     $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = c.creditTitle || ''; if (!c.creditName) $('credit').hidden = true;
     ['l-wa', 'f-wa', 'm-wa'].forEach((id) => { const a = $(id); if (a && c.whatsapp) a.href = c.whatsapp; });
@@ -468,7 +474,7 @@
     });
     $('ep-prev').addEventListener('click', () => turn(-1)); $('ep-next').addEventListener('click', () => turn(1));
     $('ep-jump').addEventListener('change', (e) => go(+e.target.value)); $('ep-al').addEventListener('click', () => turn(-1)); $('ep-ar').addEventListener('click', () => turn(1));
-    $('ep-print').addEventListener('click', downloadPdf);
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-pdf]'); if (b) { e.preventDefault(); downloadPdf(); return; } const g = e.target.closest('[data-view-go]'); if (g) { e.preventDefault(); showView(g.dataset.viewGo); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     $('ep-full').addEventListener('click', () => { const s = $('ep-stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); });
     const stage = $('ep-stage'); stage.addEventListener('wheel', onWheel, { passive: false });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'paper') renderViewer(); }, 200); });

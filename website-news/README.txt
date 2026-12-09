@@ -118,3 +118,8 @@ FULL-PAGE STORIES (one story per page)
 - The page auto-fits the text and photo size so no big empty area remains. Without a photo, a Cyber Fouji banner is used.
 - Editing: Admin > Editions has Conclusion and Diagram fields for each language.
 - Building an edition now takes longer (2 stories per AI request): use the daily cron job.
+
+NEWS-PORTAL HOME (Cyber Fouji Times - Digital News & Security Journal)
+- Home page = news portal: lead story, Top headlines, category blocks, search.
+- "Download Newspaper" button in the header and in the banner on Home (PDF of today's edition).
+- "Today's Paper" = full-page digital album (e-paper). Archive = past editions.

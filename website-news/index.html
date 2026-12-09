@@ -4,8 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <script src="/js/theme.js"></script>
-<title>Cyber Fouji Times – Cyber Security News, Crime, Fraud, AI &amp; Quantum | Daily E-Paper</title>
-<meta name="description" content="Cyber Fouji Times: professional daily cyber security news. 20+ stories every day on cyber crime, fraud, ransomware, data breaches, AI security and quantum security — in English, Hindi and Hinglish. Read the full-page e-paper and the album of past editions."/>
+<title>Cyber Fouji Times – Digital News &amp; Security Journal</title>
+<meta name="description" content="Cyber Fouji Times – Digital News &amp; Security Journal: professional daily cyber security news. 20+ stories every day on cyber crime, fraud, ransomware, data breaches, AI security and quantum security — in English, Hindi and Hinglish. Read the full-page e-paper and the album of past editions."/>
 <meta name="theme-color" content="#050a14"/>
 <link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="icon" href="/favicon.png" type="image/png"/>
@@ -22,10 +22,10 @@
 <!-- ============ HEADER (Cyber Fouji theme (same colours as Tech Guardians)) ============ -->
 <header class="site-bar" id="top">
   <div class="wrap bar-in">
-    <a class="brand" href="/" aria-label="Cyber Fouji Times"><img src="/favicon.png" alt=""/><span>Cyber Fouji<small>Times</small></span></a>
+    <a class="brand" href="/" aria-label="Cyber Fouji Times"><img src="/favicon.png" alt=""/><span>Cyber Fouji Times<small>Digital News &amp; Security Journal</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="#stories" data-view="stories">Home</a>
       <a href="#paper" data-view="paper">Today’s Paper</a>
-      <a href="#stories" data-view="stories">All Stories</a>
       <a href="#wire" data-view="wire">Live Wire</a>
       <a href="#archive" data-view="archive">Archive</a>
       <a href="#stories" data-view="stories" data-helpline="1" class="sos">Helpline 1930</a>
@@ -34,13 +34,13 @@
     </nav>
     <div class="bar-right">
       <div class="lang" id="lang" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
-        <button type="button" data-lang="hl" aria-pressed="false">Hinglish</button>
+        <button type="button" data-lang="en" aria-pressed="true"><span class="lf">English</span><span class="ls">EN</span></button>
+        <button type="button" data-lang="hi" aria-pressed="false"><span class="lf">हिन्दी</span><span class="ls">हि</span></button>
+        <button type="button" data-lang="hl" aria-pressed="false"><span class="lf">Hinglish</span><span class="ls">HL</span></button>
       </div>
-      <a class="pill learn hide-md" id="l-learn" href="https://techguardians.in" target="_blank" rel="noopener">🎓 <span id="l-learn-t">Learn Cyber Security</span></a>
+      <button class="pill dl" type="button" data-pdf="1" id="hdr-dl" aria-label="Download today’s newspaper"><span class="dl-i">⬇</span><span class="dl-t" id="hdr-dl-t">Download Newspaper</span></button>
       <button class="pill donate" type="button" id="donate-btn" data-donate="1" hidden><span class="hrt">❤</span><span id="donate-lbl">Donate</span></button>
-      <a class="pill wa hide-md" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="pill wa hide-xl" id="l-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <button class="icon-btn" type="button" id="theme" aria-label="Switch light or dark theme">◐</button>
       <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
@@ -58,7 +58,7 @@
   <div id="notice" class="notice" hidden></div>
 
   <!-- TODAY'S PAPER: full-page e-paper / album -->
-  <section id="v-paper" class="view" aria-label="Today’s paper">
+  <section id="v-paper" class="view" aria-label="Today’s paper" hidden>
     <div class="ep-bar" id="ep-bar">
       <button type="button" id="ep-prev" aria-label="Previous page">‹ Prev</button>
       <span id="ep-pos" class="ep-pos" aria-live="polite">—</span>
@@ -66,7 +66,7 @@
       <select id="ep-jump" aria-label="Go to page"></select>
       <span class="sp"></span>
       <button type="button" id="ep-full">⛶ Full screen</button>
-      <button type="button" id="ep-print">⬇ Download PDF</button>
+      <button type="button" id="ep-print" data-pdf="1">⬇ Download PDF</button>
     </div>
     <div class="ep-wrap"><button type="button" class="ep-arrow l" id="ep-al" aria-label="Previous page">‹</button><div class="ep-stage" id="ep-stage"></div><button type="button" class="ep-arrow r" id="ep-ar" aria-label="Next page">›</button></div>
     <div class="ep-prog"><i id="ep-bar-fill"></i></div>
@@ -74,7 +74,8 @@
   </section>
 
   <!-- TOP STORIES: portal view -->
-  <section id="v-stories" class="view" aria-label="Top stories" hidden>
+  <section id="v-stories" class="view" aria-label="Home – top stories">
+    <div id="dl-banner"></div>
     <div class="st-tools"><div class="chips" id="chips" role="tablist" aria-label="Sections"></div><input id="sq" type="search" placeholder="Search today’s stories…" aria-label="Search today’s stories" autocomplete="off"/></div>
     <p class="rank-note" id="rank-note"></p>
     <div id="portal"></div>
