@@ -476,3 +476,7 @@ main{padding-top:6px}
 .site-foot{background:#050b1c}
 @media(max-width:700px){.ts-in{padding-top:6px;padding-bottom:7px}}
 .dl-t b{font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;font-weight:800}
+.sec-h{font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;font-weight:800;color:var(--ttl,inherit);letter-spacing:-.4px}
+:root[data-theme=dark] .sec-h{color:#e8eefc}
+.reader-in h2{font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;font-weight:800;letter-spacing:-.5px}
+.reader-in .lang.rl{display:flex;width:max-content;margin:0 0 12px}
