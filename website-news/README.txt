@@ -123,3 +123,7 @@ NEWS-PORTAL HOME (Cyber Fouji Times - Digital News & Security Journal)
 - Home page = news portal: lead story, Top headlines, category blocks, search.
 - "Download Newspaper" button in the header and in the banner on Home (PDF of today's edition).
 - "Today's Paper" = full-page digital album (e-paper). Archive = past editions.
+
+THEME + DONATE PRIVACY
+- Default look = Tech Guardians "Guardian Pro" light theme (navy bands, orange and green accents). The dark theme is still available with the theme button.
+- Admin > Site & footer > Donate: "Show the UPI ID on the public donate window" is OFF by default. The QR code and the Pay button still work.

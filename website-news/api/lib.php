@@ -128,6 +128,7 @@ const TG_SITE_DEFAULTS = [
     'donateLabel' => 'Donate',
     'donateHeading' => '',    // empty = built-in text (English, Hindi, Hinglish)
     'donateMessage' => '',
+    'donateShowUpi' => false, // false = the UPI id is NOT shown on the public donate window (QR and pay button still work)
     'donateUpi' => '',        // UPI id, e.g. name@bank (makes amount-filled QR codes)
     'donatePayee' => 'Cyber Fouji',
     'donateQr' => '',         // address of an uploaded QR picture; empty = the bundled Cyber Fouji QR

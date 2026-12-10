@@ -214,7 +214,7 @@ if ($action === 'site_save') {
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,
         'learnUrl' => $links['learnUrl'], 'instagram' => $links['instagram'], 'youtube' => $links['youtube'],
         'donateOn' => !empty($in['donateOn']), 'donateLabel' => tg_adm_str($in['donateLabel'] ?? '', 20) ?: 'Donate', 'donateHeading' => tg_adm_str($in['donateHeading'] ?? '', 90),
-        'donateMessage' => tg_adm_str($in['donateMessage'] ?? '', 400), 'donateUpi' => $upi, 'donatePayee' => tg_adm_str($in['donatePayee'] ?? '', 50) ?: 'Cyber Fouji',
+        'donateMessage' => tg_adm_str($in['donateMessage'] ?? '', 400), 'donateShowUpi' => !empty($in['donateShowUpi']), 'donateUpi' => $upi, 'donatePayee' => tg_adm_str($in['donatePayee'] ?? '', 50) ?: 'Cyber Fouji',
         'donateQr' => tg_site_cfg()['donateQr'], 'donateAmounts' => $amts,
     ];
     file_put_contents(TG_DATA_DIR . '/site-config.json', json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);

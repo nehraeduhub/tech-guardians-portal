@@ -412,3 +412,67 @@ main{padding-top:6px}
 @media(max-width:900px){.p-hero{grid-template-columns:1fr}}
 @media(max-width:560px){.lang .lf{display:none}.lang .ls{display:inline}.lang button{padding:7px 9px}.pill.donate{display:none}}
 @media(max-width:480px){#theme{display:none}.brand span{font-size:16px}.bar-in{gap:6px}.lang button{padding:6px 7px}}
+
+/* =========================================================
+   Guardian Pro theme (same look as techguardians.in): clean light pages,
+   deep navy bands, blue links, orange + green accents. Dark theme stays as an option.
+   ========================================================= */
+:root[data-theme=light]{--bg:#f3f6fb;--bg2:#fff;--card:#fff;--card2:#eef3fb;--line:#dbe4f1;--fg:#0b1a3a;--mut:#51627f;--pri:#0066ff;--grn:#0daa6e;--amb:#ff9f1c;--red:#d93d2b;
+ --navy:#050b1c;--navy2:#0b2045;--ttl:#0b2a6b;--c-crime:#d93d2b;--c-breach:#e8890c;--c-security:#0066ff;--c-ai:#7c3aed;--c-alert:#c9960c;--c-quantum:#0daa6e;--c-privacy:#2563eb;--c-india:#db2777}
+:root[data-theme=light] body{background-image:none;font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',system-ui,sans-serif}
+.topstrip{background:#050b1c;color:#cbd8f0;font:500 12.5px 'Plus Jakarta Sans',Inter,sans-serif;position:relative}
+.topstrip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#ff9f1c 50%,#0daa6e 50%)}
+.ts-in{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:8px;padding-bottom:9px}
+.ts-r{display:flex;gap:8px;align-items:center;white-space:nowrap}.ts-r #d-date,.ts-r #d-vol{color:#fff;font-weight:700}.ts-r .dot{opacity:.5}.ts-r .help b{color:#ff8a7a}
+@media(max-width:700px){.ts-l{display:none}.ts-in{justify-content:center;font-size:12px}}
+:root[data-theme=light] .site-bar{background:#fff;border-bottom:1px solid #dbe4f1;box-shadow:0 6px 24px -18px rgba(5,11,28,.35);color:#0b1a3a}
+:root[data-theme=light] .brand span{color:#0b2045;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.4px}
+:root[data-theme=light] .brand small{color:#e8890c}
+:root[data-theme=light] .brand img{background:transparent}
+:root[data-theme=light] .main-nav a{color:#27385c}
+:root[data-theme=light] .main-nav a:hover{color:#0066ff;background:#eef3fb}
+:root[data-theme=light] .main-nav a[aria-current=page]{color:#0b2045;box-shadow:inset 0 -3px 0 #ff9f1c;background:transparent}
+:root[data-theme=light] .main-nav a.sos{color:#d93d2b}
+:root[data-theme=light] .lang{background:#fff;border-color:#c9d6ea}.lang button{color:#27385c}
+:root[data-theme=light] .lang button[aria-pressed=true]{background:#0b2045;color:#fff}
+:root[data-theme=light] .pill{color:#0b2045;border-color:#c9d6ea;background:#fff}
+:root[data-theme=light] .pill.dl{background:#ff9f1c;color:#0b1a3a;border:0;box-shadow:0 8px 20px -10px rgba(255,159,28,.9)}
+:root[data-theme=light] .pill.donate{background:#fff;border:1.5px solid #ff9f1c;color:#b45f00;box-shadow:none}
+:root[data-theme=light] .icon-btn{color:#0b2045;border-color:#c9d6ea;background:#fff}
+@media(max-width:1040px){:root[data-theme=light] .main-nav{background:#fff;border-bottom:1px solid #dbe4f1}}
+:root[data-theme=light] .dl-ban{background:linear-gradient(120deg,#050b1c,#0b2045 60%,#0b3a6b);border:0;border-bottom:4px solid #ff9f1c;border-radius:10px}
+:root[data-theme=light] .dl-k{color:#ff9f1c}
+:root[data-theme=light] .btn-dl{background:#ff9f1c;color:#0b1a3a}.btn-dl:hover{filter:brightness(1.05)}
+:root[data-theme=light] .st-tools{border-color:#dbe4f1}
+:root[data-theme=light] .chip{background:#fff;color:#27385c;border-color:#c9d6ea}
+:root[data-theme=light] .chip[aria-selected=true]{background:#0b2045;color:#fff;border-color:#0b2045}.chip[aria-selected=true] i{background:#ff9f1c}
+:root[data-theme=light] #sq{background:#fff;border-color:#c9d6ea;color:#0b1a3a}
+:root[data-theme=light] .rank-note{color:#51627f}
+:root[data-theme=light] .lead-card{border:0;border-radius:10px;box-shadow:0 20px 50px -28px rgba(5,11,28,.55);background:linear-gradient(135deg,#0b2045,#050b1c)}
+/* "Top Cyber News of the day": navy title bar, orange rule, numbered rows */
+.side-list{padding:0;overflow:hidden;border:1px solid var(--line);border-top:0;border-radius:10px;background:var(--card);box-shadow:0 14px 34px -26px rgba(5,11,28,.45)}
+.side-h{margin:0;padding:13px 16px;background:#0b2045;color:#fff;border-bottom:3px solid #ff9f1c;font:800 15px 'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;letter-spacing:.2px;text-transform:none}
+.tbl-cols{display:grid;grid-template-columns:34px 1fr 64px;gap:10px;padding:9px 16px;font:700 10.5px Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);background:var(--card2)}.tbl-cols span:last-child{text-align:right}
+.side-list .mini{display:grid;grid-template-columns:34px 1fr 64px;gap:10px;align-items:start;padding:11px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--card)}.side-list .mini:hover{background:var(--card2);transform:none}
+.side-list .mini .no{font:800 14px 'Plus Jakarta Sans',Inter,sans-serif;color:#e8890c;width:auto}
+.side-list .mini h4{margin:0 0 2px;font:700 14.5px/1.35 'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;color:var(--fg)}
+.side-list .mini .src{font:600 11.5px Inter,sans-serif;color:var(--mut)}
+.side-list .mini .when{font:600 11.5px Inter,sans-serif;color:var(--mut);text-align:right;white-space:nowrap}
+.tipbar{margin:0;border-left:4px solid #ff9f1c;padding:10px 16px;background:#fff7e8}.tipbar .tag{color:#b45f00}.tipbar p{color:#0b1a3a}
+/* section headings: blue title with orange + green rule */
+.sec-title{border:0;padding-bottom:12px;position:relative;font:800 24px 'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;color:var(--ttl);letter-spacing:-.3px}
+.sec-title::after{content:"";position:absolute;left:0;bottom:0;width:90px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ff9f1c 55%,#0daa6e 55%)}
+.sec-title i{width:0;height:0;display:none}
+:root[data-theme=dark] .sec-title{color:#e8eefc}
+.pc{background:#fff;border:1px solid var(--line);border-top:4px solid var(--cc,#0066ff);border-radius:10px;box-shadow:0 10px 26px -22px rgba(5,11,28,.5)}
+.pc h3{font:700 17.5px/1.32 'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;color:var(--fg)}
+:root[data-theme=dark] .pc{background:var(--card)}
+.pc:hover{box-shadow:0 18px 38px -22px rgba(5,11,28,.55)}
+:root[data-theme=light] .pc p{color:#51627f}
+:root[data-theme=light] .notice,:root[data-theme=light] .announce{background:#fff7e8;border-color:#ffd48a;color:#5b3a00}
+:root[data-theme=light] .ep-bar{background:var(--bg)}
+:root[data-theme=light] .ep-bar button,:root[data-theme=light] .ep-bar select{background:#fff;color:#0b2045;border:1px solid #c9d6ea}
+.lead-card h2{font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;font-weight:800;letter-spacing:-.8px}
+.site-foot{background:#050b1c}
+@media(max-width:700px){.ts-in{padding-top:6px;padding-bottom:7px}}
+.dl-t b{font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;font-weight:800}
