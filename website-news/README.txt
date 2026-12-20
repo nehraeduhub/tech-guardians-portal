@@ -154,3 +154,8 @@ AD SHAPES, NO REPEATS, ADS ON THE WEBSITE
 - Ad photos are shown in circles and squares (they alternate).
 - 24 ads now. In one newspaper no ad repeats: they are dealt one by one from a list that is rotated by date.
 - The same Tech Guardians ads also appear on the website Home page (between sections) and under each opened story; the website list is separate from the newspaper list.
+
+ZOOM, PAGE LAYOUTS, MORE ADS
+- The newspaper can be zoomed: - / + / 100% buttons, Ctrl+wheel, double click (double tap), + and - keys, pinch on phones.
+- Five different inside-page layouts (grid + ad strip, ad band in the middle, ad side column, big lead story on top, L-shape). Neighbouring pages never use the same layout and the layouts change every day.
+- 30 ads: courses, PDF handbooks (each one), tools (each one), CTF / Cyber Range labs, website pages. Ads are dealt in turn from every group, so a paper always has courses, handbooks, tools and CTF ads and no ad repeats.

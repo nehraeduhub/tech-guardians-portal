@@ -289,7 +289,7 @@
     if (over()) { const hi = t.querySelector('.ad-d:not(.en)'); if (hi) hi.style.display = 'none'; }
   }
   function fitAll(root) {
-    (root || document).querySelectorAll('.ad').forEach(fitAd); (root || document).querySelectorAll('.sheet.story').forEach(fitSheet); (root || document).querySelectorAll('.sheet.front,.sheet.sura').forEach(fitFixed); (root || document).querySelectorAll('.sheet.bs .bs-grid .bc').forEach(fitCell); }
+    (root || document).querySelectorAll('.ad').forEach(fitAd); (root || document).querySelectorAll('.sheet.story').forEach(fitSheet); (root || document).querySelectorAll('.sheet.front,.sheet.sura').forEach(fitFixed); (root || document).querySelectorAll('.sheet.bs:not(.front) .bc').forEach(fitCell); }
   /* ---------- Front page + Suraksha page (always Hindi + English, white newspaper style) ---------- */
   const BANK = () => window.TG_BANK || { tips: [], mobile: [], scams: [], cases: [], family: [], quiz: [] };
   const dayNo = () => Math.floor(Date.parse((S.ed ? S.ed.date : '2026-01-01') + 'T00:00:00Z') / 864e5);
@@ -298,7 +298,14 @@
   const dailyOf = (kind, key, stride, k) => ((S.ed && S.ed.pack && S.ed.pack[kind]) || pickDay(BANK()[key], k || 0, stride));
   /** Deals the ads of ONE newspaper: every ad is different (the list is rotated by date, so each day starts with other ads). */
   let adQ = [], adI = 0;
-  const adReset = (shift) => { const a = (BANK().ads || []).slice(); if (!a.length) { adQ = []; adI = 0; return; } const off = (dayNo() * 5 + (shift || 0)) % a.length; adQ = a.slice(off).concat(a.slice(0, off)); adI = 0; };
+  const adReset = (shift) => {
+    const all = BANK().ads || []; if (!all.length) { adQ = []; adI = 0; return; }
+    const kinds = ['course', 'pdf', 'tool', 'ctf', 'site'];
+    let groups = kinds.map((k, gi) => { const g = all.filter((x) => x.k === k); if (!g.length) return g; const off = (dayNo() * 3 + gi * 2 + (shift || 0)) % g.length; return g.slice(off).concat(g.slice(0, off)); }).filter((g) => g.length);
+    const r = dayNo() % groups.length; groups = groups.slice(r).concat(groups.slice(0, r));       // another kind leads each day
+    adQ = []; for (let i = 0, more = true; more; i++) { more = false; groups.forEach((g) => { if (i < g.length) { adQ.push(g[i]); more = true; } }); }   // courses, handbooks, tools, CTF, website in turn
+    adI = 0;
+  };
   const adSlot = (cls) => { if (!adQ.length) return ''; const ad = adQ[adI % adQ.length]; const shape = adI % 2 === 0 ? 'c' : 's'; adI++; return adHtml(ad, cls, shape); };
   const siteBase = () => (learnUrl() || 'https://techguardians.in').replace(/\/+$/, '');
   /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
@@ -342,10 +349,17 @@
     return out;
   }
   function cell(s, o) {
-    o = o || {}; const t = T(s); const img = imgOf(s);
-    return '<article class="bc ' + (o.cls || '') + '" data-open="' + s.id + '"><span class="bc-k">' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</span><h3 class="bc-h">' + esc(t.headline) + '</h3>' +
-      '<div class="bc-ph"><img src="' + esc(img || artUri(s.section)) + '" alt="" data-hide-on-error="1" data-sec="' + esc(s.section) + '"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>' +
-      (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
+    o = o || {}; const t = T(s); const img = imgOf(s); const mode = o.mode || 'v';
+    const k = '<span class="bc-k">' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</span>';
+    const h = '<h3 class="bc-h">' + esc(t.headline) + '</h3>';
+    const ph = '<div class="bc-ph"><img src="' + esc(img || artUri(s.section)) + '" alt="" data-hide-on-error="1" data-sec="' + esc(s.section) + '"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>';
+    const sub = (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '');
+    const bd = '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>';
+    const cls = 'bc ' + (mode === 'h' ? 'h ' : mode === 'w' ? 'w ' : '') + (o.cls || '');
+    const attr = ' data-open="' + s.id + '"' + (o.hmax ? ' data-hmax="' + o.hmax + '"' : '');
+    if (mode === 'h') return '<article class="' + cls + '"' + attr + '><div class="bc-l">' + ph + '</div><div class="bc-r">' + k + h + sub + bd + '</div></article>';
+    if (mode === 'w') return '<article class="' + cls + '"' + attr + '>' + k + h + '<div class="bc-w2"><div class="bc-l">' + ph + '</div><div class="bc-r">' + sub + bd + '</div></div></article>';
+    return '<article class="' + cls + '"' + attr + '>' + k + h + ph + sub + bd + '</article>';
   }
   /** Tech Guardians advertisements on the website itself (separate from the newspaper's list). */
   let wAd = [], wI = 0;
@@ -355,15 +369,19 @@
     return '<a class="wad sh-' + shape + '" href="' + esc(siteBase() + ad.path) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt="" loading="lazy"/><div class="wad-t"><span class="wad-tag">' + (hi ? 'विज्ञापन' : 'ADVERTISEMENT') + ' · Tech Guardians</span><b>' + esc(tx[0]) + '</b><p>' + esc(tx[1]) + '</p><em>' + esc(learnHost() + (ad.path === '/' ? '' : ad.path)) + ' →</em></a>'.replace('</a>', '</div></a>');
   }
   function filler(k) { return '<article class="bc fill">' + adSlot('tall') + '</article>'; }
-  /** An inside page. The advertisement moves around: along the bottom, in the middle of the page, or in a side column (left or right). It changes with the date and the page number. */
+  /** An inside page. Five different layouts (2x2 grid with an ad strip, ad band in the middle, ad side column, big lead story on top, L-shape). The layout changes with the date and the page number, so neighbouring pages never look the same. */
   function contentPage(list, n) {
-    const v = (n + dayNo()) % 3; const left = (n + dayNo()) % 2 === 0;
-    const pos = v === 2 ? ['l tp', 'r tp', 'l bt', 'r bt'] : ['l tp', 'r tp', 'l bt', 'r bt'];
-    const cells = list.map((x, i) => cell(x, { cls: pos[i] })); while (cells.length < 4) cells.push('<article class="bc fill ' + pos[cells.length] + '">' + adSlot('tall') + '</article>');
+    const tpl = (dayNo() + n * 2) % 5; const alt = (dayNo() + n) % 2 === 0;
+    const fillAd = (cls) => '<article class="bc fill ' + cls + '">' + adSlot('tall') + '</article>';
+    const need = (arr) => { while (arr.length < 4) arr.push(null); return arr; };
+    const items = need(list.slice());
+    const mk = (i, o) => (items[i] ? cell(items[i], o) : fillAd(o && o.cls || ''));
     let body;
-    if (v === 0) body = '<div class="bs-grid">' + cells.join('') + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
-    else if (v === 1) body = '<div class="bs-wrap' + (left ? ' sl' : '') + '"><div class="bs-grid">' + cells.join('') + '</div><aside class="bs-side">' + adSlot('col') + adSlot('col') + '</aside></div>';
-    else body = '<div class="bs-grid mid">' + cells[0] + cells[1] + '<div class="bs-band">' + adSlot('band') + '</div>' + cells[2] + cells[3] + '</div>';
+    if (tpl === 0) body = '<div class="bs-grid">' + [mk(0, { cls: 'l tp' }), mk(1, { cls: 'r tp' }), mk(2, { cls: 'l bt' }), mk(3, { cls: 'r bt' })].join('') + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
+    else if (tpl === 1) body = '<div class="bs-wrap' + (alt ? ' sl' : '') + '"><div class="bs-grid">' + [mk(0, { cls: 'l tp' }), mk(1, { cls: 'r tp' }), mk(2, { cls: 'l bt' }), mk(3, { cls: 'r bt' })].join('') + '</div><aside class="bs-side">' + adSlot('col') + adSlot('col') + '</aside></div>';
+    else if (tpl === 2) body = '<div class="bs-grid mid">' + mk(0, { cls: 'l tp' }) + mk(1, { cls: 'r tp' }) + '<div class="bs-band">' + adSlot('band') + '</div>' + mk(2, { cls: 'l bt' }) + mk(3, { cls: 'r bt' }) + '</div>';
+    else if (tpl === 3) body = '<div class="bs-t3">' + mk(0, { mode: 'w', cls: 'a1', hmax: 400 }) + mk(1, { cls: 'a2 nbb' }) + mk(2, { cls: 'a3 nbb' }) + mk(3, { cls: 'a4 nbb nbr' }) + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
+    else body = '<div class="bs-t4' + (alt ? ' mir' : '') + '">' + mk(0, { cls: 'a1', hmax: 440 }) + mk(1, { mode: 'h', cls: 'a2' }) + mk(2, { mode: 'h', cls: 'a3' }) + mk(3, { mode: 'h', cls: 'a4 nbb' }) + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
     return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + body + foot(n) + '</div>';
   }
   function frontPage(st) {
@@ -421,9 +439,9 @@
     if (bd && !bd._full) bd._full = Array.from(bd.querySelectorAll('p')).map((p) => p.textContent);
     const setWords = (k) => { if (!bd) return; let left = k; bd.innerHTML = ''; bd._full.forEach((t) => { if (left <= 0) return; const w = t.split(/\s+/); const p = document.createElement('p'); p.textContent = w.length > left ? w.slice(0, left).join(' ') + '…' : t; bd.appendChild(p); left -= w.length; }); };
     const total = bd ? bd._full.join(' ').split(/\s+/).length : 0; let keep = total; if (bd) setWords(total);
-    let h = small ? 110 : 180, f = 12.6; const hMax = small ? 190 : 320; const hMid = small ? 90 : 130, hMin = small ? 70 : 90, fMin = 8.6;
+    let h = small ? 110 : 180, f = 12.6; const hMax = +(c.dataset.hmax || 0) || (small ? 190 : 320); const hMid = small ? 90 : 130, hMin = small ? 70 : 90, fMin = 8.6;
     const ap = () => { if (ph) ph.style.setProperty('--ph', h + 'px'); if (bd) bd.style.fontSize = f + 'px'; if (cl) cl.style.fontSize = (f - 0.2) + 'px'; };
-    const over = () => c.scrollHeight > c.clientHeight + 1; ap();
+    const rr = c.querySelector('.bc-r'); const over = () => c.scrollHeight > c.clientHeight + 1 || (rr && rr.scrollHeight > rr.clientHeight + 1); ap();
     // order: smaller photo, then smaller type (the whole text is kept), then the smallest photo, and only at the very end fewer words
     for (let i = 0; i < 120 && over(); i++) { if (h > hMid) h -= 10; else if (f > fMin) f -= 0.2; else if (h > hMin) h -= 10; else if (bd && keep > 30) { keep = Math.floor(keep * 0.94); setWords(keep); } else break; ap(); }
     if (!over() && keep === total) for (let i = 0; i < 60; i++) { const h0 = h, f0 = f; if (f < 12.6) f += 0.2; else if (h < hMax) h += 8; else if (f < 13.8) f += 0.2; else break; ap(); if (over()) { h = h0; f = f0; ap(); break; } }
@@ -459,17 +477,17 @@
   let dragMoved = false;
   function renderViewer() {
     const stage = $('ep-stage'); const pg = S.pages; if (!pg.length) return;
-    const N = pg.length; const w = stage.clientWidth; const sc = Math.min((w - 24) / PW, 1.3); const ph = Math.round(PH * sc), pw = Math.round(PW * sc);
+    const N = pg.length; const w = stage.clientWidth; const fit = Math.min((w - 24) / PW, 1.3); S.fit = fit; const sc = fit * (S.zoom || 1); const ph = Math.round(PH * sc), pw = Math.round(PW * sc);
     S.slot = w; S.sc = sc;
     $('ep-jump').innerHTML = pg.map((p, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(p.label) + '</option>').join('');
     stage.innerHTML = '<div class="car" id="car"><div class="track" id="track" style="width:' + (N * w) + 'px;transform:translateX(' + (-S.cur * w) + 'px)">' +
       pg.map((p, i) => '<div class="slot" data-i="' + i + '" style="width:' + w + 'px"><div class="pw" style="width:' + pw + 'px;height:' + ph + 'px"><div class="pin" style="transform:scale(' + sc + ')">' + p.html + '</div></div></div>').join('') + '</div></div>';
-    fitAll(stage); bindDrag(); pos();
+    fitAll(stage); bindDrag(); pos(); if ((S.zoom || 1) > 1.02) stage.classList.add('zoomed');
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAll($('ep-stage')));
   }
   function bindDrag() {
     const car = $('car'); const track = $('track'); if (!car) return; let x0 = 0, base = 0, down = false, t0 = 0;
-    car.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; down = true; dragMoved = false; x0 = e.clientX; t0 = Date.now(); base = -S.cur * S.slot; });
+    car.addEventListener('pointerdown', (e) => { if ((S.zoom || 1) > 1.02) return; if (e.pointerType === 'mouse' && e.button !== 0) return; down = true; dragMoved = false; x0 = e.clientX; t0 = Date.now(); base = -S.cur * S.slot; });
     car.addEventListener('pointermove', (e) => {
       if (!down) return; let dx = e.clientX - x0; if (Math.abs(dx) > 6) { if (!dragMoved) { dragMoved = true; track.classList.add('drag'); try { car.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } } }
       if (!dragMoved) return; const N = S.pages.length; if ((S.cur === 0 && dx > 0) || (S.cur === N - 1 && dx < 0)) dx *= 0.3;
@@ -533,9 +551,16 @@
     $('print-area').innerHTML = S.pages.map((p) => p.html).join(''); fitAll($('print-area'));
     const prev = document.title; document.title = 'Cyber-Fouji-Times-' + (S.ed ? S.ed.date : ''); window.print(); setTimeout(() => { document.title = prev; }, 800);
   }
+  /** Zoom the newspaper: buttons, Ctrl+wheel, double click/tap, +/- keys; pinch works too on phones. */
+  function setZoom(z) {
+    z = Math.max(1, Math.min(3.2, z)); S.zoom = z; const sc = (S.fit || 1) * z; const st = $('ep-stage');
+    document.querySelectorAll('#car .pw').forEach((pw) => { pw.style.width = Math.round(PW * sc) + 'px'; pw.style.height = Math.round(PH * sc) + 'px'; const pin = pw.firstElementChild; if (pin) pin.style.transform = 'scale(' + sc + ')'; });
+    if (st) st.classList.toggle('zoomed', z > 1.02); if ($('ep-zv')) $('ep-zv').textContent = Math.round(z * 100) + '%';
+  }
   function onWheel(e) {
     if (S.view !== 'paper' || !S.pages.length) return;
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) < 6) return;
+    if (e.ctrlKey) { e.preventDefault(); setZoom((S.zoom || 1) * (e.deltaY < 0 ? 1.15 : 0.87)); return; }
+    const d = e.deltaX; if (Math.abs(d) < 8 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;      // sideways scroll turns the page; up/down scrolls the tall newspaper page
     const dir = d > 0 ? 1 : -1; const N = S.pages.length;
     if ((dir > 0 && S.cur >= N - 1) || (dir < 0 && S.cur <= 0)) return;      // at the ends the page scrolls normally
     e.preventDefault(); const now = Date.now(); if (now - S.wheelT < 650) return; S.wheelT = now; turn(dir);
@@ -624,8 +649,10 @@
       if (e.key === 'Escape') { closeReader(); closeDonate(); }
       if (!$('reader').hidden || !$('donate').hidden) return;
       if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-open]')) openStory(e.target.dataset.open);
-      if (S.view === 'paper' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || '')) { if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); } if (e.key === 'Home') go(0); if (e.key === 'End') go(S.pages.length - 1); }
+      if (S.view === 'paper' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || '')) { if (e.key === '+' || e.key === '=') { setZoom((S.zoom || 1) * 1.2); return; } if (e.key === '-' || e.key === '_') { setZoom((S.zoom || 1) / 1.2); return; } if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); } if (e.key === 'Home') go(0); if (e.key === 'End') go(S.pages.length - 1); }
     });
+    $('ep-zin').addEventListener('click', () => setZoom((S.zoom || 1) * 1.3)); $('ep-zout').addEventListener('click', () => setZoom((S.zoom || 1) / 1.3)); $('ep-zfit').addEventListener('click', () => setZoom(1));
+    $('ep-stage').addEventListener('dblclick', (e) => { if (e.target.closest('a,button,[data-jump]')) return; setZoom((S.zoom || 1) > 1.05 ? 1 : 2.2); });
     $('ep-prev').addEventListener('click', () => turn(-1)); $('ep-next').addEventListener('click', () => turn(1));
     $('ep-jump').addEventListener('change', (e) => go(+e.target.value)); $('ep-al').addEventListener('click', () => turn(-1)); $('ep-ar').addEventListener('click', () => turn(1));
     document.addEventListener('click', (e) => { const b = e.target.closest('[data-pdf]'); if (b) { e.preventDefault(); downloadPdf(); return; } const g = e.target.closest('[data-view-go]'); if (g) { e.preventDefault(); showView(g.dataset.viewGo); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
