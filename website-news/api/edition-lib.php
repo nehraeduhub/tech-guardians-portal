@@ -175,10 +175,10 @@ STRICT RULES:
 - Fields of each version:
   "headline" (max 12 words, no clickbait),
   "standfirst" (one sentence, max 28 words),
-  "body" (150 to 220 words when the article text gives enough facts, otherwise 100 to 150; 3 short paragraphs separated by \n\n: what happened, how/why it happened, what it means),
+  "body" (80 to 140 words, 2 short paragraphs separated by \n\n: what happened, how/why it happened),
   "why" (one sentence: why this matters to ordinary people in India),
   "action" (two or three short practical safety steps; no invented tool names),
-  "conclusion" (a COMPLETE closing paragraph of 35 to 60 words that sums up the story and ends with a clear takeaway; it must end with a full stop),
+  "conclusion" (a COMPLETE closing paragraph of 60 to 140 words: what the story means for readers, the key lesson and a clear takeaway; never fewer than 50 words; it must end with a full stop),
   "diagram" = {"title": "short label such as How the attack works / What to do now", "steps": [3 to 5 very short steps, max 9 words each, in order, showing how it happened or the safe way to respond; only facts from the item or general safety steps]}.
 Return ONLY a JSON array, no markdown, one object per item in the same order:
 [{"i":0,"en":{"headline":"","standfirst":"","body":"","why":"","action":"","conclusion":"","diagram":{"title":"","steps":["","",""]}},"hi":{...same fields...},"hl":{...same fields...}}]
@@ -196,7 +196,7 @@ function tg_ed_fields($r, int $minBody): ?array
     $diagram = count($steps) >= 2 ? ['title' => tg_ed_clean((string)($d['title'] ?? ''), 60), 'steps' => array_slice($steps, 0, 5)] : null;
     return ['headline' => $headline, 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 240), 'body' => mb_substr($body, 0, 1800),
         'why' => tg_ed_clean((string)($r['why'] ?? ''), 280), 'action' => tg_ed_clean((string)($r['action'] ?? ''), 360),
-        'conclusion' => tg_ed_clean((string)($r['conclusion'] ?? ''), 520), 'diagram' => $diagram];
+        'conclusion' => tg_ed_clean((string)($r['conclusion'] ?? ''), 1100), 'diagram' => $diagram];
 }
 /** Turn the model's answer into [index => ['en' => fields, 'hi' => fields|null, 'hl' => fields|null]]. Broken parts are left out. */
 function tg_ed_parse(string $text): array

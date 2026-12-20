@@ -58,7 +58,7 @@ function tg_adm_tr($t): array
     $out = [];
     foreach (['hi', 'hl'] as $l) {
         $x = is_array($t) && is_array($t[$l] ?? null) ? $t[$l] : null; if (!$x) continue;
-        $f = ['headline' => tg_adm_str($x['headline'] ?? '', 200), 'standfirst' => tg_adm_str($x['standfirst'] ?? '', 300), 'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($x['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($x['why'] ?? '', 400), 'action' => tg_adm_str($x['action'] ?? '', 400), 'conclusion' => tg_adm_str($x['conclusion'] ?? '', 600), 'diagram' => tg_adm_diagram($x['diagram'] ?? null)];
+        $f = ['headline' => tg_adm_str($x['headline'] ?? '', 200), 'standfirst' => tg_adm_str($x['standfirst'] ?? '', 300), 'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($x['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($x['why'] ?? '', 400), 'action' => tg_adm_str($x['action'] ?? '', 400), 'conclusion' => tg_adm_str($x['conclusion'] ?? '', 1200), 'diagram' => tg_adm_diagram($x['diagram'] ?? null)];
         if ($f['headline'] !== '' && $f['body'] !== '') $out[$l] = $f;
     }
     return $out;
@@ -103,7 +103,7 @@ if ($action === 'edition_save') {
             'id' => count($stories) + 1, 'section' => in_array($s['section'] ?? '', $secs, true) ? $s['section'] : 'security', 'ai' => !empty($s['ai']),
             'headline' => $head, 'standfirst' => tg_adm_str($s['standfirst'] ?? '', 300),
             'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($s['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($s['why'] ?? '', 400), 'action' => tg_adm_str($s['action'] ?? '', 400),
-            'conclusion' => tg_adm_str($s['conclusion'] ?? '', 600), 'diagram' => tg_adm_diagram($s['diagram'] ?? null),
+            'conclusion' => tg_adm_str($s['conclusion'] ?? '', 1200), 'diagram' => tg_adm_diagram($s['diagram'] ?? null),
             'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'date' => tg_adm_str($s['date'] ?? '', 60),
             'severity' => tg_adm_str($s['severity'] ?? '', 20), 'hidden' => !empty($s['hidden']), 'rank' => tg_adm_rank($s['rank'] ?? null),
         ];

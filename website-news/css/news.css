@@ -542,3 +542,61 @@ main{padding-top:6px}
 .sheet .np-box ol,.sheet .np-box ul{font:inherit;line-height:inherit}.sheet .np-box li{font:inherit}
 .sheet .sr-body{justify-content:space-between}
 .sheet .sr-body{overflow:hidden}
+
+/* =========================================================
+   BROADSHEET: newspaper size 12.5 x 22 inch (880 x 1549 px), Times of India style, white paper
+   ========================================================= */
+.pin,.sheet.bs{width:880px}.pin{height:1549px}
+.sheet.bs{height:1549px;padding:26px 34px 18px;background:#fff!important}
+.bs .tp-top{font-size:12px;padding-bottom:7px;margin-bottom:12px;border-bottom-width:4px;gap:14px}
+.bs .tp-top .brand{font-size:21px}.bs .tp-logo{width:30px;height:30px}.bs .tp-sec{font-size:12px;padding:5px 14px}
+.bs .pg-foot{font-size:11.5px;padding-top:7px;border-top-width:4px}.bs .pg-foot .pg-by img{width:18px;height:18px}
+/* the 2 x 2 grid of stories */
+.bs-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0}
+.bc{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:2px 18px 10px;border-bottom:2px solid #141210;border-right:1px solid #b9bdc6;cursor:pointer;background:#fff}
+.bs-grid .bc:nth-child(2n){border-right:0;padding-right:0}.bs-grid .bc:nth-child(2n+1){padding-left:0}.bs-grid .bc:nth-child(n+3){border-bottom:0;padding-top:14px}
+.bc:hover .bc-h{color:#c8102e}
+.bc-k{font:800 11.5px Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:1.6px;text-transform:uppercase;color:#c8102e;margin:6px 0 3px}
+.bc-h{margin:0 0 7px;font:900 29px/1.1 'Playfair Display','Noto Sans Devanagari',serif!important;letter-spacing:-.4px;color:#111}
+body.lang-hi .bc-h{font-family:'Noto Sans Devanagari',serif!important;font-weight:800;line-height:1.3;font-size:25px}
+.bc-ph{height:var(--ph,190px);flex:none;overflow:hidden;background:#0b2045}.bc-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bc-cap{font:600 10px Inter,sans-serif!important;color:#555;margin:3px 0 6px}
+.bc-sub{margin:0 0 5px;font:italic 500 13.5px/1.35 'Source Serif 4',Georgia,serif!important;color:#222;border-left:4px solid #c8102e;padding-left:8px}
+body.lang-hi .bc-sub{font-family:'Noto Sans Devanagari',sans-serif!important;font-style:normal}
+.bc-bd{font:400 12.6px/1.5 'Source Serif 4',Georgia,serif!important;color:#1a1a1a;text-align:justify;margin-bottom:6px}
+body.lang-hi .bc-bd{font-family:'Noto Sans Devanagari',sans-serif!important;line-height:1.7;text-align:left}
+.bc-cl{margin-top:auto;border-left:5px solid #c8102e;background:#f4f5f7;padding:6px 10px 7px;font:italic 400 12.4px/1.5 'Source Serif 4',Georgia,serif!important;color:#141210;text-align:justify}
+body.lang-hi .bc-cl{font-family:'Noto Sans Devanagari',sans-serif!important;font-style:normal;line-height:1.7;text-align:left}
+.bc-cl b{display:block;font:800 10.5px Inter,'Noto Sans Devanagari',sans-serif!important;font-style:normal;letter-spacing:1.6px;text-transform:uppercase;color:#c8102e;margin-bottom:2px}
+.bc-cl.red{background:#c8102e;color:#fff;border-left-color:#7a0a1c;margin-top:6px;font-style:normal;text-align:left}.bc-cl.red b{color:#ffd24d}
+.bc.fill .bc-k{color:#17407a}
+/* front page */
+.sheet.front.bs{padding:26px 34px 18px}
+.bs .np-top{font-size:11.5px}
+.bs .np-mast{padding:10px 0 8px}.bs .np-mast img{width:78px;height:78px;border-radius:12px}
+.bs .np-mast h2{font-size:64px;letter-spacing:-1px}.bs .np-mast .mh{font-size:27px}.bs .np-mast p{font-size:11px}
+.bs .np-mast .mr{padding:6px 12px}.bs .np-mast .mr b{font-size:19px}.bs .np-mast .mr small{font-size:10px}
+.bs .np-tzs{gap:8px;margin:10px 0 10px}.bs .np-tz{padding:8px 12px;min-height:76px}.bs .np-tz b{font-size:10.5px}.bs .np-tz .hi{font-size:15px}.bs .np-tz .en{font-size:12.5px}
+.bs .np-kick{font-size:12px}.bs .np-h1{font-size:50px;margin:4px 0 4px}.bs .np-h2{font-size:34px;margin:0 0 6px}.bs .np-sub{font-size:17px;margin-bottom:5px}
+.bs .np-pic .tp-img{height:var(--ph,330px)}.bs .np-pic .tp-cap{font-size:10.5px}
+.bs .np-cols{gap:18px;flex:none}.bs .np-art{font-size:15px;line-height:1.55;padding-right:16px}.bs .np-art.hi{font-size:15.5px;line-height:1.7}
+.bs .np-box{padding:8px 12px;font-size:13px;border-top-width:4px}.bs .np-box b{font-size:12px;margin-bottom:3px}
+.bs .np-quick{font-size:14.5px;line-height:1.5;padding:8px 14px;border-left-width:6px;margin-top:8px}.bs .np-quick b{font-size:11px}
+.bs-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;height:470px;flex:none;margin-top:10px;border-top:4px double #141210}
+.bs-row3 .bc{padding:8px 14px 8px}.bs-row3 .bc:first-child{padding-left:0}.bs-row3 .bc:last-child{padding-right:0;border-right:0}
+.bs-row3 .bc-h{font-size:20px;margin-bottom:5px}body.lang-hi .bs-row3 .bc-h{font-size:18px}
+.bs .np-help{font-size:13px;padding:8px 12px;margin-top:8px}.bs .np-help b{font-size:19px}
+/* suraksha + desk pages */
+.sr-hero{position:relative;height:150px;flex:none;overflow:hidden;margin:0 0 10px}.sr-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.sr-hero .sr-h{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 18px;color:#fff!important;background:linear-gradient(to top,rgba(5,11,28,.85),transparent);border:0;font-size:38px}
+.sr-hero .sr-h small{color:#cfe3ff!important;font-size:12px}
+.sheet.sura.bs .sr-body{font-size:15px;gap:10px}.sheet.sura.bs .sr-cols,.sheet.sura.bs .sr-bottom{gap:12px}
+.desk.bs .dk-cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:0;overflow:hidden}
+.desk.bs .tp-box{margin-bottom:10px;font-size:14px;line-height:1.5;padding:10px 14px}.desk.bs .tp-box b{font-size:11.5px}
+.desk.bs .dk-1930{display:block;font:900 56px/1 'Playfair Display',serif!important;color:#c8102e}
+.desk.bs .tp-box ol{font-size:13.5px;line-height:1.55}.desk.bs .dk-h{margin:0 0 8px;font:900 22px 'Playfair Display','Noto Sans Devanagari',serif!important;border-bottom:3px solid #c8102e;padding-bottom:4px}
+.desk.bs .dk-in{display:inline;color:#141210}
+/* print: newspaper size */
+@media print{@page{size:12.5in 22in;margin:0}#print-area .sheet{zoom:1.3636}}
+
+.bs-row3{height:560px}.bs-row3 .bc-h{font-size:18px}body.lang-hi .bs-row3 .bc-h{font-size:16px}

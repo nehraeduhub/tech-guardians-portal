@@ -132,3 +132,9 @@ NEWSPAPER FRONT PAGE + SURAKSHA PAGE (white paper, Hindi + English)
 - Page 1 = front page: masthead, 3 teaser boxes, lead story (English + Hindi headline, photo, key takeaways, action plan), helpline strip.
 - Page 2 = Suraksha Page: scam of the day, case study (illustrative), cyber tip, mobile setting, family corner, quiz with answer.
 - The daily boxes come from js/bank.js (rotates by date). You can add or edit items there.
+
+BROADSHEET E-PAPER (newspaper size 12.5 x 22 inch, not A4)
+- Page 1 front page (lead + 3 stories), page 2 Suraksha page, then 4 stories per page, last page = Cyber safety desk.
+- 20 stories = 8 pages. Every story has a photo (a drawn picture is used when the source has none) and a 50-150 word conclusion.
+- PDF and print use the same newspaper size. Tap a story to read it full size.
+- The AI now writes the 60-140 word conclusion: regenerate today's edition from admin to get it.
