@@ -290,7 +290,7 @@
   /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
   function adHtml(ad, cls) {
     if (!ad) return '';
-    const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' ? '' : ad.path);
+    const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' || cls === 'half' ? '' : ad.path);
     return '<a class="ad ' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">विज्ञापन · ADVERTISEMENT</span><b>' + esc(ad.hi[0]) + '</b><i>' + esc(ad.en[0]) + '</i><span class="ad-d">' + esc(ad.hi[1]) + '</span><span class="ad-d en">' + esc(ad.en[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
   }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
@@ -358,7 +358,7 @@
       '<div class="np-box"><b>मुख्य बातें · Key takeaways</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<div class="np-box red"><b>तुरंत क्या करें? · Action plan</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div>' +
       '</div>' +
-      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad">' + adHtml(adAt(0), 'strip') + '</div>' +
+      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adHtml(adAt(12), 'half') + adHtml(adAt(13), 'half') + '</div>' +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Report within the Golden Hour</span></div>' + foot(1) + '</div>';
   }
   function surakshaPage(n) {

@@ -622,3 +622,6 @@ body.lang-hi .bc-cl{font-family:'Noto Sans Devanagari',sans-serif!important;font
 .bs-row3{height:470px}.bs .np-lead{overflow:hidden}
 
 .ad img{object-position:50% 15%}
+
+.bs-ad.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ad.half{height:140px}.ad.half img{width:150px;height:100%}.ad.half .ad-t{padding:6px 10px;gap:1px}.ad.half .ad-t b{font-size:14.5px}.ad.half .ad-t i{font-size:11.5px}.ad.half .ad-d{font-size:10.5px;line-height:1.35}.ad.half .ad-d.en{display:none}.ad.half .ad-t em{font-size:10.5px;padding:3px 8px}

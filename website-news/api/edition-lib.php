@@ -151,6 +151,15 @@ function tg_ed_article(string $url): array
     }
     $h = preg_replace('#<(script|style|nav|header|footer|aside|form|noscript|svg|iframe)\b.*?</\1>#is', ' ', $body);
     if (preg_match('#<article\b.*?</article>#is', $h, $m)) $h = $m[0];
+    if ($out['image'] === '') {                                                   // no share picture: first big picture inside the article
+        if (preg_match('/<link[^>]+rel=["\']image_src["\'][^>]*href=["\']([^"\']+)["\']/i', $body, $m) && preg_match('#^https?://#i', $m[1])) $out['image'] = $m[1];
+        elseif (preg_match_all('/<img\b[^>]*>/i', $h, $imgs)) foreach ($imgs[0] as $tag) {
+            if (!preg_match('/\s(?:data-src|data-lazy-src|src)=["\']([^"\']+)["\']/i', $tag, $m2) || !preg_match('#^https?://#i', $m2[1])) continue;
+            if (preg_match('/logo|icon|avatar|sprite|pixel|blank|1x1|ads?[\/_-]|\.svg|\.gif/i', $m2[1])) continue;
+            if (preg_match('/\swidth=["\']?(\d+)/i', $tag, $w) && (int)$w[1] < 300) continue;
+            $out['image'] = $m2[1]; break;
+        }
+    }
     preg_match_all('#<p\b[^>]*>(.*?)</p>#is', $h, $mm);
     $paras = [];
     foreach ($mm[1] as $p) {

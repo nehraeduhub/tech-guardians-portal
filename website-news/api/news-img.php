@@ -80,6 +80,18 @@ function tg_img_from_page(string $url): string
             if ($abs !== '') return $abs;
         }
     }
+    if (preg_match('/<link[^>]+rel=["\']image_src["\'][^>]*href=["\']([^"\']+)["\']/i', $html, $m) && ($abs = tg_img_abs($m[1], $final)) !== '') return $abs;
+    if (preg_match('/"image"\s*:\s*(?:\[\s*)?(?:\{[^}]*?"url"\s*:\s*)?"(https?:[^"]+)"/i', $html, $m)) return stripslashes($m[1]);   // JSON-LD article image
+    $body = preg_replace('#<(script|style|nav|header|footer|aside|form|noscript|svg)\b.*?</\1>#is', ' ', $html);
+    if (preg_match('#<article\b.*?</article>#is', $body, $a)) $body = $a[0];
+    if (preg_match_all('/<img\b[^>]*>/i', $body, $imgs)) {                       // first big picture inside the article
+        foreach ($imgs[0] as $tag) {
+            if (!preg_match('/\s(?:data-src|data-lazy-src|src)=["\']([^"\']+)["\']/i', $tag, $m)) continue;
+            if (preg_match('/logo|icon|avatar|sprite|pixel|blank|1x1|ads?[\/_-]|\.svg|\.gif/i', $m[1])) continue;
+            if (preg_match('/\swidth=["\']?(\d+)/i', $tag, $w) && (int)$w[1] < 300) continue;
+            $abs = tg_img_abs($m[1], $final); if ($abs !== '') return $abs;
+        }
+    }
     return '';
 }
 
