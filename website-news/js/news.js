@@ -278,7 +278,17 @@
       const blocks = el.querySelectorAll('.tp-pic,.tp-body,.tp-dia,.tp-concl,.tp-boxes,.tp-link'); const add = Math.max(0, Math.floor((gap - 4) / Math.max(1, blocks.length)));
       if (add > 0 && left >= 0) blocks.forEach((b) => { b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) + add) + 'px'; }); }
   }
-  function fitAll(root) { (root || document).querySelectorAll('.sheet.story').forEach(fitSheet); (root || document).querySelectorAll('.sheet.front,.sheet.sura').forEach(fitFixed); (root || document).querySelectorAll('.sheet.bs .bs-grid .bc').forEach(fitCell); }
+  /** Make every advertisement fit its box: smaller type first, then fewer lines, never cut text. */
+  function fitAd(a) {
+    const t = a.querySelector('.ad-t'); if (!t) return; const tag = (x) => t.querySelectorAll(x);
+    a.style.setProperty('--as', 1); tag('.ad-d').forEach((d) => { d.style.display = ''; });
+    const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1;
+    for (let sc = 1; sc >= 0.66 && over(); sc -= 0.06) a.style.setProperty('--as', sc.toFixed(2));
+    if (over()) { const en = t.querySelector('.ad-d.en'); if (en) en.style.display = 'none'; }
+    if (over()) { const hi = t.querySelector('.ad-d:not(.en)'); if (hi) hi.style.display = 'none'; }
+  }
+  function fitAll(root) {
+    (root || document).querySelectorAll('.ad').forEach(fitAd); (root || document).querySelectorAll('.sheet.story').forEach(fitSheet); (root || document).querySelectorAll('.sheet.front,.sheet.sura').forEach(fitFixed); (root || document).querySelectorAll('.sheet.bs .bs-grid .bc').forEach(fitCell); }
   /* ---------- Front page + Suraksha page (always Hindi + English, white newspaper style) ---------- */
   const BANK = () => window.TG_BANK || { tips: [], mobile: [], scams: [], cases: [], family: [], quiz: [] };
   const dayNo = () => Math.floor(Date.parse((S.ed ? S.ed.date : '2026-01-01') + 'T00:00:00Z') / 864e5);
@@ -290,7 +300,7 @@
   /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
   function adHtml(ad, cls) {
     if (!ad) return '';
-    const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' || cls === 'half' ? '' : ad.path);
+    const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' || cls === 'half' || cls === 'col' ? '' : ad.path);
     return '<a class="ad ' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">विज्ञापन · ADVERTISEMENT</span><b>' + esc(ad.hi[0]) + '</b><i>' + esc(ad.en[0]) + '</i><span class="ad-d">' + esc(ad.hi[1]) + '</span><span class="ad-d en">' + esc(ad.en[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
   }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
@@ -334,9 +344,16 @@
       (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + articleOf(s, o.bw || (o.nobody ? 75 : 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
   }
   function filler(k) { return '<article class="bc fill">' + adHtml(adAt(10 + k), 'tall') + '</article>'; }
+  /** An inside page. The advertisement moves around: along the bottom, in the middle of the page, or in a side column (left or right). It changes with the date and the page number. */
   function contentPage(list, n) {
-    const cells = list.map((x) => cell(x)); while (cells.length < 4) cells.push(filler(cells.length));
-    return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + '<div class="bs-grid">' + cells.join('') + '</div><div class="bs-ad">' + adHtml(adAt(n), 'strip') + '</div>' + foot(n) + '</div>';
+    const v = (n + dayNo()) % 3; const left = (n + dayNo()) % 2 === 0;
+    const pos = v === 2 ? ['l tp', 'r tp', 'l bt', 'r bt'] : ['l tp', 'r tp', 'l bt', 'r bt'];
+    const cells = list.map((x, i) => cell(x, { cls: pos[i] })); while (cells.length < 4) cells.push('<article class="bc fill ' + pos[cells.length] + '">' + adHtml(adAt(10 + cells.length), 'tall') + '</article>');
+    let body;
+    if (v === 0) body = '<div class="bs-grid">' + cells.join('') + '</div><div class="bs-ad">' + adHtml(adAt(n), 'strip') + '</div>';
+    else if (v === 1) body = '<div class="bs-wrap' + (left ? ' sl' : '') + '"><div class="bs-grid">' + cells.join('') + '</div><aside class="bs-side">' + adHtml(adAt(n), 'col') + adHtml(adAt(n + 7), 'col') + '</aside></div>';
+    else body = '<div class="bs-grid mid">' + cells[0] + cells[1] + '<div class="bs-band">' + adHtml(adAt(n), 'band') + '</div>' + cells[2] + cells[3] + '</div>';
+    return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + body + foot(n) + '</div>';
   }
   function frontPage(st) {
     const lead = st[0]; const hiT = (lead.tr && lead.tr.hi) || null; const en = { headline: lead.headline, standfirst: lead.standfirst || '', body: lead.body || '', why: lead.why || '', action: lead.action || '', conclusion: lead.conclusion || '', diagram: lead.diagram || null };

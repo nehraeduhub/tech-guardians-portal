@@ -144,3 +144,8 @@ ADVERTISEMENTS + DAILY FRESH CONTENT
 - Story + conclusion are printed as one article (no "Conclusion" heading).
 - The paper fetches each article's own photo (og:image); a drawn picture is used only when none is found.
 - Stories printed in the last 4 days are not repeated. The Suraksha page boxes are written fresh by the AI each day (saved in the edition as "pack"); bank.js is the backup.
+
+AD PLACEMENT
+- Ads can sit along the bottom, as a band in the middle of the page, or as a side column (left or right). The place changes by date and page number.
+- 20 ads in js/bank.js: courses, tools, website pages, Cyber Range / CTF-style labs, blog, news portal, events. Edit freely; photos are in img/ads/.
+- Ad text shrinks automatically to fit its box, so nothing runs out of the frame.
