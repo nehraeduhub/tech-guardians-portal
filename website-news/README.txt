@@ -127,3 +127,8 @@ NEWS-PORTAL HOME (Cyber Fouji Times - Digital News & Security Journal)
 THEME + DONATE PRIVACY
 - Default look = Tech Guardians "Guardian Pro" light theme (navy bands, orange and green accents). The dark theme is still available with the theme button.
 - Admin > Site & footer > Donate: "Show the UPI ID on the public donate window" is OFF by default. The QR code and the Pay button still work.
+
+NEWSPAPER FRONT PAGE + SURAKSHA PAGE (white paper, Hindi + English)
+- Page 1 = front page: masthead, 3 teaser boxes, lead story (English + Hindi headline, photo, key takeaways, action plan), helpline strip.
+- Page 2 = Suraksha Page: scam of the day, case study (illustrative), cyber tip, mobile setting, family corner, quiz with answer.
+- The daily boxes come from js/bank.js (rotates by date). You can add or edit items there.

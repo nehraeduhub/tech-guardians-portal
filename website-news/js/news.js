@@ -277,30 +277,74 @@
       const blocks = el.querySelectorAll('.tp-pic,.tp-body,.tp-dia,.tp-concl,.tp-boxes,.tp-link'); const add = Math.max(0, Math.floor((gap - 4) / Math.max(1, blocks.length)));
       if (add > 0 && left >= 0) blocks.forEach((b) => { b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) + add) + 'px'; }); }
   }
-  function fitAll(root) { (root || document).querySelectorAll('.sheet.story').forEach(fitSheet); }
+  function fitAll(root) { (root || document).querySelectorAll('.sheet.story').forEach(fitSheet); (root || document).querySelectorAll('.sheet.front,.sheet.sura').forEach(fitFixed); }
+  /* ---------- Front page + Suraksha page (always Hindi + English, white newspaper style) ---------- */
+  const BANK = () => window.TG_BANK || { tips: [], mobile: [], scams: [], cases: [], family: [], quiz: [] };
+  const dayNo = () => Math.floor(Date.parse((S.ed ? S.ed.date : '2026-01-01') + 'T00:00:00Z') / 864e5);
+  const pickDay = (arr, k) => (arr && arr.length ? arr[(((dayNo() + (k || 0)) % arr.length) + arr.length) % arr.length] : null);
+  const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
+  const bi = (hi, en) => '<span class="hi">' + esc(hi) + '</span><span class="en">' + esc(en) + '</span>';
+  function frontPage(st) {
+    const lead = st[0]; const hiT = (lead.tr && lead.tr.hi) || null; const en = { headline: lead.headline, standfirst: lead.standfirst || '', body: lead.body || '', why: lead.why || '', action: lead.action || '', conclusion: lead.conclusion || '', diagram: lead.diagram || null };
+    const img = imgOf(lead); const B = BANK(); const mob = pickDay(B.mobile, 0); const scam = pickDay(B.scams, 0); const second = st[1];
+    const hiHead = hiT && hiT.headline ? hiT.headline : ''; const hiSub = hiT && hiT.standfirst ? hiT.standfirst : '';
+    const artHi = hiT && hiT.body ? paras(hiT.body).join(' ') : ''; const art = artHi || paras(en.body).join(' ');
+    const takeaways = (en.diagram && en.diagram.steps && en.diagram.steps.length ? en.diagram.steps.slice(0, 3) : [en.standfirst, en.why, 'Read the original report for full details.'].filter(Boolean).slice(0, 3));
+    const acts = sentences(en.action).slice(0, 3); const act = acts.length ? acts : FLOW.en[1].slice(0, 3);
+    const tz = (cls, pg, hi, e) => '<div class="np-tz ' + cls + '" data-jump="' + pg + '"><b>' + esc(L().page) + ' ' + (pg + 1) + '</b><span class="hi">' + esc(hi) + '</span><span class="en">' + esc(e) + '</span></div>';
+    return '<div class="sheet front">' +
+      '<div class="np-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>Edition: All India Digital</span><span>@TechGuardians</span></div>' +
+      '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2><div class="mh">साइबर फौजी टाइम्स</div><p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><b>हर घर<br>डिजिटल सुरक्षा</b><small>Har Ghar Digital Suraksha</small></div></div>' +
+      '<div class="np-tzs">' + (mob ? tz('t1', 1, 'आज की मोबाइल सेटिंग: ' + mob.hi, 'Mobile setting: ' + mob.en) : '') + (scam ? tz('t2', 1, 'फ्रॉड अलर्ट: ' + scam.hi, 'Scam alert: ' + scam.en) : '') + (second ? tz('t3', 3, (second.tr && second.tr.hi && second.tr.hi.headline) || second.headline, second.headline) : '') + '</div>' +
+      '<div class="np-lead"><span class="np-kick">' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</span>' +
+      '<h3 class="np-h1" data-jump="2">' + esc(en.headline) + '</h3>' + (hiHead ? '<h3 class="np-h2" data-jump="2">' + esc(hiHead) + '</h3>' : '') +
+      (en.standfirst ? '<p class="np-sub en">' + esc(en.standfirst) + '</p>' : '') + (hiSub ? '<p class="np-sub hi">' + esc(hiSub) + '</p>' : '') +
+      (img ? '<div class="tp-pic np-pic"><img class="tp-img" alt="" src="' + esc(img) + '" data-hide-on-error="1" data-art="' + esc(secName(lead.section)) + '"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(lead.source) + ' · ' + (artHi ? 'यह खबर AI डेस्क ने लिखी' : 'Written by the AI desk') + '</div></div>' : '<div class="tp-pic np-pic"><div class="tp-ban"><img src="/img/logo-1024.png" alt=""/><span>' + esc(secName(lead.section)) + '</span></div></div>') +
+      '<div class="np-cols"><div class="np-art' + (artHi ? ' hi' : '') + '">' + esc(words(art, 105)) + '</div><div class="np-box-col">' +
+      '<div class="np-box"><b>मुख्य बातें · Key takeaways</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="np-box red"><b>तुरंत क्या करें? · Action plan</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div>' +
+      '<div class="np-quick"><b>QUICK READ</b> ' + esc(en.conclusion || en.standfirst || words(en.body, 40)) + ' <a data-jump="2">' + esc(L().read) + ' →</a></div></div>' +
+      '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Report within the Golden Hour</span></div>' + foot(1) + '</div>';
+  }
+  function surakshaPage(n) {
+    const B = BANK(); const tip = pickDay(B.tips, 0); const mob = pickDay(B.mobile, 0); const scam = pickDay(B.scams, 0); const cs = pickDay(B.cases, 0);
+    const fam = pickDay(B.family.filter((x) => x.who === ['seniors', 'women', 'students'][dayNo() % 3]), Math.floor(dayNo() / 3)); const qz = pickDay(B.quiz, 0);
+    const whoLbl = { seniors: 'परिवार का कोना · Family Corner — बुज़ुर्ग / Seniors', women: 'परिवार का कोना · Family Corner — महिलाएं / Women', students: 'परिवार का कोना · Family Corner — युवा / Students' };
+    return '<div class="sheet sura">' + topBar('सुरक्षा पन्ना · Suraksha Page', n) +
+      '<h3 class="sr-h">सुरक्षा पन्ना <small>Daily Digital Safety Page</small></h3><div class="sr-body">' +
+      '<div class="sr-cols"><div class="sr-col">' +
+      (scam ? '<div class="sr-box alert"><b class="sr-t">🚨 आज का फ्रॉड अलर्ट · Scam of the Day</b><h4>' + esc(scam.hi) + '<small>' + esc(scam.en) + '</small></h4><div class="sr-s">कैसे पहचानें · Red flags</div><ul>' + scam.flags.map((f) => '<li><span class="hi">' + esc(f[1]) + '</span><span class="en">' + esc(f[0]) + '</span></li>').join('') + '</ul></div>' : '') +
+      (cs ? '<div class="sr-box"><b class="sr-t">📖 केस स्टडी · Case Study <i>(उदाहरण / illustrative)</i></b><p class="hi">' + esc(cs.hi) + '</p><div class="moral"><b>TechGuardians सीख / Moral:</b> <span class="hi">' + esc(cs.mHi) + '</span><span class="en">' + esc(cs.mEn) + '</span></div></div>' : '') +
+      '</div><div class="sr-col">' +
+      (tip ? '<div class="sr-box tip"><b class="sr-t">💡 आज की साइबर टिप · Daily Cyber Tip</b><p class="hi">' + esc(tip.hi) + '</p><p class="en">' + esc(tip.en) + '</p></div>' : '') +
+      (mob ? '<div class="sr-box mob"><b class="sr-t">📱 आज की मोबाइल सेटिंग · Mobile Setting</b><h4>' + esc(mob.hi) + '<small>' + esc(mob.en) + '</small></h4><code>' + esc(mob.path) + '</code><p class="hi">' + esc(mob.whyHi) + '</p><p class="en">' + esc(mob.whyEn) + '</p></div>' : '') +
+      '</div></div>' +
+      '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + esc(whoLbl[fam.who]) + '</b><p class="hi">' + esc(fam.hi) + '</p><p class="en">' + esc(fam.en) + '</p></div>' : '') +
+      (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 दिमागी कसरत · Spot the Fake</b><p class="hi">' + esc(qz.qHi) + '</p><p class="en">' + esc(qz.qEn) + '</p><div class="ans">उत्तर / Answer: ' + esc(qz.aHi) + ' · ' + esc(qz.aEn) + '</div></div>' : '') + '</div></div>' +
+      '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Golden Hour</span></div>' + foot(n) + '</div>';
+  }
+  /** Shrink the page text until the whole page fits (front page and Suraksha page). */
+  function fitFixed(el) {
+    if (!el) return; const lim = el.clientHeight; const pic = el.querySelector('.np-pic'); const body = el.querySelector('.sr-body');
+    const over = () => el.scrollHeight > lim || (body && body.scrollHeight > body.clientHeight + 1);
+    let ph = 190, f = 1;
+    const apply = () => { if (pic) pic.style.setProperty('--ph', ph + 'px'); if (body) body.style.fontSize = (11.6 * f) + 'px'; el.style.setProperty('--fs', f); };
+    apply();
+    for (let i = 0; i < 40 && over(); i++) { if (pic && ph > 70) ph -= 10; else if (f > 0.72) f -= 0.03; else break; apply(); }
+    if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.3) { f = pf; apply(); break; } } }
+    if (over()) el.classList.add('tight');
+  }
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    const lead = st[0]; const lt = T(lead); const side = st.slice(1, 7);
-    const secs = SEC_ORDER.filter((k) => st.some((x) => x.section === k));
-    const lImg = imgOf(lead);
-    const front = '<div class="sheet"><div class="fp-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>' + esc(L().free) + '</span></div>' +
-      '<div class="fp-mast"><img src="/favicon.png" alt=""/><h2>' + esc(TITLE) + '</h2><p>' + esc(SUBTITLE) + '</p></div>' +
-      '<div class="fp-grid"><div class="fp-lead"><span class="fp-tag">' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</span><h3 data-jump="1">' + esc(lt.headline) + '</h3>' +
-      (lImg ? '<img alt="" src="' + esc(lImg) + '" data-hide-on-error="1"/>' : '<div class="ban"><img src="/img/logo-1024.png" alt=""/></div>') + '<p>' + esc(words(lt.standfirst ? lt.standfirst + ' ' + paras(lt.body).join(' ') : paras(lt.body).join(' '), 95)) + '</p>' + (lt.why ? '<div class="fp-why"><b>' + esc(L().why) + '</b>' + esc(lt.why) + '</div>' : '') + '</div>' +
-      '<div class="fp-side"><h4>' + esc(L().headlines) + '</h4>' + side.map((x, i) => '<div class="fp-it" data-jump="' + (i + 2) + '"><small>' + esc(secName(x.section)) + ' · ' + esc(L().page) + ' ' + (i + 3) + '</small><b>' + esc(T(x).headline) + '</b></div>').join('') + '</div></div>' +
-      '<div class="fp-help">🚨 ' + esc(L().help) + ' <b>1930</b> · cybercrime.gov.in</div><div class="fp-learn">🎓 ' + esc(L().learnTxt) + ' <b>' + esc(learnHost()) + '</b></div>' + foot(1) + '</div>';
-    pages.push({ html: front, label: L().front, jump: 0 });
-    st.forEach((s, i) => { const n = i + 2; pages.push({ html: storyPage(s, n, i, st), label: secName(s.section) + ' · ' + words(T(s).headline, 8), story: s.id }); });
-    let n = pages.length + 1; const tips = window.TG_TIPS || []; const d = new Date(S.ed.date + 'T00:00:00'); const tip = tips.length ? tips[Math.floor(d.getTime() / 864e5) % tips.length] : null;
-    pages.push({ html: '<div class="sheet">' + topBar(L().desk, n) + '<h3 class="tp-h" style="cursor:default">' + esc(L().desk) + '</h3>' + (tip ? '<div class="tp-box" style="margin-bottom:10px"><b>' + esc(L().tip) + '</b><span style="font-size:14px">' + esc(S.lang === 'en' ? tip.en : (tip.hi || tip.en)) + '</span></div>' : '') +
-      '<div class="tp-box b2" style="margin-bottom:10px"><b>' + esc(L().help) + '</b><span style="font:900 40px Playfair Display,serif;color:#c8102e">1930</span><div>' + esc(L().helpIntro) + '</div><ol style="margin:4px 0 0 16px;padding:0;font-size:12.5px;line-height:1.5">' + L().steps.map((x) => '<li>' + x + '</li>').join('') + '</ol></div>' +
-      '<div class="tp-box"><b>' + esc(L().learn) + '</b>' + esc(L().learnTxt) + ' <b style="display:inline;color:#141210">' + esc(learnHost()) + '</b></div>' + foot(n) + '</div>', label: L().desk });
-    n++;
+    pages.push({ html: frontPage(st), label: L().front, jump: 0 });
+    pages.push({ html: surakshaPage(2), label: 'सुरक्षा पन्ना · Suraksha Page' });
+    st.forEach((s, i) => { const n = i + 3; pages.push({ html: storyPage(s, n, i, st), label: secName(s.section) + ' · ' + words(T(s).headline, 8), story: s.id }); });
+    let n = pages.length + 1;
     pages.push({ html: '<div class="sheet">' + topBar(L().gloss, n) + '<h3 class="tp-h" style="cursor:default">' + esc(L().gloss) + '</h3>' + GLOSS[S.lang].map((g) => '<div class="tp-box" style="margin-bottom:8px"><b style="color:#141210">' + esc(g[0]) + '</b>' + esc(g[1]) + '</div>').join('') + foot(n) + '</div>', label: L().gloss });
     n++; const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
-    pages.push({ html: '<div class="sheet">' + topBar(L().about, n) + '<h3 class="tp-h" style="cursor:default">' + esc(L().about) + '</h3><div class="tp-box" style="margin-bottom:10px"><b>' + esc(TITLE) + '</b>' + esc(S.site && S.site.tagline ? S.site.tagline : '') + '</div>' +
-      '<div class="tp-box" style="margin-bottom:10px"><b>' + esc(L().top) + '</b>' + esc(L().rankNote) + '</div><div class="tp-box b2" style="margin-bottom:10px"><b>AI</b>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</div><div class="tp-box" style="margin-bottom:10px"><b>' + esc(L().src) + '</b>' + esc(srcs.join(' · ')) + '</div>' + foot(n) + '</div>', label: L().about });
+    pages.push({ html: '<div class="sheet">' + topBar(L().about, n) + '<h3 class="tp-h" style="cursor:default">' + esc(L().about) + '</h3><div class="tp-box" style="margin-bottom:10px"><b>' + esc(TITLE) + '</b>' + esc(SUBTITLE) + '</div>' +
+      '<div class="tp-box" style="margin-bottom:10px"><b>' + esc(L().top) + '</b>' + esc(L().rankNote) + '</div><div class="tp-box b2" style="margin-bottom:10px"><b>AI</b>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</div><div class="tp-box" style="margin-bottom:10px"><b>' + esc(L().src) + '</b>' + esc(srcs.join(' · ')) + '</div><div class="tp-box"><b>' + esc(L().learn) + '</b>' + esc(L().learnTxt) + ' <b style="display:inline;color:#141210">' + esc(learnHost()) + '</b></div>' + foot(n) + '</div>', label: L().about });
     S.pages = pages; if (S.cur >= pages.length) S.cur = 0;
   }
 
@@ -364,7 +408,7 @@
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       for (let i = 0; i < N; i++) {
         pdfProgress('Page ' + (i + 1) + ' of ' + N + '…', 0.05 + 0.9 * (i / N)); holder.innerHTML = S.pages[i].html; await imgsReady(holder); fitAll(holder);
-        const el = holder.firstElementChild; const canvas = await window.html2canvas(el, { scale: 1.8, backgroundColor: '#fbfaf5', useCORS: true, logging: false, width: 560, height: 780, scrollX: 0, scrollY: 0 });
+        const el = holder.firstElementChild; const canvas = await window.html2canvas(el, { scale: 1.8, backgroundColor: '#ffffff', useCORS: true, logging: false, width: 560, height: 780, scrollX: 0, scrollY: 0 });
         if (i > 0) pdf.addPage(); pdf.addImage(canvas.toDataURL('image/jpeg', 0.78), 'JPEG', 0, off, 210, H, undefined, 'FAST');
         const base = el.getBoundingClientRect();
         el.querySelectorAll('a[href]').forEach((a) => { const r = a.getBoundingClientRect(); if (r.width > 2) pdf.link((r.left - base.left) / 560 * 210, off + (r.top - base.top) / 780 * H, r.width / 560 * 210, r.height / 780 * H, { url: a.href }); });

@@ -480,3 +480,65 @@ main{padding-top:6px}
 :root[data-theme=dark] .sec-h{color:#e8eefc}
 .reader-in h2{font-family:'Plus Jakarta Sans',Inter,'Noto Sans Devanagari',sans-serif;font-weight:800;letter-spacing:-.5px}
 .reader-in .lang.rl{display:flex;width:max-content;margin:0 0 12px}
+
+/* =========================================================
+   E-paper pages: pure white paper, Dainik Bhaskar / Times of India front-page style
+   ========================================================= */
+.sheet{--paper:#fff;background:#fff!important;border:0}
+.sheet .tp-box,.sheet .tp-concl{background:#f4f5f7}
+.sheet .tp-dia .st,.sheet .tp-flow .st{background:#f4f5f7}
+.sheet .tp-sub{color:#2b2b2b}
+.sheet .tp-top{border-bottom-color:#c8102e}
+.sheet .pg-foot{border-top-color:#c8102e}
+.sheet .np-top{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #141210;padding-bottom:3px;font:700 8.4px Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:.5px;text-transform:uppercase;color:#444;white-space:nowrap}
+.sheet .np-mast{display:flex;align-items:center;gap:10px;padding:6px 0 5px;border-bottom:4px double #141210;border-top:0}
+.sheet .np-mast img{width:46px;height:46px;border-radius:8px;flex:none}
+.sheet .np-mast .mt{flex:1;text-align:center;min-width:0}
+.sheet .np-mast h2{margin:0;font:900 35px/1 'Playfair Display',Georgia,serif!important;letter-spacing:-.5px;color:#111;white-space:nowrap}
+.sheet .np-mast .mh{font:800 15px/1.2 'Noto Sans Devanagari',sans-serif!important;color:#c8102e;margin-top:1px}
+.sheet .np-mast p{margin:2px 0 0;font:700 7.2px Inter,sans-serif!important;letter-spacing:.9px;text-transform:uppercase;color:#555}
+.sheet .np-mast .mr{flex:none;text-align:center;border:1.5px solid #c8102e;padding:3px 7px;color:#c8102e;line-height:1.2}
+.sheet .np-mast .mr b{display:block;font:800 11px/1.15 'Noto Sans Devanagari',sans-serif!important}.sheet .np-mast .mr small{font:700 6.5px Inter,sans-serif!important;color:#555}
+.sheet .np-tzs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 7px}
+.sheet .np-tz{padding:5px 6px;color:#fff;cursor:pointer;line-height:1.25;min-height:46px}
+.sheet .np-tz.t1{background:#17407a}.sheet .np-tz.t2{background:#c8102e}.sheet .np-tz.t3{background:#1a1a1a}
+.sheet .np-tz b{display:block;font:800 7px Inter,sans-serif!important;letter-spacing:1px;text-transform:uppercase;color:#ffd24d;margin-bottom:1px}
+.sheet .np-tz .hi{display:block;font:700 9.2px/1.25 'Noto Sans Devanagari',sans-serif!important}.sheet .np-tz .en{display:block;font:500 7.6px/1.2 Inter,sans-serif!important;opacity:.9;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.sheet .np-lead{flex:1;display:flex;flex-direction:column;min-height:0}
+.sheet .np-kick{font:800 8.5px Inter,sans-serif!important;letter-spacing:1.5px;text-transform:uppercase;color:#c8102e}
+.sheet .np-h1{margin:2px 0 2px;font:900 27px/1.08 'Playfair Display',serif!important;color:#111;cursor:pointer;letter-spacing:-.4px}
+.sheet .np-h2{margin:0 0 4px;font:800 19px/1.28 'Noto Sans Devanagari',sans-serif!important;color:#c8102e;cursor:pointer}
+.sheet .np-sub{margin:0 0 3px;font-size:11.2px;line-height:1.35;color:#333}.sheet .np-sub.en{font-style:italic;font-family:'Source Serif 4',serif!important}.sheet .np-sub.hi{font-family:'Noto Sans Devanagari',sans-serif!important;font-weight:600}
+.sheet .np-pic{margin:4px 0 5px}.sheet .np-pic .tp-img{width:100%;height:var(--ph,190px);object-fit:cover;display:block}.sheet .np-pic .tp-ban{height:var(--ph,190px)}
+.sheet .np-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:9px;flex:1;min-height:0}
+.sheet .np-art{font:400 10.6px/1.5 'Source Serif 4',serif!important;color:#1a1a1a;text-align:justify;border-right:1px solid #dcdfe4;padding-right:8px;overflow:hidden}
+.sheet .np-art.hi{font-family:'Noto Sans Devanagari',sans-serif!important;line-height:1.65;text-align:left}
+.sheet .np-box-col{display:flex;flex-direction:column;gap:5px}
+.sheet .np-box{border-top:3px solid #17407a;background:#f4f5f7;padding:4px 7px 5px;font:500 9.4px/1.35 Inter,'Noto Sans Devanagari',sans-serif!important}
+.sheet .np-box.red{border-top-color:#c8102e;background:#fdf1f2}
+.sheet .np-box b{display:block;font:800 8.2px 'Noto Sans Devanagari',Inter,sans-serif!important;letter-spacing:.3px;color:#17407a;margin-bottom:2px}.sheet .np-box.red b{color:#c8102e}
+.sheet .np-box ul,.sheet .np-box ol{margin:0;padding-left:13px}.sheet .np-box li{margin:0 0 2px}
+.sheet .np-quick{margin-top:5px;border-left:4px solid #c8102e;background:#f4f5f7;padding:4px 8px;font:italic 400 10px/1.4 'Source Serif 4',serif!important}
+.sheet .np-quick b{font:800 7.6px Inter,sans-serif!important;font-style:normal;letter-spacing:1.4px;color:#c8102e;margin-right:4px}.sheet .np-quick a{color:#c8102e;font-weight:700;cursor:pointer;font-style:normal}
+.sheet .np-help{margin-top:5px;background:#c8102e;color:#fff;padding:5px 9px;font:600 9.2px Inter,'Noto Sans Devanagari',sans-serif!important;text-align:center;letter-spacing:.2px;flex:none}.sheet .np-help b{font-size:13px}.sheet .np-help span{opacity:.95}
+.sheet.front{padding:14px 20px 10px}.sheet.front .pg-foot{margin-top:6px}
+/* Suraksha page */
+.sheet.sura{padding:14px 20px 10px}
+.sheet .sr-h{margin:2px 0 6px;font:900 24px 'Noto Sans Devanagari','Playfair Display',serif!important;color:#c8102e;border-bottom:2px solid #141210;padding-bottom:3px}.sheet .sr-h small{font:700 9px Inter,sans-serif!important;letter-spacing:1.6px;text-transform:uppercase;color:#444;margin-left:8px}
+.sheet .sr-body{font-size:11.6px;flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.sheet .sr-cols{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sheet .sr-col{display:flex;flex-direction:column;gap:6px}
+.sheet .sr-box{border:1px solid #cfd3da;border-top:4px solid #17407a;padding:6px 8px 7px;background:#fff;font-size:.86em;line-height:1.42}
+.sheet .sr-box.alert{border-top-color:#c8102e;background:#fdf1f2}.sheet .sr-box.tip{border-top-color:#f59e0b;background:#fffaf0}.sheet .sr-box.mob{border-top-color:#0daa6e}.sheet .sr-box.fam{border-top-color:#7c3aed}.sheet .sr-box.quiz{border-top-color:#111;background:#f4f5f7;position:relative}
+.sheet .sr-t{display:block;font:800 .8em 'Noto Sans Devanagari',Inter,sans-serif!important;letter-spacing:.2px;color:#17407a;margin-bottom:3px}.sheet .sr-box.alert .sr-t{color:#c8102e}.sheet .sr-t i{font-weight:500;font-style:normal;color:#666}
+.sheet .sr-box h4{margin:0 0 3px;font:800 1.18em/1.25 'Noto Sans Devanagari',sans-serif!important;color:#111}.sheet .sr-box h4 small{display:block;font:700 .72em Inter,sans-serif!important;color:#555}
+.sheet .sr-box p{margin:0 0 3px}.sheet .sr-box .hi{font-family:'Noto Sans Devanagari',sans-serif!important;line-height:1.6}.sheet .sr-box .en{font-family:Inter,sans-serif!important;color:#444;font-size:.92em}
+.sheet .sr-box li .hi,.sheet .sr-box li .en,.sheet .moral .hi,.sheet .moral .en{display:block}
+.sheet .sr-box ul{margin:0;padding-left:14px}.sheet .sr-box li{margin:0 0 3px}.sheet .sr-s{font:800 .74em Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:1px;text-transform:uppercase;color:#c8102e;margin:2px 0}
+.sheet .sr-box code{display:block;background:#eef3fb;border:1px solid #cdd8ea;border-radius:4px;padding:3px 5px;margin:2px 0 4px;font:600 .88em Inter,sans-serif!important;color:#0b2045;word-break:normal}
+.sheet .moral{margin-top:4px;border-left:3px solid #c8102e;background:#f4f5f7;padding:3px 6px;font-size:.95em}.sheet .moral b{font:800 .85em Inter,'Noto Sans Devanagari',sans-serif!important;color:#c8102e}
+.sheet .sr-bottom{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sheet .quiz .ans{margin-top:4px;padding-top:3px;border-top:1px dashed #888;text-align:right;font:700 .78em 'Noto Sans Devanagari',Inter,sans-serif!important;color:#c8102e;transform-origin:right}
+.sheet.tight .sr-box{padding:4px 6px}.sheet.tight .np-art{font-size:9.6px}
+.sheet .np-box ol,.sheet .np-box ul{font:inherit;line-height:inherit}.sheet .np-box li{font:inherit}
+.sheet .sr-body{justify-content:space-between}
+.sheet .sr-body{overflow:hidden}
