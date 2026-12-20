@@ -328,11 +328,11 @@
     const n = (x) => String(x || '').split(/\s+/).filter(Boolean).length;
     if (n(parts.join(' ')) < 50) parts = parts.concat([t.why, t.action]);
     if (n(parts.join(' ')) < 50) parts.push(CONC[S.lang]);
-    return words(parts.filter(Boolean).join(' '), 150);
+    return words(parts.filter(Boolean).join(' '), 260);   // the whole news is covered; long text is fitted by making the type smaller
   }
   /** Story and conclusion as ONE article (no "conclusion" heading). */
   function articleOf(s, maxWords) {
-    const t = T(s); const ps = [words(paras(t.body).join(' '), 55)]; const c = conclOf(s); if (c) ps.push(c);   // short opening + the full conclusion, as one article
+    const t = T(s); const ps = paras(t.body); const c = conclOf(s); if (c) ps.push(c);   // story + full conclusion as one article
     let left = maxWords || 9999; const out = [];
     for (const p of ps) { if (left <= 0) break; const w = p.split(/\s+/); out.push(w.length > left ? w.slice(0, left).join(' ') + '…' : p); left -= w.length; }
     return out;
@@ -341,7 +341,7 @@
     o = o || {}; const t = T(s); const img = imgOf(s);
     return '<article class="bc ' + (o.cls || '') + '" data-open="' + s.id + '"><span class="bc-k">' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</span><h3 class="bc-h">' + esc(t.headline) + '</h3>' +
       '<div class="bc-ph"><img src="' + esc(img || artUri(s.section)) + '" alt="" data-hide-on-error="1" data-sec="' + esc(s.section) + '"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>' +
-      (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + articleOf(s, o.bw || (o.nobody ? 75 : 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
+      (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
   }
   function filler(k) { return '<article class="bc fill">' + adHtml(adAt(10 + k), 'tall') + '</article>'; }
   /** An inside page. The advertisement moves around: along the bottom, in the middle of the page, or in a side column (left or right). It changes with the date and the page number. */
@@ -371,7 +371,7 @@
       '<h3 class="np-h1">' + esc(en.headline) + '</h3>' + (hiHead ? '<h3 class="np-h2">' + esc(hiHead) + '</h3>' : '') +
       (en.standfirst ? '<p class="np-sub en">' + esc(en.standfirst) + '</p>' : '') + (hiSub ? '<p class="np-sub hi">' + esc(hiSub) + '</p>' : '') +
       '<div class="tp-pic np-pic" data-ph="330"><img class="tp-img" alt="" src="' + esc(img || artUri(lead.section)) + '" data-hide-on-error="1" data-sec="' + esc(lead.section) + '"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(lead.source) + ' · ' + (artHi ? 'यह खबर AI डेस्क ने लिखी' : 'Written by the AI desk') + '</div></div>' +
-      '<div class="np-cols"><div class="np-art' + (artHi ? ' hi' : '') + '">' + esc(words(art, 190)) + '</div><div class="np-box-col">' +
+      '<div class="np-cols"><div class="np-art' + (artHi ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
       '<div class="np-box"><b>मुख्य बातें · Key takeaways</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<div class="np-box red"><b>तुरंत क्या करें? · Action plan</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div>' +
       '</div>' +
@@ -407,22 +407,25 @@
   /** Fit one story box of a page: photo and text sizes are tuned so the box is full but nothing is cut. */
   function fitCell(c) {
     const ph = c.querySelector('.bc-ph'); const bd = c.querySelector('.bc-bd'); const cl = c.querySelector('.bc-cl:not(.red)'); const small = c.classList.contains('sm');
-    if (bd) bd.style.display = '';
-    let h = small ? 120 : 190, f = 12.6; const hMax = small ? 190 : 320;
+    if (bd && !bd._full) bd._full = Array.from(bd.querySelectorAll('p')).map((p) => p.textContent);
+    const setWords = (k) => { if (!bd) return; let left = k; bd.innerHTML = ''; bd._full.forEach((t) => { if (left <= 0) return; const w = t.split(/\s+/); const p = document.createElement('p'); p.textContent = w.length > left ? w.slice(0, left).join(' ') + '…' : t; bd.appendChild(p); left -= w.length; }); };
+    const total = bd ? bd._full.join(' ').split(/\s+/).length : 0; let keep = total; if (bd) setWords(total);
+    let h = small ? 110 : 180, f = 12.6; const hMax = small ? 190 : 320; const hMid = small ? 90 : 130, hMin = small ? 70 : 90, fMin = 8.6;
     const ap = () => { if (ph) ph.style.setProperty('--ph', h + 'px'); if (bd) bd.style.fontSize = f + 'px'; if (cl) cl.style.fontSize = (f - 0.2) + 'px'; };
     const over = () => c.scrollHeight > c.clientHeight + 1; ap();
-    for (let i = 0; i < 70 && over(); i++) { if (h > 60) h -= 10; else if (f > 9.4) f -= 0.2; else if (bd && bd.style.display !== 'none') bd.style.display = 'none'; else break; ap(); }
-    if (!over()) for (let i = 0; i < 60; i++) { const h0 = h, f0 = f; if (h < hMax) h += 8; else if (f < 13.8 && !(bd && bd.style.display === 'none')) f += 0.2; else break; ap(); if (over()) { h = h0; f = f0; ap(); break; } }
+    // order: smaller photo, then smaller type (the whole text is kept), then the smallest photo, and only at the very end fewer words
+    for (let i = 0; i < 120 && over(); i++) { if (h > hMid) h -= 10; else if (f > fMin) f -= 0.2; else if (h > hMin) h -= 10; else if (bd && keep > 30) { keep = Math.floor(keep * 0.94); setWords(keep); } else break; ap(); }
+    if (!over() && keep === total) for (let i = 0; i < 60; i++) { const h0 = h, f0 = f; if (f < 12.6) f += 0.2; else if (h < hMax) h += 8; else if (f < 13.8) f += 0.2; else break; ap(); if (over()) { h = h0; f = f0; ap(); break; } }
   }
   /** Shrink or grow the front page and the Suraksha page so they fill the sheet exactly. */
   function fitFixed(el) {
-    if (!el) return; const lim = el.clientHeight; const pic = el.querySelector('.np-pic'); const body = el.querySelector('.sr-body'); const lead = el.querySelector('.np-lead');
+    if (!el) return; const lim = el.clientHeight; const pic = el.querySelector('.np-pic'); const body = el.querySelector('.sr-body'); const lead = el.querySelector('.np-lead'); const art = el.querySelector('.np-art'); const boxes = el.querySelector('.np-box-col');
     el.querySelectorAll('.bc').forEach(fitCell);
     const base = body ? +(body.dataset.base || 15) : 15; const over = () => el.scrollHeight > lim || (body && body.scrollHeight > body.clientHeight + 1) || (lead && lead.scrollHeight > lead.clientHeight + 1);
-    let ph = pic ? +(pic.dataset.ph || 260) : 0, f = 1;
-    const apply = () => { if (pic) pic.style.setProperty('--ph', ph + 'px'); if (body) body.style.fontSize = (base * f) + 'px'; };
+    let ph = pic ? +(pic.dataset.ph || 260) : 0, f = 1, af = 15;
+    const apply = () => { if (pic) pic.style.setProperty('--ph', ph + 'px'); if (body) body.style.fontSize = (base * f) + 'px'; if (art) { art.style.fontSize = af + 'px'; if (boxes) boxes.style.fontSize = Math.min(13, af - 1.5) + 'px'; } };
     apply();
-    for (let i = 0; i < 60 && over(); i++) { if (pic && ph > 90) ph -= 10; else if (f > 0.7) f -= 0.03; else break; apply(); }
+    for (let i = 0; i < 90 && over(); i++) { if (pic && ph > 150) ph -= 10; else if (art && af > 9) af -= 0.3; else if (pic && ph > 90) ph -= 10; else if (f > 0.7) f -= 0.03; else break; apply(); }
     if (pic && !over()) for (let i = 0; i < 30 && ph < 280; i++) { const p0 = ph; ph += 8; apply(); if (over()) { ph = p0; apply(); break; } }
     if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
   }

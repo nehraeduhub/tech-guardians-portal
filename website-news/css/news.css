@@ -643,3 +643,4 @@ body.lang-hi .bc-cl{font-family:'Noto Sans Devanagari',sans-serif!important;font
 .ad-t em{font-size:calc(11.5px*var(--as,1));max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ad.strip .ad-t b{font-size:calc(16px*var(--as,1))}.ad.half .ad-t b{font-size:calc(14.5px*var(--as,1))}.ad.half .ad-t i{font-size:calc(11.5px*var(--as,1))}.ad.half .ad-d{font-size:calc(10.5px*var(--as,1))}
 .ad.tall .ad-t{flex:1;min-height:0}
+.bs-row3{height:530px}

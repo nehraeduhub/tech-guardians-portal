@@ -253,7 +253,7 @@ STRICT RULES:
   "body" (80 to 140 words, 2 short paragraphs separated by \n\n: what happened, how/why it happened),
   "why" (one sentence: why this matters to ordinary people in India),
   "action" (two or three short practical safety steps; no invented tool names),
-  "conclusion" (a COMPLETE closing paragraph of 60 to 140 words: what the story means for readers, the key lesson and a clear takeaway; never fewer than 50 words; it must end with a full stop),
+  "conclusion" (a COMPLETE paragraph of 60 to 150 words that covers the WHOLE news on its own: what happened, who or what is affected, how it happened, why it matters and what readers should do; never fewer than 50 words; it must end with a full stop),
   "diagram" = {"title": "short label such as How the attack works / What to do now", "steps": [3 to 5 very short steps, max 9 words each, in order, showing how it happened or the safe way to respond; only facts from the item or general safety steps]}.
 Return ONLY a JSON array, no markdown, one object per item in the same order:
 [{"i":0,"en":{"headline":"","standfirst":"","body":"","why":"","action":"","conclusion":"","diagram":{"title":"","steps":["","",""]}},"hi":{...same fields...},"hl":{...same fields...}}]
