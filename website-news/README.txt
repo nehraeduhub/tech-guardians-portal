@@ -149,3 +149,8 @@ AD PLACEMENT
 - Ads can sit along the bottom, as a band in the middle of the page, or as a side column (left or right). The place changes by date and page number.
 - 20 ads in js/bank.js: courses, tools, website pages, Cyber Range / CTF-style labs, blog, news portal, events. Edit freely; photos are in img/ads/.
 - Ad text shrinks automatically to fit its box, so nothing runs out of the frame.
+
+AD SHAPES, NO REPEATS, ADS ON THE WEBSITE
+- Ad photos are shown in circles and squares (they alternate).
+- 24 ads now. In one newspaper no ad repeats: they are dealt one by one from a list that is rotated by date.
+- The same Tech Guardians ads also appear on the website Home page (between sections) and under each opened story; the website list is separate from the newspaper list.

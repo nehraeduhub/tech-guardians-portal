@@ -156,15 +156,16 @@
     const rows = filtered();
     $('rank-note').textContent = L().rankNote;
     if (!rows.length) { root.innerHTML = '<div class="empty">' + esc(L().none) + '</div>'; return; }
-    let html = '';
+    let html = ''; wReset();
     if (S.sec === 'all' && !S.sq) {
       const lead = rows[0]; const lt = T(lead); const side = rows.slice(1, 7); const used = new Set([lead.id].concat(side.map((x) => x.id)));
       const tip = tipOf();
       html += '<div class="p-hero"><article class="lead-card" style="--cc:' + col(lead) + '" data-open="' + lead.id + '" tabindex="0" role="link">' + imgTag(lead, '') + '<div class="lc">' + tagHtml(lead, '<span class="tag" style="color:#fff">· ' + esc(L().top) + '</span>') + '<h2>' + esc(lt.headline) + '</h2><p>' + esc(lt.standfirst || words(paras(lt.body)[0], 34)) + '</p>' + metaHtml(lead) + '</div></article>' +
         '<aside class="side-list"><h3 class="side-h">📰 ' + esc(L().topH) + '</h3><div class="tbl-cols"><span>#</span><span>' + esc(L().colH) + '</span><span>' + esc(L().colW) + '</span></div>' + side.map((x, i) => '<article class="mini" style="--cc:' + col(x) + '" data-open="' + x.id + '" tabindex="0" role="link"><span class="no">' + String(i + 2).padStart(2, '0') + '</span><div><h4>' + esc(T(x).headline) + '</h4><span class="src">' + esc(x.source) + ' ↗</span></div><span class="when">' + esc(ago(x)) + '</span></article>').join('') +
         (tip ? '<div class="tipbar"><span class="tag">💡 ' + esc(L().tip) + '</span><p>' + esc(S.lang === 'en' ? tip.en : (tip.hi || tip.en)) + '</p></div>' : '') + '</aside></div>';
-      SEC_ORDER.forEach((k) => { const r = rows.filter((x) => x.section === k && !used.has(x.id)); if (r.length) html += secBlock(k, r); });
-    } else html += '<div class="cards">' + rows.map(cardHtml).join('') + '</div>';
+      html += '<div class="wad-row">' + webAd() + '</div>'; let blocks = 0;
+      SEC_ORDER.forEach((k) => { const r = rows.filter((x) => x.section === k && !used.has(x.id)); if (r.length) { html += secBlock(k, r); blocks++; if (blocks % 2 === 0) html += '<div class="wad-row' + (blocks % 4 === 2 ? ' two' : '') + '">' + webAd() + (blocks % 4 === 2 ? webAd() : '') + '</div>'; } });
+    } else html += '<div class="wad-row">' + webAd() + '</div><div class="cards">' + rows.map(cardHtml).join('') + '</div>';
     root.innerHTML = html;
   }
   function renderFootSecs() {
@@ -186,7 +187,7 @@
       (t.standfirst ? '<p class="stand">' + esc(t.standfirst) + '</p>' : '') + imgTag(s, '') + '<div class="body">' + paras(t.body).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div>' +
       (t.conclusion ? '<div class="box"><b>' + esc(L().concl) + '</b>' + esc(t.conclusion) + '</div>' : '') + (t.why ? '<div class="box"><b>' + esc(L().why) + '</b>' + esc(t.why) + '</div>' : '') + (t.action ? '<div class="box"><b>' + esc(L().act) + '</b>' + esc(t.action) + '</div>' : '') +
       '<div class="src"><span>' + esc(L().src) + ': ' + esc(s.source) + '</span><a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(L().orig) + ' →</a></div>' +
-      '<p class="reader-note">' + esc(s.ai ? L().aiNote(s.source) : L().summ(s.source)) + '</p>';
+      '<p class="reader-note">' + esc(s.ai ? L().aiNote(s.source) : L().summ(s.source)) + '</p><div class="wad-row">' + (wReset(), webAd()) + '</div>';
     $('reader').hidden = false; document.body.style.overflow = 'hidden'; $('reader').scrollTop = 0;
     const x = document.querySelector('.reader-x'); if (x) x.focus();
   }
@@ -295,13 +296,16 @@
   const pickDay = (arr, k, stride) => (arr && arr.length ? arr[((((dayNo() * (stride || 1)) + (k || 0)) % arr.length) + arr.length) % arr.length] : null);
   /** Today's box: the AI-written one saved with the edition, else a rotating one from bank.js (never the same two days in a row). */
   const dailyOf = (kind, key, stride, k) => ((S.ed && S.ed.pack && S.ed.pack[kind]) || pickDay(BANK()[key], k || 0, stride));
-  const adAt = (k) => { const a = BANK().ads || []; return a.length ? a[(((dayNo() * 3 + k) % a.length) + a.length) % a.length] : null; };
+  /** Deals the ads of ONE newspaper: every ad is different (the list is rotated by date, so each day starts with other ads). */
+  let adQ = [], adI = 0;
+  const adReset = (shift) => { const a = (BANK().ads || []).slice(); if (!a.length) { adQ = []; adI = 0; return; } const off = (dayNo() * 5 + (shift || 0)) % a.length; adQ = a.slice(off).concat(a.slice(0, off)); adI = 0; };
+  const adSlot = (cls) => { if (!adQ.length) return ''; const ad = adQ[adI % adQ.length]; const shape = adI % 2 === 0 ? 'c' : 's'; adI++; return adHtml(ad, cls, shape); };
   const siteBase = () => (learnUrl() || 'https://techguardians.in').replace(/\/+$/, '');
   /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
-  function adHtml(ad, cls) {
+  function adHtml(ad, cls, shape) {
     if (!ad) return '';
     const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' || cls === 'half' || cls === 'col' ? '' : ad.path);
-    return '<a class="ad ' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">विज्ञापन · ADVERTISEMENT</span><b>' + esc(ad.hi[0]) + '</b><i>' + esc(ad.en[0]) + '</i><span class="ad-d">' + esc(ad.hi[1]) + '</span><span class="ad-d en">' + esc(ad.en[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
+    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">विज्ञापन · ADVERTISEMENT</span><b>' + esc(ad.hi[0]) + '</b><i>' + esc(ad.en[0]) + '</i><span class="ad-d">' + esc(ad.hi[1]) + '</span><span class="ad-d en">' + esc(ad.en[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
   }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
   const bi = (hi, en) => '<span class="hi">' + esc(hi) + '</span><span class="en">' + esc(en) + '</span>';
@@ -343,16 +347,23 @@
       '<div class="bc-ph"><img src="' + esc(img || artUri(s.section)) + '" alt="" data-hide-on-error="1" data-sec="' + esc(s.section) + '"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>' +
       (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
   }
-  function filler(k) { return '<article class="bc fill">' + adHtml(adAt(10 + k), 'tall') + '</article>'; }
+  /** Tech Guardians advertisements on the website itself (separate from the newspaper's list). */
+  let wAd = [], wI = 0;
+  const wReset = () => { const a = (BANK().ads || []).slice(); if (!a.length) { wAd = []; return; } const off = (dayNo() * 5 + 7) % a.length; wAd = a.slice(off).concat(a.slice(0, off)); wI = 0; };
+  function webAd() {
+    if (!wAd.length) return ''; const ad = wAd[wI % wAd.length]; const shape = wI % 2 === 0 ? 'c' : 's'; wI++; const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en;
+    return '<a class="wad sh-' + shape + '" href="' + esc(siteBase() + ad.path) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt="" loading="lazy"/><div class="wad-t"><span class="wad-tag">' + (hi ? 'विज्ञापन' : 'ADVERTISEMENT') + ' · Tech Guardians</span><b>' + esc(tx[0]) + '</b><p>' + esc(tx[1]) + '</p><em>' + esc(learnHost() + (ad.path === '/' ? '' : ad.path)) + ' →</em></a>'.replace('</a>', '</div></a>');
+  }
+  function filler(k) { return '<article class="bc fill">' + adSlot('tall') + '</article>'; }
   /** An inside page. The advertisement moves around: along the bottom, in the middle of the page, or in a side column (left or right). It changes with the date and the page number. */
   function contentPage(list, n) {
     const v = (n + dayNo()) % 3; const left = (n + dayNo()) % 2 === 0;
     const pos = v === 2 ? ['l tp', 'r tp', 'l bt', 'r bt'] : ['l tp', 'r tp', 'l bt', 'r bt'];
-    const cells = list.map((x, i) => cell(x, { cls: pos[i] })); while (cells.length < 4) cells.push('<article class="bc fill ' + pos[cells.length] + '">' + adHtml(adAt(10 + cells.length), 'tall') + '</article>');
+    const cells = list.map((x, i) => cell(x, { cls: pos[i] })); while (cells.length < 4) cells.push('<article class="bc fill ' + pos[cells.length] + '">' + adSlot('tall') + '</article>');
     let body;
-    if (v === 0) body = '<div class="bs-grid">' + cells.join('') + '</div><div class="bs-ad">' + adHtml(adAt(n), 'strip') + '</div>';
-    else if (v === 1) body = '<div class="bs-wrap' + (left ? ' sl' : '') + '"><div class="bs-grid">' + cells.join('') + '</div><aside class="bs-side">' + adHtml(adAt(n), 'col') + adHtml(adAt(n + 7), 'col') + '</aside></div>';
-    else body = '<div class="bs-grid mid">' + cells[0] + cells[1] + '<div class="bs-band">' + adHtml(adAt(n), 'band') + '</div>' + cells[2] + cells[3] + '</div>';
+    if (v === 0) body = '<div class="bs-grid">' + cells.join('') + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
+    else if (v === 1) body = '<div class="bs-wrap' + (left ? ' sl' : '') + '"><div class="bs-grid">' + cells.join('') + '</div><aside class="bs-side">' + adSlot('col') + adSlot('col') + '</aside></div>';
+    else body = '<div class="bs-grid mid">' + cells[0] + cells[1] + '<div class="bs-band">' + adSlot('band') + '</div>' + cells[2] + cells[3] + '</div>';
     return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + body + foot(n) + '</div>';
   }
   function frontPage(st) {
@@ -375,7 +386,7 @@
       '<div class="np-box"><b>मुख्य बातें · Key takeaways</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<div class="np-box red"><b>तुरंत क्या करें? · Action plan</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div>' +
       '</div>' +
-      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adHtml(adAt(12), 'half') + adHtml(adAt(13), 'half') + '</div>' +
+      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adSlot('half') + adSlot('half') + '</div>' +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Report within the Golden Hour</span></div>' + foot(1) + '</div>';
   }
   function surakshaPage(n) {
@@ -393,7 +404,7 @@
       '</div></div>' +
       '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + esc(whoLbl[fam.who]) + '</b><p class="hi">' + esc(fam.hi) + '</p><p class="en">' + esc(fam.en) + '</p></div>' : '') +
       (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 दिमागी कसरत · Spot the Fake</b><p class="hi">' + esc(qz.qHi) + '</p><p class="en">' + esc(qz.qEn) + '</p><div class="ans">उत्तर / Answer: ' + esc(qz.aHi) + ' · ' + esc(qz.aEn) + '</div></div>' : '') + '</div></div>' +
-      '<div class="sr-ads">' + adHtml(adAt(1), 'tall') + adHtml(adAt(2), 'tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Golden Hour</span></div>' + foot(n) + '</div>';
+      '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Golden Hour</span></div>' + foot(n) + '</div>';
   }
   function deskPage(st, n) {
     const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
@@ -402,7 +413,7 @@
       '<div class="tp-box"><b>' + esc(L().learn) + '</b>' + esc(L().learnTxt) + ' <b class="dk-in">' + esc(learnHost()) + '</b></div>' +
       '<div class="tp-box"><b>' + esc(L().about) + '</b>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</div>' +
       '<div class="tp-box"><b>' + esc(L().src) + '</b>' + esc(srcs.join(' · ')) + '</div></div>' +
-      '<div><h4 class="dk-h">' + esc(L().gloss) + '</h4>' + GLOSS[S.lang].map((g) => '<div class="tp-box"><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</div>').join('') + '</div></div><div class="bs-ad tallbox">' + adHtml(adAt(n + 5), 'wide') + '</div>' + foot(n) + '</div>';
+      '<div><h4 class="dk-h">' + esc(L().gloss) + '</h4>' + GLOSS[S.lang].map((g) => '<div class="tp-box"><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</div>').join('') + '</div></div><div class="bs-ad tallbox">' + adSlot('wide') + '</div>' + foot(n) + '</div>';
   }
   /** Fit one story box of a page: photo and text sizes are tuned so the box is full but nothing is cut. */
   function fitCell(c) {
@@ -432,7 +443,7 @@
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    pages.push({ html: frontPage(st), label: L().front, jump: 0 });
+    adReset(); pages.push({ html: frontPage(st), label: L().front, jump: 0 });
     pages.push({ html: surakshaPage(2), label: 'सुरक्षा पन्ना · Suraksha Page' });
     let n = 3;
     for (let i = 4; i < st.length || (i === 4 && !pages[2]); i += 4) {

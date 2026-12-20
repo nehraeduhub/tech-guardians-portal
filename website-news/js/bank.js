@@ -75,6 +75,10 @@ window.TG_BANK = {
     { k: 'site', img: 'pillar-awareness', path: '/blog', hi: ['Tech Guardians ब्लॉग', 'साइबर सुरक्षा के प्रैक्टिकल टिप्स, केस स्टडी और गाइड — ट्रेनर्स की कलम से।'], en: ['Tech Guardians Blog', 'Practical tips, case studies and guides from our trainers.'] },
     { k: 'site', img: 'pillar-pdf-library', path: '/cyber-news', hi: ['साइबर न्यूज़ पोर्टल', 'रोज़ की साइबर खबरें Tech Guardians की वेबसाइट पर भी पढ़ें।'], en: ['Cyber News Portal', 'Read daily cyber news on the Tech Guardians website too.'] },
     { k: 'site', img: 'founder-rj-nehra', path: '/rj-nehra', hi: ['RJ Nehra से मिलें', 'Tech Guardians के संस्थापक, मास्टर इन साइबर सिक्योरिटी। उनके बारे में जानें।'], en: ['Meet RJ Nehra', 'Founder of Tech Guardians, Master in Cyber Security. Know more.'] },
-    { k: 'course', img: 'home-training', path: '/training', hi: ['सभी कोर्स देखें', 'लाइव मेंटर-क्लास, हैंड्स-ऑन लैब और Tech Guardians सर्टिफिकेट।'], en: ['See All Courses', 'Live mentor-led classes, hands-on labs and a Tech Guardians certificate.'] }
+    { k: 'course', img: 'home-training', path: '/training', hi: ['सभी कोर्स देखें', 'लाइव मेंटर-क्लास, हैंड्स-ऑन लैब और Tech Guardians सर्टिफिकेट।'], en: ['See All Courses', 'Live mentor-led classes, hands-on labs and a Tech Guardians certificate.'] },
+    { k: 'tool', img: 'hardening-cover', path: '/pdf-store', hi: ['सिक्योरिटी हार्डनिंग हैंडबुक', 'अपने सिस्टम और नेटवर्क को मज़बूत बनाने की PDF गाइड — पढ़ें और लागू करें।'], en: ['Security Hardening Handbook', 'A PDF guide to make your systems and network stronger.'] },
+    { k: 'tool', img: 'product-web-dev', path: '/products', hi: ['वेब डेवलपमेंट सर्विस', 'सुरक्षित और तेज़ वेबसाइट अपने बिज़नेस के लिए बनवाएं।'], en: ['Web Development Service', 'Get a secure, fast website built for your business.'] },
+    { k: 'course', img: 'product-training', path: '/training', hi: ['टीम और संस्थान के लिए ट्रेनिंग', 'कंपनी, कॉलेज या विभाग के लिए कस्टम साइबर सिक्योरिटी ट्रेनिंग।'], en: ['Training for Teams & Institutes', 'Custom cyber security training for companies, colleges and departments.'] },
+    { k: 'site', img: 'event-2', path: '/events', hi: ['वर्कशॉप और मीटअप', 'साइबर सिक्योरिटी कम्युनिटी से जुड़ें और लाइव सीखें।'], en: ['Workshops & Meetups', 'Join the cyber security community and learn live.'] }
   ]
 };
