@@ -138,3 +138,9 @@ BROADSHEET E-PAPER (newspaper size 12.5 x 22 inch, not A4)
 - 20 stories = 8 pages. Every story has a photo (a drawn picture is used when the source has none) and a 50-150 word conclusion.
 - PDF and print use the same newspaper size. Tap a story to read it full size.
 - The AI now writes the 60-140 word conclusion: regenerate today's edition from admin to get it.
+
+ADVERTISEMENTS + DAILY FRESH CONTENT
+- 14 Tech Guardians ads (courses, tools, website) with photos live in js/bank.js and img/ads/. A different set is shown on every page every day.
+- Story + conclusion are printed as one article (no "Conclusion" heading).
+- The paper fetches each article's own photo (og:image); a drawn picture is used only when none is found.
+- Stories printed in the last 4 days are not repeated. The Suraksha page boxes are written fresh by the AI each day (saved in the edition as "pack"); bank.js is the backup.

@@ -112,6 +112,7 @@ if ($action === 'edition_save') {
     $e = ['date' => $date, 'no' => $old['no'] ?? max(1, (int)floor((strtotime("$date 00:00:00 UTC") - strtotime(TG_ED_FIRST_DAY . ' 00:00:00 UTC')) / 86400) + 1),
         'generated_at' => $old['generated_at'] ?? gmdate('c'), 'edited_at' => gmdate('c'), 'ai' => (bool)($old['ai'] ?? false) || count(array_filter($stories, fn($x) => $x['ai'])) > 0,
         'aiCount' => count(array_filter($stories, fn($x) => $x['ai'])), 'stories' => $stories];
+    if (!empty($old['pack'])) $e['pack'] = $old['pack'];
     tg_ed_save($e); tg_adm_log("edited edition $date");
     tg_json(['ok' => true, 'edition' => $e]);
 }

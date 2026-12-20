@@ -563,9 +563,9 @@ body.lang-hi .bc-h{font-family:'Noto Sans Devanagari',serif!important;font-weigh
 .bc-cap{font:600 10px Inter,sans-serif!important;color:#555;margin:3px 0 6px}
 .bc-sub{margin:0 0 5px;font:italic 500 13.5px/1.35 'Source Serif 4',Georgia,serif!important;color:#222;border-left:4px solid #c8102e;padding-left:8px}
 body.lang-hi .bc-sub{font-family:'Noto Sans Devanagari',sans-serif!important;font-style:normal}
-.bc-bd{font:400 12.6px/1.5 'Source Serif 4',Georgia,serif!important;color:#1a1a1a;text-align:justify;margin-bottom:6px}
+.bc-bd{font-weight:400;font-size:12.6px;line-height:1.5;font-family:'Source Serif 4',Georgia,serif!important;color:#1a1a1a;text-align:justify;margin-bottom:6px}
 body.lang-hi .bc-bd{font-family:'Noto Sans Devanagari',sans-serif!important;line-height:1.7;text-align:left}
-.bc-cl{margin-top:auto;border-left:5px solid #c8102e;background:#f4f5f7;padding:6px 10px 7px;font:italic 400 12.4px/1.5 'Source Serif 4',Georgia,serif!important;color:#141210;text-align:justify}
+.bc-cl{margin-top:auto;border-left:5px solid #c8102e;background:#f4f5f7;padding:6px 10px 7px;font-style:italic;font-weight:400;font-size:12.4px;line-height:1.5;font-family:'Source Serif 4',Georgia,serif!important;color:#141210;text-align:justify}
 body.lang-hi .bc-cl{font-family:'Noto Sans Devanagari',sans-serif!important;font-style:normal;line-height:1.7;text-align:left}
 .bc-cl b{display:block;font:800 10.5px Inter,'Noto Sans Devanagari',sans-serif!important;font-style:normal;letter-spacing:1.6px;text-transform:uppercase;color:#c8102e;margin-bottom:2px}
 .bc-cl.red{background:#c8102e;color:#fff;border-left-color:#7a0a1c;margin-top:6px;font-style:normal;text-align:left}.bc-cl.red b{color:#ffd24d}
@@ -600,3 +600,25 @@ body.lang-hi .bc-cl{font-family:'Noto Sans Devanagari',sans-serif!important;font
 @media print{@page{size:12.5in 22in;margin:0}#print-area .sheet{zoom:1.3636}}
 
 .bs-row3{height:560px}.bs-row3 .bc-h{font-size:18px}body.lang-hi .bs-row3 .bc-h{font-size:16px}
+
+/* ---- advertisements (Tech Guardians website, tools, courses) + merged articles ---- */
+.bc-bd p{margin:0 0 6px}.bc-bd p:last-child{margin-bottom:0}
+.bs-ad{flex:none;margin-top:8px}
+.ad{display:flex;border:2px solid #0b2045;background:#eef3fb;color:#0b1a3a;text-decoration:none;overflow:hidden;position:relative}
+.ad img{display:block;object-fit:cover;flex:none}
+.ad-t{display:flex;flex-direction:column;gap:2px;padding:8px 12px;min-width:0;flex:1}
+.ad-tag{font:800 8.5px Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:1.6px;color:#6b7690;text-transform:uppercase}
+.ad-t b{font:800 18px/1.2 'Noto Sans Devanagari',Inter,sans-serif!important;color:#0b2045}
+.ad-t i{font:700 13.5px/1.2 Inter,sans-serif!important;font-style:normal;color:#c8102e}
+.ad-d{font:500 12px/1.4 'Noto Sans Devanagari',Inter,sans-serif!important;color:#27385c}.ad-d.en{font-family:Inter,sans-serif!important;color:#444;font-size:11.5px}
+.ad-t em{margin-top:auto;align-self:flex-start;background:#ff9f1c;color:#0b1a3a;font:800 11.5px Inter,sans-serif!important;font-style:normal;padding:4px 11px;border-radius:3px}
+.ad.strip{height:128px}.ad.strip img{width:210px;height:100%}.ad.strip .ad-t{padding:6px 12px;gap:1px}.ad.strip .ad-t b{font-size:16px}.ad.strip .ad-d.en{display:none}.ad.strip .ad-d{font-size:11.5px}
+.ad.wide{height:210px}.ad.wide img{width:330px;height:100%}
+.ad.tall{flex-direction:column;height:100%}.ad.tall img{width:100%;height:150px}
+.sr-ads{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:330px;flex:none;margin-top:8px}
+.bc.fill{padding:2px 0 8px;border-right:0!important}.bc.fill .ad{height:100%}.bc.fill .ad.tall img{height:46%}.bc.fill .ad-t b{font-size:22px}.bc.fill .ad-d{font-size:14px}
+.bs .np-art{font-size:14.5px}
+
+.bs-row3{height:470px}.bs .np-lead{overflow:hidden}
+
+.ad img{object-position:50% 15%}

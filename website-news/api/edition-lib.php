@@ -64,7 +64,7 @@ function tg_ed_news(): array
     return $all;
 }
 /** The stories of the day, MOST POPULAR FIRST (see rank-lib.php for the signals), with a cap per section so one topic cannot take every place. */
-function tg_ed_pick(array $items, int $total = 20): array
+function tg_ed_pick(array $items, int $total = 20, array $recent = []): array
 {
     $block = array_filter(array_map('strval', tg_site_cfg()['blockWords']));
     $rows = [];
@@ -81,17 +81,22 @@ function tg_ed_pick(array $items, int $total = 20): array
     $ranked = tg_rank_items($rows, is_array($sig) ? $sig : []);
     foreach ($ranked as &$r) $r['_sec'] = tg_ed_section($r);
     unset($r);
-    // ONE story = ONE page: drop repeats of the same event or the same article.
-    $uniq = []; $seenUrl = []; $seenTok = [];
+    // ONE story once: drop repeats of the same event, and stories already printed in the last few days (kept as a last resort).
+    $uniq = []; $seenUrl = []; $seenTok = []; $old = [];
+    $recentUrl = array_flip((array)($recent['urls'] ?? [])); $recentTok = (array)($recent['tokens'] ?? []);
     foreach ($ranked as $r) {
         $u = strtolower(preg_replace('#^https?://(www\.)?#i', '', strtok((string)$r['url'], '?#')));
         $tok = tg_ed_tokens((string)$r['title']);
         if (isset($seenUrl[$u])) continue;
+        $was = isset($recentUrl[$u]);
+        if (!$was) foreach ($recentTok as $t) if (tg_ed_sim($tok, $t) >= 0.6) { $was = true; break; }
+        if ($was) { $old[] = $r; continue; }
         $dup = false;
         foreach ($seenTok as $t) if (tg_ed_sim($tok, $t) >= 0.5) { $dup = true; break; }
         if ($dup) continue;
         $seenUrl[$u] = 1; $seenTok[] = $tok; $uniq[] = $r;
     }
+    if (count($uniq) < $total) foreach ($old as $r) { if (count($uniq) >= $total) break; $uniq[] = $r; }
     $ranked = $uniq;
     $cap = max(2, (int)ceil($total * 0.35)); $count = []; $picked = []; $left = [];
     foreach ($ranked as $r) {
@@ -122,6 +127,7 @@ function tg_ed_article(string $url): array
 {
     $out = ['text' => '', 'image' => ''];
     if (!preg_match('#^https?://#i', $url) || !tg_public_url($url)) return $out;
+    if (preg_match('#^https?://(news\.google\.com|www\.google\.com)/#i', $url)) return $out;   // an aggregator page has no original photo
     $ch = curl_init($url);
     tg_curl_pin($ch, $url);
     $body = ''; $max = 700000;
@@ -136,8 +142,9 @@ function tg_ed_article(string $url): array
     $final = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
     curl_close($ch);
     if ($code !== 200 || $body === '') return $out;
-    if (preg_match('/<meta[^>]+(?:property|name)=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']/i', $body, $m)
-        || preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']og:image["\']/i', $body, $m)) {
+    if (preg_match('/<meta[^>]+(?:property|name)=["\']og:image(?::secure_url)?["\'][^>]*content=["\']([^"\']+)["\']/i', $body, $m)
+        || preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']og:image["\']/i', $body, $m)
+        || preg_match('/<meta[^>]+(?:property|name)=["\']twitter:image(?::src)?["\'][^>]*content=["\']([^"\']+)["\']/i', $body, $m)) {
         $img = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         if (strpos($img, '//') === 0) $img = 'https:' . $img;
         if (preg_match('#^https?://#i', $img) && strlen($img) < 1500) $out['image'] = $img;
@@ -153,6 +160,65 @@ function tg_ed_article(string $url): array
     }
     $out['text'] = mb_substr(implode("\n", array_slice($paras, 0, 12)), 0, 2600);
     return $out;
+}
+
+/** URLs, headline words and daily-box names of the last few editions, so today's paper does not repeat them. */
+function tg_ed_recent(string $date, int $days = 4): array
+{
+    $urls = []; $tokens = []; $names = [];
+    foreach (array_slice(array_filter(tg_ed_index(), fn($r) => ($r['date'] ?? '') < $date), 0, $days) as $row) {
+        $e = tg_ed_read((string)$row['date']); if (!$e) continue;
+        foreach ((array)($e['stories'] ?? []) as $st) {
+            $urls[] = strtolower(preg_replace('#^https?://(www\.)?#i', '', strtok((string)($st['url'] ?? ''), '?#')));
+            $tokens[] = tg_ed_tokens((string)($st['headline'] ?? ''));
+        }
+        $p = (array)($e['pack'] ?? []);
+        foreach (['tip' => 'en', 'mobile' => 'en', 'scam' => 'en', 'quiz' => 'qEn'] as $k => $f) if (!empty($p[$k][$f])) $names[] = mb_substr((string)$p[$k][$f], 0, 60);
+    }
+    return ['urls' => $urls, 'tokens' => $tokens, 'names' => $names];
+}
+const TG_ED_PACK_SYSTEM = <<<TXT
+You write the daily "Suraksha Page" (digital safety page) of an Indian cyber security newspaper, in Hindi (Devanagari) and English. Make it FRESH: never repeat anything in the "avoid" list.
+Rules: practical, true, India-specific advice a student or shopkeeper can follow. Mention only real, well-known phone settings and apps (Android, iPhone, WhatsApp, Google, UPI). No invented statistics, no real person or company names in stories. The case study is an illustrative example, not a real report.
+Return ONLY one JSON object, no markdown:
+{"tip":{"en":"max 28 words","hi":"max 40 words"},
+ "mobile":{"en":"setting name","hi":"setting name in Hindi","path":"Settings > ... > ...","whyHi":"1-2 short Hindi sentences","whyEn":"1 short sentence"},
+ "scam":{"en":"scam name","hi":"scam name in Hindi","flags":[["red flag EN","red flag HI"],["..",".."],["..",".."]]},
+ "case":{"hi":"60-80 word illustrative story in Hindi where an ordinary person spots a scam and saves money","mHi":"one-line moral in Hindi","mEn":"one-line moral in English"},
+ "family":{"who":"seniors|women|students","hi":"one tip in Hindi, max 35 words","en":"same tip in English, max 30 words"},
+ "quiz":{"qHi":"spot the fake question in Hindi","qEn":"same in English","aHi":"short answer in Hindi","aEn":"short answer in English"}}
+TXT;
+function tg_ed_pack_ok($p): ?array
+{
+    if (!is_array($p)) return null;
+    $s = fn($v, $m) => tg_ed_clean(is_scalar($v) ? (string)$v : '', $m);
+    $hiOk = fn($t) => (bool)preg_match('/\p{Devanagari}/u', $t);
+    $out = [];
+    $t = $p['tip'] ?? null; if (is_array($t) && ($a = $s($t['en'] ?? '', 260)) !== '' && $hiOk($b = $s($t['hi'] ?? '', 360))) $out['tip'] = ['en' => $a, 'hi' => $b];
+    $m = $p['mobile'] ?? null; if (is_array($m) && ($a = $s($m['en'] ?? '', 80)) !== '' && $hiOk($b = $s($m['hi'] ?? '', 90)) && stripos((string)($m['path'] ?? ''), '>') !== false && $hiOk($w = $s($m['whyHi'] ?? '', 300)))
+        $out['mobile'] = ['en' => $a, 'hi' => $b, 'path' => $s($m['path'], 160), 'whyHi' => $w, 'whyEn' => $s($m['whyEn'] ?? '', 220)];
+    $c = $p['scam'] ?? null; if (is_array($c) && ($a = $s($c['en'] ?? '', 80)) !== '' && $hiOk($b = $s($c['hi'] ?? '', 90)) && is_array($c['flags'] ?? null) && count($c['flags']) >= 3) {
+        $fl = []; foreach (array_slice($c['flags'], 0, 3) as $f) { if (!is_array($f) || count($f) < 2) { $fl = []; break; } $fl[] = [$s($f[0], 120), $s($f[1], 140)]; }
+        if (count($fl) === 3) $out['scam'] = ['en' => $a, 'hi' => $b, 'flags' => $fl];
+    }
+    $c = $p['case'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 700)) && mb_strlen($a) > 60) $out['case'] = ['hi' => $a, 'mHi' => $s($c['mHi'] ?? '', 160), 'mEn' => $s($c['mEn'] ?? '', 160)];
+    $c = $p['family'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 300)) && ($b = $s($c['en'] ?? '', 260)) !== '') $out['family'] = ['who' => in_array($c['who'] ?? '', ['seniors', 'women', 'students'], true) ? $c['who'] : 'seniors', 'hi' => $a, 'en' => $b];
+    $c = $p['quiz'] ?? null; if (is_array($c) && $hiOk($a = $s($c['qHi'] ?? '', 260)) && ($b = $s($c['qEn'] ?? '', 240)) !== '' && ($d = $s($c['aEn'] ?? '', 200)) !== '') $out['quiz'] = ['qHi' => $a, 'qEn' => $b, 'aHi' => $s($c['aHi'] ?? '', 200), 'aEn' => $d];
+    return $out ?: null;
+}
+/** One extra AI request: fresh tip, mobile setting, scam, case, family tip and quiz for the Suraksha page. */
+function tg_ed_pack(array $providers, array $avoid): ?array
+{
+    $msgs = [['role' => 'user', 'content' => 'Write today\'s pack. Date: ' . tg_ed_today() . '. avoid: ' . json_encode(array_slice($avoid, 0, 24), JSON_UNESCAPED_UNICODE)]];
+    foreach ($providers as $p) {
+        [$reply, $err] = tg_ai_ask($p, TG_ED_PACK_SYSTEM, $msgs, 3000);
+        if ($err !== '') { error_log('pack AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
+        $a = strpos($reply, '{'); $b = strrpos($reply, '}');
+        if ($a === false || $b === false) continue;
+        $ok = tg_ed_pack_ok(json_decode(substr($reply, $a, $b - $a + 1), true));
+        if ($ok) return $ok;
+    }
+    return null;
 }
 
 /* ---------- AI rewriting ---------- */
@@ -249,13 +315,14 @@ function tg_ed_write_batch(array $stories, array $providers): array
 
 function tg_ed_build(string $date): array
 {
-    $picked = tg_ed_pick(tg_ed_news(), max(20, min(50, (int)tg_site_cfg()['stories'])));
+    $recent = tg_ed_recent($date);
+    $picked = tg_ed_pick(tg_ed_news(), max(20, min(50, (int)tg_site_cfg()['stories'])), $recent);
     $providers = tg_ai_providers();
     $written = [];
     foreach ($picked as $i => $s) {                       // read each article: more facts = a full page, plus a real photo
         $a = tg_ed_article((string)$s['url']);
         $picked[$i]['_text'] = $a['text'];
-        if ($a['image'] !== '' && empty($s['image'])) $picked[$i]['image'] = $a['image'];
+        if ($a['image'] !== '') $picked[$i]['image'] = $a['image'];   // the article's own photo beats the feed thumbnail
     }
     if ($providers && $picked) {
         foreach (array_chunk($picked, 2, true) as $chunk) {
@@ -283,7 +350,9 @@ function tg_ed_build(string $date): array
         ];
     }
     $no = max(1, (int)floor((strtotime($date . ' 00:00:00 UTC') - strtotime(TG_ED_FIRST_DAY . ' 00:00:00 UTC')) / 86400) + 1);
-    return ['date' => $date, 'no' => $no, 'generated_at' => gmdate('c'), 'ai' => count($written) > 0, 'aiCount' => count($written), 'stories' => $stories];
+    $e = ['date' => $date, 'no' => $no, 'generated_at' => gmdate('c'), 'ai' => count($written) > 0, 'aiCount' => count($written), 'stories' => $stories];
+    if ($providers && tg_site_cfg()['aiEnabled']) { $pack = tg_ed_pack($providers, $recent['names']); if ($pack) $e['pack'] = $pack; }
+    return $e;
 }
 function tg_ed_save(array $e): void
 {

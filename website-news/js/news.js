@@ -282,7 +282,17 @@
   /* ---------- Front page + Suraksha page (always Hindi + English, white newspaper style) ---------- */
   const BANK = () => window.TG_BANK || { tips: [], mobile: [], scams: [], cases: [], family: [], quiz: [] };
   const dayNo = () => Math.floor(Date.parse((S.ed ? S.ed.date : '2026-01-01') + 'T00:00:00Z') / 864e5);
-  const pickDay = (arr, k) => (arr && arr.length ? arr[(((dayNo() + (k || 0)) % arr.length) + arr.length) % arr.length] : null);
+  const pickDay = (arr, k, stride) => (arr && arr.length ? arr[((((dayNo() * (stride || 1)) + (k || 0)) % arr.length) + arr.length) % arr.length] : null);
+  /** Today's box: the AI-written one saved with the edition, else a rotating one from bank.js (never the same two days in a row). */
+  const dailyOf = (kind, key, stride, k) => ((S.ed && S.ed.pack && S.ed.pack[kind]) || pickDay(BANK()[key], k || 0, stride));
+  const adAt = (k) => { const a = BANK().ads || []; return a.length ? a[(((dayNo() * 3 + k) % a.length) + a.length) % a.length] : null; };
+  const siteBase = () => (learnUrl() || 'https://techguardians.in').replace(/\/+$/, '');
+  /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
+  function adHtml(ad, cls) {
+    if (!ad) return '';
+    const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' ? '' : ad.path);
+    return '<a class="ad ' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">विज्ञापन · ADVERTISEMENT</span><b>' + esc(ad.hi[0]) + '</b><i>' + esc(ad.en[0]) + '</i><span class="ad-d">' + esc(ad.hi[1]) + '</span><span class="ad-d en">' + esc(ad.en[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
+  }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
   const bi = (hi, en) => '<span class="hi">' + esc(hi) + '</span><span class="en">' + esc(en) + '</span>';
   const ICONS = {
@@ -310,30 +320,32 @@
     if (n(parts.join(' ')) < 50) parts.push(CONC[S.lang]);
     return words(parts.filter(Boolean).join(' '), 150);
   }
+  /** Story and conclusion as ONE article (no "conclusion" heading). */
+  function articleOf(s, maxWords) {
+    const t = T(s); const ps = [words(paras(t.body).join(' '), 55)]; const c = conclOf(s); if (c) ps.push(c);   // short opening + the full conclusion, as one article
+    let left = maxWords || 9999; const out = [];
+    for (const p of ps) { if (left <= 0) break; const w = p.split(/\s+/); out.push(w.length > left ? w.slice(0, left).join(' ') + '…' : p); left -= w.length; }
+    return out;
+  }
   function cell(s, o) {
     o = o || {}; const t = T(s); const img = imgOf(s);
     return '<article class="bc ' + (o.cls || '') + '" data-open="' + s.id + '"><span class="bc-k">' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</span><h3 class="bc-h">' + esc(t.headline) + '</h3>' +
       '<div class="bc-ph"><img src="' + esc(img || artUri(s.section)) + '" alt="" data-hide-on-error="1" data-sec="' + esc(s.section) + '"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>' +
-      (o.nobody ? '' : (t.standfirst ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + esc(words(paras(t.body).join(' '), o.bw || 60)) + '</div>') +
-      '<div class="bc-cl"><b>' + esc(L().concl) + '</b>' + esc(conclOf(s)) + '</div></article>';
+      (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '') + '<div class="bc-bd">' + articleOf(s, o.bw || (o.nobody ? 75 : 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
   }
-  function filler(k) {
-    const B = BANK(); const tip = pickDay(B.tips, k + 3); const sec = SEC_ORDER[(dayNo() + k) % SEC_ORDER.length];
-    return '<article class="bc fill"><span class="bc-k">💡 आज की साइबर टिप · Daily Cyber Tip</span><div class="bc-ph"><img src="' + artUri(sec) + '" alt=""/></div>' + (tip ? '<div class="bc-cl"><b>सुरक्षा · Safety</b>' + esc(tip.hi) + '<br>' + esc(tip.en) + '</div>' : '') + '<div class="bc-cl red"><b>🚨 1930</b>National Cyber Helpline · cybercrime.gov.in</div></article>';
-  }
+  function filler(k) { return '<article class="bc fill">' + adHtml(adAt(10 + k), 'tall') + '</article>'; }
   function contentPage(list, n) {
     const cells = list.map((x) => cell(x)); while (cells.length < 4) cells.push(filler(cells.length));
-    return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + '<div class="bs-grid">' + cells.join('') + '</div>' + foot(n) + '</div>';
+    return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + '<div class="bs-grid">' + cells.join('') + '</div><div class="bs-ad">' + adHtml(adAt(n), 'strip') + '</div>' + foot(n) + '</div>';
   }
   function frontPage(st) {
     const lead = st[0]; const hiT = (lead.tr && lead.tr.hi) || null; const en = { headline: lead.headline, standfirst: lead.standfirst || '', body: lead.body || '', why: lead.why || '', action: lead.action || '', conclusion: lead.conclusion || '', diagram: lead.diagram || null };
-    const img = imgOf(lead); const B = BANK(); const mob = pickDay(B.mobile, 0); const scam = pickDay(B.scams, 0); const second = st[4] || st[1];
+    const img = imgOf(lead); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const second = st[4] || st[1];
     const hiHead = hiT && hiT.headline ? hiT.headline : ''; const hiSub = hiT && hiT.standfirst ? hiT.standfirst : '';
-    const artHi = hiT && hiT.body ? paras(hiT.body).join(' ') : ''; const art = artHi || paras(en.body).join(' ');
+    const hiConcl = hiT && hiT.conclusion ? hiT.conclusion : ''; const artHi = hiT && hiT.body ? (paras(hiT.body).join(' ') + ' ' + hiConcl) : ''; const art = artHi || (paras(en.body).join(' ') + ' ' + conclOf(lead));
     const takeaways = (en.diagram && en.diagram.steps && en.diagram.steps.length ? en.diagram.steps.slice(0, 3) : [en.standfirst, en.why, 'Read the original report for full details.'].filter(Boolean).slice(0, 3));
     const acts = sentences(en.action).slice(0, 3); const act = acts.length ? acts : FLOW.en[1].slice(0, 3);
     const tz = (cls, pg, hi, e) => '<div class="np-tz ' + cls + '" data-jump="' + pg + '"><b>' + esc(L().page) + ' ' + (pg + 1) + '</b><span class="hi">' + esc(hi) + '</span><span class="en">' + esc(e) + '</span></div>';
-    const lc = hiT && hiT.conclusion ? hiT.conclusion : conclOf(lead);
     return '<div class="sheet front bs">' +
       '<div class="np-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>Edition: All India Digital</span><span>@TechGuardians</span></div>' +
       '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2><div class="mh">साइबर फौजी टाइम्स</div><p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><b>हर घर<br>डिजिटल सुरक्षा</b><small>Har Ghar Digital Suraksha</small></div></div>' +
@@ -342,16 +354,16 @@
       '<h3 class="np-h1">' + esc(en.headline) + '</h3>' + (hiHead ? '<h3 class="np-h2">' + esc(hiHead) + '</h3>' : '') +
       (en.standfirst ? '<p class="np-sub en">' + esc(en.standfirst) + '</p>' : '') + (hiSub ? '<p class="np-sub hi">' + esc(hiSub) + '</p>' : '') +
       '<div class="tp-pic np-pic" data-ph="330"><img class="tp-img" alt="" src="' + esc(img || artUri(lead.section)) + '" data-hide-on-error="1" data-sec="' + esc(lead.section) + '"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(lead.source) + ' · ' + (artHi ? 'यह खबर AI डेस्क ने लिखी' : 'Written by the AI desk') + '</div></div>' +
-      '<div class="np-cols"><div class="np-art' + (artHi ? ' hi' : '') + '">' + esc(words(art, 95)) + '</div><div class="np-box-col">' +
+      '<div class="np-cols"><div class="np-art' + (artHi ? ' hi' : '') + '">' + esc(words(art, 190)) + '</div><div class="np-box-col">' +
       '<div class="np-box"><b>मुख्य बातें · Key takeaways</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<div class="np-box red"><b>तुरंत क्या करें? · Action plan</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div>' +
-      '<div class="np-quick"><b>निष्कर्ष · CONCLUSION</b> ' + esc(words(lc, 150)) + '</div></div>' +
-      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div>' +
+      '</div>' +
+      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad">' + adHtml(adAt(0), 'strip') + '</div>' +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Report within the Golden Hour</span></div>' + foot(1) + '</div>';
   }
   function surakshaPage(n) {
-    const B = BANK(); const tip = pickDay(B.tips, 0); const mob = pickDay(B.mobile, 0); const scam = pickDay(B.scams, 0); const cs = pickDay(B.cases, 0);
-    const fam = pickDay(B.family.filter((x) => x.who === ['seniors', 'women', 'students'][dayNo() % 3]), Math.floor(dayNo() / 3)); const qz = pickDay(B.quiz, 0);
+    const B = BANK(); const tip = dailyOf('tip', 'tips', 1); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const cs = dailyOf('case', 'cases', 2);
+    const fam = (S.ed && S.ed.pack && S.ed.pack.family) || pickDay(B.family, 0, 1); const qz = dailyOf('quiz', 'quiz', 4);
     const whoLbl = { seniors: 'परिवार का कोना · Family Corner — बुज़ुर्ग / Seniors', women: 'परिवार का कोना · Family Corner — महिलाएं / Women', students: 'परिवार का कोना · Family Corner — युवा / Students' };
     return '<div class="sheet sura bs">' + topBar('सुरक्षा पन्ना · Suraksha Page', n) +
       '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">सुरक्षा पन्ना <small>Daily Digital Safety Page</small></h3></div><div class="sr-body" data-base="15">' +
@@ -364,7 +376,7 @@
       '</div></div>' +
       '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + esc(whoLbl[fam.who]) + '</b><p class="hi">' + esc(fam.hi) + '</p><p class="en">' + esc(fam.en) + '</p></div>' : '') +
       (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 दिमागी कसरत · Spot the Fake</b><p class="hi">' + esc(qz.qHi) + '</p><p class="en">' + esc(qz.qEn) + '</p><div class="ans">उत्तर / Answer: ' + esc(qz.aHi) + ' · ' + esc(qz.aEn) + '</div></div>' : '') + '</div></div>' +
-      '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Golden Hour</span></div>' + foot(n) + '</div>';
+      '<div class="sr-ads">' + adHtml(adAt(1), 'tall') + adHtml(adAt(2), 'tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Golden Hour</span></div>' + foot(n) + '</div>';
   }
   function deskPage(st, n) {
     const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
@@ -373,11 +385,12 @@
       '<div class="tp-box"><b>' + esc(L().learn) + '</b>' + esc(L().learnTxt) + ' <b class="dk-in">' + esc(learnHost()) + '</b></div>' +
       '<div class="tp-box"><b>' + esc(L().about) + '</b>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</div>' +
       '<div class="tp-box"><b>' + esc(L().src) + '</b>' + esc(srcs.join(' · ')) + '</div></div>' +
-      '<div><h4 class="dk-h">' + esc(L().gloss) + '</h4>' + GLOSS[S.lang].map((g) => '<div class="tp-box"><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</div>').join('') + '</div></div>' + foot(n) + '</div>';
+      '<div><h4 class="dk-h">' + esc(L().gloss) + '</h4>' + GLOSS[S.lang].map((g) => '<div class="tp-box"><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</div>').join('') + '</div></div><div class="bs-ad tallbox">' + adHtml(adAt(n + 5), 'wide') + '</div>' + foot(n) + '</div>';
   }
   /** Fit one story box of a page: photo and text sizes are tuned so the box is full but nothing is cut. */
   function fitCell(c) {
     const ph = c.querySelector('.bc-ph'); const bd = c.querySelector('.bc-bd'); const cl = c.querySelector('.bc-cl:not(.red)'); const small = c.classList.contains('sm');
+    if (bd) bd.style.display = '';
     let h = small ? 120 : 190, f = 12.6; const hMax = small ? 190 : 320;
     const ap = () => { if (ph) ph.style.setProperty('--ph', h + 'px'); if (bd) bd.style.fontSize = f + 'px'; if (cl) cl.style.fontSize = (f - 0.2) + 'px'; };
     const over = () => c.scrollHeight > c.clientHeight + 1; ap();
@@ -386,15 +399,15 @@
   }
   /** Shrink or grow the front page and the Suraksha page so they fill the sheet exactly. */
   function fitFixed(el) {
-    if (!el) return; const lim = el.clientHeight; const pic = el.querySelector('.np-pic'); const body = el.querySelector('.sr-body');
+    if (!el) return; const lim = el.clientHeight; const pic = el.querySelector('.np-pic'); const body = el.querySelector('.sr-body'); const lead = el.querySelector('.np-lead');
     el.querySelectorAll('.bc').forEach(fitCell);
-    const base = body ? +(body.dataset.base || 15) : 15; const over = () => el.scrollHeight > lim || (body && body.scrollHeight > body.clientHeight + 1);
-    let ph = pic ? +(pic.dataset.ph || 330) : 0, f = 1;
+    const base = body ? +(body.dataset.base || 15) : 15; const over = () => el.scrollHeight > lim || (body && body.scrollHeight > body.clientHeight + 1) || (lead && lead.scrollHeight > lead.clientHeight + 1);
+    let ph = pic ? +(pic.dataset.ph || 260) : 0, f = 1;
     const apply = () => { if (pic) pic.style.setProperty('--ph', ph + 'px'); if (body) body.style.fontSize = (base * f) + 'px'; };
     apply();
     for (let i = 0; i < 60 && over(); i++) { if (pic && ph > 90) ph -= 10; else if (f > 0.7) f -= 0.03; else break; apply(); }
-    if (pic && !over()) for (let i = 0; i < 30 && ph < 300; i++) { const p0 = ph; ph += 8; apply(); if (over()) { ph = p0; apply(); break; } }
-    if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.3) { f = pf; apply(); break; } } }
+    if (pic && !over()) for (let i = 0; i < 30 && ph < 280; i++) { const p0 = ph; ph += 8; apply(); if (over()) { ph = p0; apply(); break; } }
+    if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
   }
   function buildPages() {
     const st = stories(); const pages = [];
