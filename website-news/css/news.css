@@ -701,3 +701,31 @@ body.lang-hi .bc.h .bc-h{font-size:19px}
 .ep-stage.zoomed .pw{margin:0 auto}
 .ep-stage.zoomed{cursor:grab}
 .bs-t4{grid-template-columns:.8fr 1.25fr}.bs-t4.mir{grid-template-columns:1.25fr .8fr}.bc.h{grid-template-columns:32% 1fr}
+
+/* =========================================================
+   Boxed news style (same look as the Suraksha page): bordered boxes with a coloured top bar and a soft tint
+   ========================================================= */
+.sheet.bs .bc,.sheet.bs .bc.l,.sheet.bs .bc.r,.sheet.bs .bc.tp,.sheet.bs .bc.bt,.sheet.bs .bs-t3 .bc,.sheet.bs .bs-t4 .bc,.sheet.bs .bs-t4.mir .bc,.sheet.bs .bs-row3 .bc{border:1px solid #cfd3da!important;border-top:4px solid var(--cc,#0066ff)!important;background:var(--tint,#fff)!important;padding:8px 11px 9px!important}
+.sheet.bs .bc.fill{background:#fff!important;padding:0!important;border-top-color:#ff9f1c!important}
+.bs-grid,.bs-t3,.bs-t4,.bs-wrap .bs-grid{gap:10px}
+.bs-row3{gap:10px;border-top:0;padding-top:0}
+.bs-band{padding:0;border:0}
+.bs-side{border:0;padding-left:0;padding-right:0}.bs-wrap.sl .bs-side{border:0;padding:0}
+.bc-t{display:block;font:800 11.5px 'Noto Sans Devanagari',Inter,sans-serif!important;color:var(--cc,#c8102e);letter-spacing:.2px;margin:0 0 4px;text-transform:none}
+.bc-h{font-family:'Noto Sans Devanagari',Inter,sans-serif!important;font-weight:800;letter-spacing:-.3px;font-size:25px;line-height:1.2;color:#111;margin:0 0 6px}
+body.lang-hi .bc-h{font-size:23px;line-height:1.35}
+.bc.w .bc-h{font-size:34px}.bc.h .bc-h{font-size:20px}.bs-row3 .bc-h{font-size:17px}body.lang-hi .bs-row3 .bc-h{font-size:16px}
+.bc-sub{font-family:'Noto Sans Devanagari',Inter,sans-serif!important;font-style:normal;font-weight:600;border-left:4px solid var(--cc,#c8102e);font-size:13px;color:#333}
+.bc-bd{font-family:'Noto Sans Devanagari',Inter,sans-serif!important;text-align:left;color:#1d1d1d}
+.bc-cap{font:600 10px Inter,sans-serif!important;color:#555;margin:3px 0 6px}
+.bc-src{display:none;font:600 10px Inter,'Noto Sans Devanagari',sans-serif!important;color:#666;margin-top:6px}
+.bc.nophoto .bc-src{display:block}
+.bc.nophoto.h{grid-template-columns:1fr}.bc.nophoto .bc-w2{grid-template-columns:1fr}.bc.nophoto .bc-l{display:none}
+.bc-ph{border:1px solid rgba(0,0,0,.12)}
+/* front page lead as a box too */
+.np-lead{border:1px solid #cfd3da;border-top:4px solid var(--cc,#c8102e);background:#fff;padding:8px 12px 9px}
+.np-lead .bc-t{font-size:12px}
+.sheet .np-h1{font-family:'Noto Sans Devanagari',Inter,sans-serif!important;font-weight:800;letter-spacing:-.6px}
+.sheet .np-sub{font-family:'Noto Sans Devanagari',Inter,sans-serif!important;font-style:normal;font-weight:600}
+.sheet .np-art{font-family:'Noto Sans Devanagari',Inter,sans-serif!important;text-align:left}
+.sheet .np-tz .hi{font-size:14px}

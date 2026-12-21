@@ -159,3 +159,8 @@ ZOOM, PAGE LAYOUTS, MORE ADS
 - The newspaper can be zoomed: - / + / 100% buttons, Ctrl+wheel, double click (double tap), + and - keys, pinch on phones.
 - Five different inside-page layouts (grid + ad strip, ad band in the middle, ad side column, big lead story on top, L-shape). Neighbouring pages never use the same layout and the layouts change every day.
 - 30 ads: courses, PDF handbooks (each one), tools (each one), CTF / Cyber Range labs, website pages. Ads are dealt in turn from every group, so a paper always has courses, handbooks, tools and CTF ads and no ad repeats.
+
+BOXED NEWS STYLE, REAL PHOTOS ONLY, LANGUAGE FIX
+- All news pages now use the same boxed style as the Suraksha page (coloured top bar, soft tint, section icon).
+- A photo is shown only when the story has a real photo that loads. If not, the photo is left out and the text takes the space (no drawn pictures).
+- Language fix: with English selected the front page (headline, article, teasers, boxes) and the ads are English only; Hindi shows only when Hindi is selected. The Suraksha page stays Hindi + English.

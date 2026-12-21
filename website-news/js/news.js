@@ -312,10 +312,14 @@
   function adHtml(ad, cls, shape) {
     if (!ad) return '';
     const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' || cls === 'half' || cls === 'col' ? '' : ad.path);
-    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">विज्ञापन · ADVERTISEMENT</span><b>' + esc(ad.hi[0]) + '</b><i>' + esc(ad.en[0]) + '</i><span class="ad-d">' + esc(ad.hi[1]) + '</span><span class="ad-d en">' + esc(ad.en[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
+    const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en;
+    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">' + (hi ? 'विज्ञापन' : 'ADVERTISEMENT') + ' · Tech Guardians</span><b>' + esc(tx[0]) + '</b><span class="ad-d">' + esc(tx[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
   }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
   const bi = (hi, en) => '<span class="hi">' + esc(hi) + '</span><span class="en">' + esc(en) + '</span>';
+  const PAPER_SEC = { crime: '#d93d2b', breach: '#e8890c', security: '#0066ff', ai: '#7c3aed', alert: '#c9960c', quantum: '#0daa6e', privacy: '#2563eb', india: '#db2777' };
+  const SEC_EMOJI = { crime: '🚔', breach: '🔓', security: '🛡️', ai: '🤖', alert: '🚨', quantum: '⚛️', privacy: '🔒', india: '🇮🇳' };
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const ICONS = {
     shield: '<path d="M200 36 L276 64 V122 C276 164 242 190 200 206 C158 190 124 164 124 122 V64 Z"/><path d="M164 120 L192 148 L240 96"/>',
     lock: '<rect x="146" y="104" width="108" height="86" rx="12"/><path d="M168 104 V82 a32 32 0 0 1 64 0 V104"/><circle cx="200" cy="146" r="9"/>',
@@ -349,17 +353,19 @@
     return out;
   }
   function cell(s, o) {
-    o = o || {}; const t = T(s); const img = imgOf(s); const mode = o.mode || 'v';
-    const k = '<span class="bc-k">' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</span>';
+    o = o || {}; const t = T(s); const img = imgOf(s); const mode = o.mode || 'v'; const col = PAPER_SEC[s.section] || '#0066ff';
+    const k = '<b class="bc-t">' + (SEC_EMOJI[s.section] || '📰') + ' ' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</b>';
     const h = '<h3 class="bc-h">' + esc(t.headline) + '</h3>';
-    const ph = '<div class="bc-ph"><img src="' + esc(img || artUri(s.section)) + '" alt="" data-hide-on-error="1" data-sec="' + esc(s.section) + '"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>';
+    // a real photo only: if the story has none (or it cannot be loaded) the photo is left out and the text takes the space
+    const ph = img ? '<div class="bc-ph"><img src="' + esc(img) + '" alt="" data-hide-on-error="1" data-real="1"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>' : '';
     const sub = (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '');
     const bd = '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>';
-    const cls = 'bc ' + (mode === 'h' ? 'h ' : mode === 'w' ? 'w ' : '') + (o.cls || '');
-    const attr = ' data-open="' + s.id + '"' + (o.hmax ? ' data-hmax="' + o.hmax + '"' : '');
-    if (mode === 'h') return '<article class="' + cls + '"' + attr + '><div class="bc-l">' + ph + '</div><div class="bc-r">' + k + h + sub + bd + '</div></article>';
-    if (mode === 'w') return '<article class="' + cls + '"' + attr + '>' + k + h + '<div class="bc-w2"><div class="bc-l">' + ph + '</div><div class="bc-r">' + sub + bd + '</div></div></article>';
-    return '<article class="' + cls + '"' + attr + '>' + k + h + ph + sub + bd + '</article>';
+    const cls = 'bc ' + (mode === 'h' ? 'h ' : mode === 'w' ? 'w ' : '') + (o.cls || '') + (img ? '' : ' nophoto');
+    const attr = ' style="--cc:' + col + ';--tint:' + rgba(col, 0.055) + '" data-open="' + s.id + '"' + (o.hmax ? ' data-hmax="' + o.hmax + '"' : '');
+    const src = '<div class="bc-src">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>';
+    if (mode === 'h') return '<article class="' + cls + '"' + attr + '><div class="bc-l">' + ph + '</div><div class="bc-r">' + k + h + sub + bd + src + '</div></article>';
+    if (mode === 'w') return '<article class="' + cls + '"' + attr + '>' + k + h + '<div class="bc-w2"><div class="bc-l">' + ph + '</div><div class="bc-r">' + sub + bd + src + '</div></div></article>';
+    return '<article class="' + cls + '"' + attr + '>' + k + h + ph + sub + bd + src + '</article>';
   }
   /** Tech Guardians advertisements on the website itself (separate from the newspaper's list). */
   let wAd = [], wI = 0;
@@ -385,27 +391,29 @@
     return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + body + foot(n) + '</div>';
   }
   function frontPage(st) {
-    const lead = st[0]; const hiT = (lead.tr && lead.tr.hi) || null; const en = { headline: lead.headline, standfirst: lead.standfirst || '', body: lead.body || '', why: lead.why || '', action: lead.action || '', conclusion: lead.conclusion || '', diagram: lead.diagram || null };
-    const img = imgOf(lead); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const second = st[4] || st[1];
-    const hiHead = hiT && hiT.headline ? hiT.headline : ''; const hiSub = hiT && hiT.standfirst ? hiT.standfirst : '';
-    const hiConcl = hiT && hiT.conclusion ? hiT.conclusion : ''; const artHi = hiT && hiT.body ? (paras(hiT.body).join(' ') + ' ' + hiConcl) : ''; const art = artHi || (paras(en.body).join(' ') + ' ' + conclOf(lead));
-    const takeaways = (en.diagram && en.diagram.steps && en.diagram.steps.length ? en.diagram.steps.slice(0, 3) : [en.standfirst, en.why, 'Read the original report for full details.'].filter(Boolean).slice(0, 3));
-    const acts = sentences(en.action).slice(0, 3); const act = acts.length ? acts : FLOW.en[1].slice(0, 3);
-    const tz = (cls, pg, hi, e) => '<div class="np-tz ' + cls + '" data-jump="' + pg + '"><b>' + esc(L().page) + ' ' + (pg + 1) + '</b><span class="hi">' + esc(hi) + '</span><span class="en">' + esc(e) + '</span></div>';
+    const lead = st[0]; const t = T(lead); const lang = S.lang; const img = imgOf(lead); const second = st[4] || st[1];
+    const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3);
+    const LB = { en: { take: 'Key takeaways', act: 'What to do now', help: 'Report within the Golden Hour', mob: 'Mobile setting', scam: 'Scam alert', edition: 'Edition: All India Digital' },
+      hi: { take: 'मुख्य बातें', act: 'तुरंत क्या करें?', help: 'पहले 1 घंटे में शिकायत करें', mob: 'आज की मोबाइल सेटिंग', scam: 'फ्रॉड अलर्ट', edition: 'संस्करण: ऑल इंडिया डिजिटल' },
+      hl: { take: 'Mukhya baatein', act: 'Turant kya karein?', help: 'Pehle 1 ghante mein shikayat karein', mob: 'Mobile setting', scam: 'Fraud alert', edition: 'Edition: All India Digital' } }[lang];
+    const pick = (x) => (lang === 'hi' ? x.hi : x.en);
+    const art = paras(t.body).join(' ') + ' ' + conclOf(lead);
+    const takeaways = (t.diagram && t.diagram.steps && t.diagram.steps.length ? t.diagram.steps.slice(0, 3) : [t.standfirst, t.why].filter(Boolean).slice(0, 3));
+    const acts = sentences(t.action).slice(0, 3); const act = acts.length ? acts : FLOW[lang][1].slice(0, 3);
+    const tz = (cls, pg, text) => '<div class="np-tz ' + cls + '" data-jump="' + pg + '"><b>' + esc(L().page) + ' ' + (pg + 1) + '</b><span class="hi">' + esc(text) + '</span></div>';
+    const col = PAPER_SEC[lead.section] || '#0066ff';
+    const pic = img ? '<div class="tp-pic np-pic" data-ph="330"><img class="tp-img" alt="" src="' + esc(img) + '" data-hide-on-error="1" data-real="1"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(lead.source) + '</div></div>' : '';
     return '<div class="sheet front bs">' +
-      '<div class="np-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>Edition: All India Digital</span><span>@TechGuardians</span></div>' +
-      '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2><div class="mh">साइबर फौजी टाइम्स</div><p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><b>हर घर<br>डिजिटल सुरक्षा</b><small>Har Ghar Digital Suraksha</small></div></div>' +
-      '<div class="np-tzs">' + (mob ? tz('t1', 1, 'आज की मोबाइल सेटिंग: ' + mob.hi, 'Mobile setting: ' + mob.en) : '') + (scam ? tz('t2', 1, 'फ्रॉड अलर्ट: ' + scam.hi, 'Scam alert: ' + scam.en) : '') + (second ? tz('t3', 2, (second.tr && second.tr.hi && second.tr.hi.headline) || second.headline, second.headline) : '') + '</div>' +
-      '<div class="np-lead" data-open="' + lead.id + '"><span class="np-kick">' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</span>' +
-      '<h3 class="np-h1">' + esc(en.headline) + '</h3>' + (hiHead ? '<h3 class="np-h2">' + esc(hiHead) + '</h3>' : '') +
-      (en.standfirst ? '<p class="np-sub en">' + esc(en.standfirst) + '</p>' : '') + (hiSub ? '<p class="np-sub hi">' + esc(hiSub) + '</p>' : '') +
-      '<div class="tp-pic np-pic" data-ph="330"><img class="tp-img" alt="" src="' + esc(img || artUri(lead.section)) + '" data-hide-on-error="1" data-sec="' + esc(lead.section) + '"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(lead.source) + ' · ' + (artHi ? 'यह खबर AI डेस्क ने लिखी' : 'Written by the AI desk') + '</div></div>' +
-      '<div class="np-cols"><div class="np-art' + (artHi ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
-      '<div class="np-box"><b>मुख्य बातें · Key takeaways</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
-      '<div class="np-box red"><b>तुरंत क्या करें? · Action plan</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div>' +
-      '</div>' +
+      '<div class="np-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>' + esc(LB.edition) + '</span><span>@TechGuardians</span></div>' +
+      '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2>' + (lang === 'en' ? '' : '<div class="mh">साइबर फौजी टाइम्स</div>') + '<p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><b>' + (lang === 'hi' ? 'हर घर<br>डिजिटल सुरक्षा' : 'Har Ghar<br>Digital Suraksha') + '</b></div></div>' +
+      '<div class="np-tzs">' + (mob ? tz('t1', 1, LB.mob + ': ' + pick(mob)) : '') + (scam ? tz('t2', 1, LB.scam + ': ' + pick(scam)) : '') + (second ? tz('t3', 2, T(second).headline) : '') + '</div>' +
+      '<div class="np-lead' + (img ? '' : ' nophoto') + '" data-open="' + lead.id + '" style="--cc:' + col + '"><b class="bc-t">' + (SEC_EMOJI[lead.section] || '📰') + ' ' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</b>' +
+      '<h3 class="np-h1">' + esc(t.headline) + '</h3>' + (t.standfirst ? '<p class="np-sub">' + esc(t.standfirst) + '</p>' : '') + pic +
+      '<div class="np-cols"><div class="np-art' + (lang === 'hi' ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
+      '<div class="np-box"><b>' + esc(LB.take) + '</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="np-box red"><b>' + esc(LB.act) + '</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div></div>' +
       '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adSlot('half') + adSlot('half') + '</div>' +
-      '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Report within the Golden Hour</span></div>' + foot(1) + '</div>';
+      '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + esc(LB.help) + '</span></div>' + foot(1) + '</div>';
   }
   function surakshaPage(n) {
     const B = BANK(); const tip = dailyOf('tip', 'tips', 1); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const cs = dailyOf('case', 'cases', 2);
@@ -444,7 +452,7 @@
     const rr = c.querySelector('.bc-r'); const over = () => c.scrollHeight > c.clientHeight + 1 || (rr && rr.scrollHeight > rr.clientHeight + 1); ap();
     // order: smaller photo, then smaller type (the whole text is kept), then the smallest photo, and only at the very end fewer words
     for (let i = 0; i < 120 && over(); i++) { if (h > hMid) h -= 10; else if (f > fMin) f -= 0.2; else if (h > hMin) h -= 10; else if (bd && keep > 30) { keep = Math.floor(keep * 0.94); setWords(keep); } else break; ap(); }
-    if (!over() && keep === total) for (let i = 0; i < 60; i++) { const h0 = h, f0 = f; if (f < 12.6) f += 0.2; else if (h < hMax) h += 8; else if (f < 13.8) f += 0.2; else break; ap(); if (over()) { h = h0; f = f0; ap(); break; } }
+    if (!over() && keep === total) for (let i = 0; i < 60; i++) { const h0 = h, f0 = f; if (f < 12.6) f += 0.2; else if (ph && h < hMax) h += 8; else if (f < (ph ? 13.8 : 17.5)) f += 0.2; else break; ap(); if (over()) { h = h0; f = f0; ap(); break; } }
   }
   /** Shrink or grow the front page and the Suraksha page so they fill the sheet exactly. */
   function fitFixed(el) {
@@ -456,6 +464,7 @@
     apply();
     for (let i = 0; i < 90 && over(); i++) { if (pic && ph > 150) ph -= 10; else if (art && af > 9) af -= 0.3; else if (pic && ph > 90) ph -= 10; else if (f > 0.7) f -= 0.03; else break; apply(); }
     if (pic && !over()) for (let i = 0; i < 30 && ph < 280; i++) { const p0 = ph; ph += 8; apply(); if (over()) { ph = p0; apply(); break; } }
+    if (art && !pic && !over()) { for (let i = 0; i < 40 && af < 21; i++) { const a0 = af; af += 0.3; apply(); if (over()) { af = a0; apply(); break; } } }
     if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
   }
   function buildPages() {
@@ -669,7 +678,11 @@
     $('theme').addEventListener('click', () => { const c = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', c); try { localStorage.setItem('tgn-theme', c); } catch (x) { /* ignore */ } });
     $('menu').addEventListener('click', () => { const n = $('main-nav'); const o = n.classList.toggle('open'); $('menu').setAttribute('aria-expanded', String(o)); });
     document.addEventListener('error', (e) => { const el = e.target; if (!el || el.tagName !== 'IMG' || !el.dataset.hideOnError) return;
-      if (el.dataset.sec) { delete el.dataset.hideOnError; el.src = artUri(el.dataset.sec); return; }
+      if (el.dataset.real) {                                          // a news photo that cannot be loaded: leave it out and give the room to the text
+        const box = el.closest('.bc-ph') || el.closest('.np-pic'); const c = el.closest('.bc') || el.closest('.np-lead'); if (!box || !c) return;
+        const cap = box.classList.contains('bc-ph') ? box.nextElementSibling : null; if (cap && cap.classList.contains('bc-cap')) cap.remove(); box.remove();
+        c.classList.add('nophoto'); const sh = c.closest('.sheet'); if (sh && (sh.classList.contains('front'))) fitFixed(sh); else fitCell(c); return;
+      }
       const pic = el.classList.contains('tp-img') ? el.closest('.tp-pic') : null;
       if (pic) { pic.innerHTML = '<div class="tp-ban"><img src="/img/logo-1024.png" alt=""/><span>' + esc(el.dataset.art || '') + '</span></div>'; fitAll(pic.closest('.slot') || document); } else el.style.display = 'none'; }, true);
     const h = (location.hash || '').slice(1); if (['paper', 'stories', 'wire', 'archive'].indexOf(h) !== -1) S.view = h;
