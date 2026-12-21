@@ -40,14 +40,14 @@ function tg_adm_log(string $what): void
     @file_put_contents($f, $line, FILE_APPEND | LOCK_EX);
 }
 /** Every state-changing request must be JSON, carry our header and come from this site (stops cross-site requests). */
-function tg_adm_post(): array
+function tg_adm_post(int $max = 2000000): array
 {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') tg_error('POST required.', 405);
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'tgn-admin') tg_error('Request refused.', 403);
     $o = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($o !== '' && strcasecmp((string)parse_url($o, PHP_URL_HOST), (string)preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '')) !== 0) tg_error('Request refused.', 403);
     $raw = file_get_contents('php://input') ?: '';
-    if (strlen($raw) > 2000000) tg_error('Too much data.', 413);
+    if (strlen($raw) > $max) tg_error('Too much data.', 413);
     $d = json_decode($raw, true);
     return is_array($d) ? $d : [];
 }

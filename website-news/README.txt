@@ -164,3 +164,9 @@ BOXED NEWS STYLE, REAL PHOTOS ONLY, LANGUAGE FIX
 - All news pages now use the same boxed style as the Suraksha page (coloured top bar, soft tint, section icon).
 - A photo is shown only when the story has a real photo that loads. If not, the photo is left out and the text takes the space (no drawn pictures).
 - Language fix: with English selected the front page (headline, article, teasers, boxes) and the ads are English only; Hindi shows only when Hindi is selected. The Suraksha page stays Hindi + English.
+
+ATTRACTIVE ADS (PICTURE / SVG / VIDEO), SURAKSHA PAGE LAST + LANGUAGE
+- Ads are dark gradient banners with a kind ribbon (COURSE, PDF HANDBOOK, TOOL, CTF LAB) and a bright button.
+- Admin > Ads: add your own ads with a PNG/JPG/WEBP picture, a plain SVG (checked, no scripts) or a short MP4/WEBM video (up to ~6 MB; bigger ones by File Manager into uploads/). A video plays by itself (muted, looping) on screen; the PDF uses its poster picture.
+- Your ads are stored in api/data/ads.json and served by api/ads.php.
+- The Suraksha page is now the LAST page and follows the chosen language (English / Hindi). Case studies now have English text too.

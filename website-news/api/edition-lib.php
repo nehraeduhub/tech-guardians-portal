@@ -193,7 +193,7 @@ Return ONLY one JSON object, no markdown:
 {"tip":{"en":"max 28 words","hi":"max 40 words"},
  "mobile":{"en":"setting name","hi":"setting name in Hindi","path":"Settings > ... > ...","whyHi":"1-2 short Hindi sentences","whyEn":"1 short sentence"},
  "scam":{"en":"scam name","hi":"scam name in Hindi","flags":[["red flag EN","red flag HI"],["..",".."],["..",".."]]},
- "case":{"hi":"60-80 word illustrative story in Hindi where an ordinary person spots a scam and saves money","mHi":"one-line moral in Hindi","mEn":"one-line moral in English"},
+ "case":{"hi":"60-80 word illustrative story in Hindi where an ordinary person spots a scam and saves money","en":"the same story in English, 60-80 words","mHi":"one-line moral in Hindi","mEn":"one-line moral in English"},
  "family":{"who":"seniors|women|students","hi":"one tip in Hindi, max 35 words","en":"same tip in English, max 30 words"},
  "quiz":{"qHi":"spot the fake question in Hindi","qEn":"same in English","aHi":"short answer in Hindi","aEn":"short answer in English"}}
 TXT;
@@ -210,7 +210,7 @@ function tg_ed_pack_ok($p): ?array
         $fl = []; foreach (array_slice($c['flags'], 0, 3) as $f) { if (!is_array($f) || count($f) < 2) { $fl = []; break; } $fl[] = [$s($f[0], 120), $s($f[1], 140)]; }
         if (count($fl) === 3) $out['scam'] = ['en' => $a, 'hi' => $b, 'flags' => $fl];
     }
-    $c = $p['case'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 700)) && mb_strlen($a) > 60) $out['case'] = ['hi' => $a, 'mHi' => $s($c['mHi'] ?? '', 160), 'mEn' => $s($c['mEn'] ?? '', 160)];
+    $c = $p['case'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 700)) && mb_strlen($a) > 60) $out['case'] = ['hi' => $a, 'en' => $s($c['en'] ?? '', 700), 'mHi' => $s($c['mHi'] ?? '', 160), 'mEn' => $s($c['mEn'] ?? '', 160)];
     $c = $p['family'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 300)) && ($b = $s($c['en'] ?? '', 260)) !== '') $out['family'] = ['who' => in_array($c['who'] ?? '', ['seniors', 'women', 'students'], true) ? $c['who'] : 'seniors', 'hi' => $a, 'en' => $b];
     $c = $p['quiz'] ?? null; if (is_array($c) && $hiOk($a = $s($c['qHi'] ?? '', 260)) && ($b = $s($c['qEn'] ?? '', 240)) !== '' && ($d = $s($c['aEn'] ?? '', 200)) !== '') $out['quiz'] = ['qHi' => $a, 'qEn' => $b, 'aHi' => $s($c['aHi'] ?? '', 200), 'aEn' => $d];
     return $out ?: null;

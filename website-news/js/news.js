@@ -166,7 +166,7 @@
       html += '<div class="wad-row">' + webAd() + '</div>'; let blocks = 0;
       SEC_ORDER.forEach((k) => { const r = rows.filter((x) => x.section === k && !used.has(x.id)); if (r.length) { html += secBlock(k, r); blocks++; if (blocks % 2 === 0) html += '<div class="wad-row' + (blocks % 4 === 2 ? ' two' : '') + '">' + webAd() + (blocks % 4 === 2 ? webAd() : '') + '</div>'; } });
     } else html += '<div class="wad-row">' + webAd() + '</div><div class="cards">' + rows.map(cardHtml).join('') + '</div>';
-    root.innerHTML = html;
+    root.innerHTML = html; playVideos(root);
   }
   function renderFootSecs() {
     if (!$('foot-secs')) return;
@@ -283,7 +283,7 @@
   function fitAd(a) {
     const t = a.querySelector('.ad-t'); if (!t) return; const tag = (x) => t.querySelectorAll(x);
     a.style.setProperty('--as', 1); tag('.ad-d').forEach((d) => { d.style.display = ''; });
-    const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1;
+    const em = t.querySelector('em'); const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1 || (em && em.getBoundingClientRect().bottom > t.getBoundingClientRect().bottom + 0.5);
     for (let sc = 1; sc >= 0.66 && over(); sc -= 0.06) a.style.setProperty('--as', sc.toFixed(2));
     if (over()) { const en = t.querySelector('.ad-d.en'); if (en) en.style.display = 'none'; }
     if (over()) { const hi = t.querySelector('.ad-d:not(.en)'); if (hi) hi.style.display = 'none'; }
@@ -296,10 +296,24 @@
   const pickDay = (arr, k, stride) => (arr && arr.length ? arr[((((dayNo() * (stride || 1)) + (k || 0)) % arr.length) + arr.length) % arr.length] : null);
   /** Today's box: the AI-written one saved with the edition, else a rotating one from bank.js (never the same two days in a row). */
   const dailyOf = (kind, key, stride, k) => ((S.ed && S.ed.pack && S.ed.pack[kind]) || pickDay(BANK()[key], k || 0, stride));
+  let CUSTOM = { builtin: true, ads: [] };            // your own ads from /admin/ > Ads (pictures, SVG or short videos)
+  const adsList = () => (CUSTOM.ads || []).concat(CUSTOM.builtin === false ? [] : (BANK().ads || []));
+  const KIND = { course: ['COURSE', 'कोर्स', '#0066ff'], pdf: ['PDF HANDBOOK', 'PDF हैंडबुक', '#7c3aed'], tool: ['TOOL', 'टूल', '#0b9a62'], ctf: ['CTF LAB', 'CTF लैब', '#d93d2b'], site: ['TECH GUARDIANS', 'टेक गार्डियन्स', '#0b4aa8'] };
+  const isVideo = (u) => /\.(mp4|webm)(\?|$)/i.test(u || '');
+  const adSrc = (ad) => ad.media || ('/img/ads/' + ad.img + '.jpg');
+  const adLink = (ad) => (/^https:\/\//i.test(ad.path || '') ? ad.path : siteBase() + (ad.path || '/'));
+  const adHost = (ad, short) => { try { const u = new URL(adLink(ad)); return u.host + (short || u.pathname === '/' ? '' : u.pathname); } catch (e) { return learnHost(); } };
+  /** Picture, SVG or video of an ad. A video plays by itself, muted and looping (the PDF uses its poster picture). */
+  function adMediaHtml(ad) {
+    const src = adSrc(ad);
+    if (isVideo(src)) return '<video class="ad-vid" src="' + esc(src) + '"' + (ad.poster ? ' poster="' + esc(ad.poster) + '"' : '') + ' autoplay muted loop playsinline preload="metadata"></video>';
+    return '<img src="' + esc(src) + '" alt=""/>';
+  }
+  const playVideos = (root) => (root || document).querySelectorAll('video.ad-vid').forEach((v) => { v.muted = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); });
   /** Deals the ads of ONE newspaper: every ad is different (the list is rotated by date, so each day starts with other ads). */
   let adQ = [], adI = 0;
   const adReset = (shift) => {
-    const all = BANK().ads || []; if (!all.length) { adQ = []; adI = 0; return; }
+    const all = adsList(); if (!all.length) { adQ = []; adI = 0; return; }
     const kinds = ['course', 'pdf', 'tool', 'ctf', 'site'];
     let groups = kinds.map((k, gi) => { const g = all.filter((x) => x.k === k); if (!g.length) return g; const off = (dayNo() * 3 + gi * 2 + (shift || 0)) % g.length; return g.slice(off).concat(g.slice(0, off)); }).filter((g) => g.length);
     const r = dayNo() % groups.length; groups = groups.slice(r).concat(groups.slice(0, r));       // another kind leads each day
@@ -311,9 +325,8 @@
   /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
   function adHtml(ad, cls, shape) {
     if (!ad) return '';
-    const url = siteBase() + ad.path; const host = learnHost() + (ad.path === '/' || cls === 'half' || cls === 'col' ? '' : ad.path);
-    const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en;
-    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt=""/><div class="ad-t"><span class="ad-tag">' + (hi ? 'विज्ञापन' : 'ADVERTISEMENT') + ' · Tech Guardians</span><b>' + esc(tx[0]) + '</b><span class="ad-d">' + esc(tx[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
+    const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en; const kd = KIND[ad.k] || KIND.site; const host = adHost(ad, cls === 'half' || cls === 'col');
+    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" style="--kc:' + kd[2] + '" href="' + esc(adLink(ad)) + '" target="_blank" rel="noopener noreferrer">' + adMediaHtml(ad) + '<div class="ad-t"><span class="ad-top"><span class="ad-k">' + esc(hi ? kd[1] : kd[0]) + '</span><span class="ad-tag">' + (hi ? 'विज्ञापन' : 'AD') + '</span></span><b>' + esc(tx[0]) + '</b><span class="ad-d">' + esc(tx[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
   }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
   const bi = (hi, en) => '<span class="hi">' + esc(hi) + '</span><span class="en">' + esc(en) + '</span>';
@@ -369,10 +382,10 @@
   }
   /** Tech Guardians advertisements on the website itself (separate from the newspaper's list). */
   let wAd = [], wI = 0;
-  const wReset = () => { const a = (BANK().ads || []).slice(); if (!a.length) { wAd = []; return; } const off = (dayNo() * 5 + 7) % a.length; wAd = a.slice(off).concat(a.slice(0, off)); wI = 0; };
+  const wReset = () => { const a = adsList().slice(); if (!a.length) { wAd = []; return; } const off = (dayNo() * 5 + 7) % a.length; wAd = a.slice(off).concat(a.slice(0, off)); wI = 0; };
   function webAd() {
-    if (!wAd.length) return ''; const ad = wAd[wI % wAd.length]; const shape = wI % 2 === 0 ? 'c' : 's'; wI++; const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en;
-    return '<a class="wad sh-' + shape + '" href="' + esc(siteBase() + ad.path) + '" target="_blank" rel="noopener noreferrer"><img src="/img/ads/' + esc(ad.img) + '.jpg" alt="" loading="lazy"/><div class="wad-t"><span class="wad-tag">' + (hi ? 'विज्ञापन' : 'ADVERTISEMENT') + ' · Tech Guardians</span><b>' + esc(tx[0]) + '</b><p>' + esc(tx[1]) + '</p><em>' + esc(learnHost() + (ad.path === '/' ? '' : ad.path)) + ' →</em></a>'.replace('</a>', '</div></a>');
+    if (!wAd.length) return ''; const ad = wAd[wI % wAd.length]; const shape = wI % 2 === 0 ? 'c' : 's'; wI++; const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en; const kd = KIND[ad.k] || KIND.site;
+    return '<a class="wad sh-' + shape + '" style="--kc:' + kd[2] + '" href="' + esc(adLink(ad)) + '" target="_blank" rel="noopener noreferrer">' + adMediaHtml(ad) + '<div class="wad-t"><span class="wad-top"><span class="ad-k">' + esc(hi ? kd[1] : kd[0]) + '</span><span class="wad-tag">' + (hi ? 'विज्ञापन' : 'ADVERTISEMENT') + ' · Tech Guardians</span></span><b>' + esc(tx[0]) + '</b><p>' + esc(tx[1]) + '</p><em>' + esc(adHost(ad)) + ' →</em></div></a>';
   }
   function filler(k) { return '<article class="bc fill">' + adSlot('tall') + '</article>'; }
   /** An inside page. Five different layouts (2x2 grid with an ad strip, ad band in the middle, ad side column, big lead story on top, L-shape). The layout changes with the date and the page number, so neighbouring pages never look the same. */
@@ -390,7 +403,7 @@
     else body = '<div class="bs-t4' + (alt ? ' mir' : '') + '">' + mk(0, { cls: 'a1', hmax: 440 }) + mk(1, { mode: 'h', cls: 'a2' }) + mk(2, { mode: 'h', cls: 'a3' }) + mk(3, { mode: 'h', cls: 'a4 nbb' }) + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
     return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + body + foot(n) + '</div>';
   }
-  function frontPage(st) {
+  function frontPage(st, meta) {
     const lead = st[0]; const t = T(lead); const lang = S.lang; const img = imgOf(lead); const second = st[4] || st[1];
     const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3);
     const LB = { en: { take: 'Key takeaways', act: 'What to do now', help: 'Report within the Golden Hour', mob: 'Mobile setting', scam: 'Scam alert', edition: 'Edition: All India Digital' },
@@ -406,7 +419,7 @@
     return '<div class="sheet front bs">' +
       '<div class="np-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>' + esc(LB.edition) + '</span><span>@TechGuardians</span></div>' +
       '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2>' + (lang === 'en' ? '' : '<div class="mh">साइबर फौजी टाइम्स</div>') + '<p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><b>' + (lang === 'hi' ? 'हर घर<br>डिजिटल सुरक्षा' : 'Har Ghar<br>Digital Suraksha') + '</b></div></div>' +
-      '<div class="np-tzs">' + (mob ? tz('t1', 1, LB.mob + ': ' + pick(mob)) : '') + (scam ? tz('t2', 1, LB.scam + ': ' + pick(scam)) : '') + (second ? tz('t3', 2, T(second).headline) : '') + '</div>' +
+      '<div class="np-tzs">' + (mob ? tz('t1', meta.sura, LB.mob + ': ' + pick(mob)) : '') + (scam ? tz('t2', meta.sura, LB.scam + ': ' + pick(scam)) : '') + (second ? tz('t3', meta.second, T(second).headline) : '') + '</div>' +
       '<div class="np-lead' + (img ? '' : ' nophoto') + '" data-open="' + lead.id + '" style="--cc:' + col + '"><b class="bc-t">' + (SEC_EMOJI[lead.section] || '📰') + ' ' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</b>' +
       '<h3 class="np-h1">' + esc(t.headline) + '</h3>' + (t.standfirst ? '<p class="np-sub">' + esc(t.standfirst) + '</p>' : '') + pic +
       '<div class="np-cols"><div class="np-art' + (lang === 'hi' ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
@@ -416,21 +429,23 @@
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + esc(LB.help) + '</span></div>' + foot(1) + '</div>';
   }
   function surakshaPage(n) {
-    const B = BANK(); const tip = dailyOf('tip', 'tips', 1); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const cs = dailyOf('case', 'cases', 2);
+    const B = BANK(); const hi = S.lang === 'hi'; const P = (h, e) => (hi ? h : e);
+    const tip = dailyOf('tip', 'tips', 1); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const cs = dailyOf('case', 'cases', 2);
     const fam = (S.ed && S.ed.pack && S.ed.pack.family) || pickDay(B.family, 0, 1); const qz = dailyOf('quiz', 'quiz', 4);
-    const whoLbl = { seniors: 'परिवार का कोना · Family Corner — बुज़ुर्ग / Seniors', women: 'परिवार का कोना · Family Corner — महिलाएं / Women', students: 'परिवार का कोना · Family Corner — युवा / Students' };
-    return '<div class="sheet sura bs">' + topBar('सुरक्षा पन्ना · Suraksha Page', n) +
-      '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">सुरक्षा पन्ना <small>Daily Digital Safety Page</small></h3></div><div class="sr-body" data-base="15">' +
+    const whoLbl = { seniors: P('बुज़ुर्ग', 'Seniors'), women: P('महिलाएं', 'Women'), students: P('युवा / छात्र', 'Students') };
+    const csText = hi ? cs && cs.hi : cs && (cs.en || cs.hi);
+    return '<div class="sheet sura bs">' + topBar(P('सुरक्षा पन्ना', 'Suraksha Page'), n) +
+      '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना', 'Daily Digital Safety Page') + '</small></h3></div><div class="sr-body" data-base="15">' +
       '<div class="sr-cols"><div class="sr-col">' +
-      (scam ? '<div class="sr-box alert"><b class="sr-t">🚨 आज का फ्रॉड अलर्ट · Scam of the Day</b><h4>' + esc(scam.hi) + '<small>' + esc(scam.en) + '</small></h4><div class="sr-s">कैसे पहचानें · Red flags</div><ul>' + scam.flags.map((f) => '<li><span class="hi">' + esc(f[1]) + '</span><span class="en">' + esc(f[0]) + '</span></li>').join('') + '</ul></div>' : '') +
-      (cs ? '<div class="sr-box"><b class="sr-t">📖 केस स्टडी · Case Study <i>(उदाहरण / illustrative)</i></b><p class="hi">' + esc(cs.hi) + '</p><div class="moral"><b>TechGuardians सीख / Moral:</b> <span class="hi">' + esc(cs.mHi) + '</span><span class="en">' + esc(cs.mEn) + '</span></div></div>' : '') +
+      (scam ? '<div class="sr-box alert"><b class="sr-t">🚨 ' + P('आज का फ्रॉड अलर्ट', 'Scam of the Day') + '</b><h4>' + esc(P(scam.hi, scam.en)) + '</h4><div class="sr-s">' + P('कैसे पहचानें', 'Red flags') + '</div><ul>' + scam.flags.map((f) => '<li><span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? f[1] : f[0]) + '</span></li>').join('') + '</ul></div>' : '') +
+      (csText ? '<div class="sr-box"><b class="sr-t">📖 ' + P('केस स्टडी', 'Case Study') + ' <i>(' + P('उदाहरण', 'illustrative') + ')</i></b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(csText) + '</p><div class="moral"><b>' + P('TechGuardians सीख:', 'TechGuardians moral:') + '</b> <span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? cs.mHi : cs.mEn) + '</span></div></div>' : '') +
       '</div><div class="sr-col">' +
-      (tip ? '<div class="sr-box tip"><b class="sr-t">💡 आज की साइबर टिप · Daily Cyber Tip</b><p class="hi">' + esc(tip.hi) + '</p><p class="en">' + esc(tip.en) + '</p></div>' : '') +
-      (mob ? '<div class="sr-box mob"><b class="sr-t">📱 आज की मोबाइल सेटिंग · Mobile Setting</b><h4>' + esc(mob.hi) + '<small>' + esc(mob.en) + '</small></h4><code>' + esc(mob.path) + '</code><p class="hi">' + esc(mob.whyHi) + '</p><p class="en">' + esc(mob.whyEn) + '</p></div>' : '') +
+      (tip ? '<div class="sr-box tip"><b class="sr-t">💡 ' + P('आज की साइबर टिप', 'Daily Cyber Tip') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(tip.hi, tip.en)) + '</p></div>' : '') +
+      (mob ? '<div class="sr-box mob"><b class="sr-t">📱 ' + P('आज की मोबाइल सेटिंग', 'Mobile Setting of the Day') + '</b><h4>' + esc(P(mob.hi, mob.en)) + '</h4><code>' + esc(mob.path) + '</code><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(mob.whyHi, mob.whyEn)) + '</p></div>' : '') +
       '</div></div>' +
-      '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + esc(whoLbl[fam.who]) + '</b><p class="hi">' + esc(fam.hi) + '</p><p class="en">' + esc(fam.en) + '</p></div>' : '') +
-      (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 दिमागी कसरत · Spot the Fake</b><p class="hi">' + esc(qz.qHi) + '</p><p class="en">' + esc(qz.qEn) + '</p><div class="ans">उत्तर / Answer: ' + esc(qz.aHi) + ' · ' + esc(qz.aEn) + '</div></div>' : '') + '</div></div>' +
-      '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>पहले 1 घंटे में शिकायत करें / Golden Hour</span></div>' + foot(n) + '</div>';
+      '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + P('परिवार का कोना — ', 'Family Corner — ') + esc(whoLbl[fam.who] || '') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(fam.hi, fam.en)) + '</p></div>' : '') +
+      (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 ' + P('दिमागी कसरत — असली या नकली?', 'Spot the Fake') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(qz.qHi, qz.qEn)) + '</p><div class="ans">' + P('उत्तर: ', 'Answer: ') + esc(P(qz.aHi, qz.aEn)) + '</div></div>' : '') + '</div></div>' +
+      '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + P('पहले 1 घंटे में शिकायत करें', 'Report within the Golden Hour') + '</span></div>' + foot(n) + '</div>';
   }
   function deskPage(st, n) {
     const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
@@ -470,14 +485,15 @@
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    adReset(); pages.push({ html: frontPage(st), label: L().front, jump: 0 });
-    pages.push({ html: surakshaPage(2), label: 'सुरक्षा पन्ना · Suraksha Page' });
-    let n = 3;
-    for (let i = 4; i < st.length || (i === 4 && !pages[2]); i += 4) {
-      const list = st.slice(i, i + 4); if (!list.length) break;
+    const nContent = st.length > 4 ? Math.ceil((st.length - 4) / 4) : 0; const total = 1 + nContent + 2;      // front + story pages + desk + Suraksha (last)
+    adReset(); pages.push({ html: frontPage(st, { sura: total - 1, second: nContent > 0 ? 1 : total - 2 }), label: L().front, jump: 0 });
+    let n = 2;
+    for (let i = 4; i < st.length; i += 4) {
+      const list = st.slice(i, i + 4);
       pages.push({ html: contentPage(list, n), label: secName(list[0].section) + ' · ' + words(T(list[0]).headline, 7) }); n++;
     }
-    pages.push({ html: deskPage(st, n), label: L().desk });
+    pages.push({ html: deskPage(st, n), label: L().desk }); n++;
+    pages.push({ html: surakshaPage(n), label: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha Page' });
     S.pages = pages; if (S.cur >= pages.length) S.cur = 0;
   }
 
@@ -491,7 +507,7 @@
     $('ep-jump').innerHTML = pg.map((p, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(p.label) + '</option>').join('');
     stage.innerHTML = '<div class="car" id="car"><div class="track" id="track" style="width:' + (N * w) + 'px;transform:translateX(' + (-S.cur * w) + 'px)">' +
       pg.map((p, i) => '<div class="slot" data-i="' + i + '" style="width:' + w + 'px"><div class="pw" style="width:' + pw + 'px;height:' + ph + 'px"><div class="pin" style="transform:scale(' + sc + ')">' + p.html + '</div></div></div>').join('') + '</div></div>';
-    fitAll(stage); bindDrag(); pos(); if ((S.zoom || 1) > 1.02) stage.classList.add('zoomed');
+    fitAll(stage); bindDrag(); pos(); playVideos(stage); if ((S.zoom || 1) > 1.02) stage.classList.add('zoomed');
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAll($('ep-stage')));
   }
   function bindDrag() {
@@ -524,8 +540,15 @@
   const loadScript = (src) => new Promise((res, rej) => { if (document.querySelector('script[data-lib="' + src + '"]')) { res(); return; } const el = document.createElement('script'); el.src = src; el.dataset.lib = src; el.onload = res; el.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(el); });
   const imgsReady = (root) => Promise.all(Array.from(root.querySelectorAll('img')).map((im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; setTimeout(r, 4000); }))));
   /** html2canvas cannot draw SVG pictures, so the built-in art is turned into PNG first. */
-  const rasterArt = (root) => Promise.all(Array.from(root.querySelectorAll('img')).filter((im) => /^data:image\/svg/.test(im.getAttribute('src') || '')).map((im) => new Promise((res) => {
+  const rasterArt = (root) => Promise.all(Array.from(root.querySelectorAll('img')).filter((im) => /^data:image\/svg|\.svg(\?|$)/i.test(im.getAttribute('src') || '')).map((im) => new Promise((res) => {
     const g = new Image(); g.onload = () => { try { const c = document.createElement('canvas'); c.width = 800; c.height = 480; c.getContext('2d').drawImage(g, 0, 0, 800, 480); im.src = c.toDataURL('image/png'); } catch (e) { /* keep svg */ } res(); }; g.onerror = res; g.src = im.getAttribute('src');
+  })));
+  /** html2canvas cannot draw video: use the poster picture, or grab the first frame. */
+  const rasterVideos = (root) => Promise.all(Array.from(root.querySelectorAll('video')).map((v) => new Promise((res) => {
+    const swap = (src) => { const im = new Image(); im.alt = ''; im.src = src; v.replaceWith(im); res(); };
+    if (v.getAttribute('poster')) { swap(v.getAttribute('poster')); return; }
+    const done = () => { try { const c = document.createElement('canvas'); c.width = v.videoWidth || 640; c.height = v.videoHeight || 360; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); swap(c.toDataURL('image/jpeg', 0.85)); } catch (e) { swap('/img/logo-1024.png'); } };
+    v.addEventListener('loadeddata', () => { try { v.currentTime = 0.1; } catch (e) { done(); } }, { once: true }); v.addEventListener('seeked', done, { once: true }); v.addEventListener('error', () => swap('/img/logo-1024.png'), { once: true }); setTimeout(() => { if (v.isConnected) done(); }, 4000); v.load();
   })));
   function pdfProgress(msg, frac) {
     let b = $('pdfp'); if (!b) { b = document.createElement('div'); b.id = 'pdfp'; b.className = 'pdfp'; b.innerHTML = '<b></b><div><i></i></div>'; document.body.appendChild(b); }
@@ -544,7 +567,7 @@
       const H = PAPER_MM[1]; const off = 0; const N = S.pages.length;
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       for (let i = 0; i < N; i++) {
-        pdfProgress('Page ' + (i + 1) + ' of ' + N + '…', 0.05 + 0.9 * (i / N)); holder.innerHTML = S.pages[i].html; await imgsReady(holder); await rasterArt(holder); await imgsReady(holder); fitAll(holder);
+        pdfProgress('Page ' + (i + 1) + ' of ' + N + '…', 0.05 + 0.9 * (i / N)); holder.innerHTML = S.pages[i].html; await rasterVideos(holder); await imgsReady(holder); await rasterArt(holder); await imgsReady(holder); fitAll(holder);
         const el = holder.firstElementChild; const canvas = await window.html2canvas(el, { scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false, width: PW, height: PH, scrollX: 0, scrollY: 0 });
         if (i > 0) pdf.addPage(); pdf.addImage(canvas.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, PAPER_MM[0], PAPER_MM[1], undefined, 'FAST');
         const base = el.getBoundingClientRect();
@@ -557,7 +580,7 @@
   }
   function printAll() {
     if (!S.pages.length) return;
-    $('print-area').innerHTML = S.pages.map((p) => p.html).join(''); fitAll($('print-area'));
+    $('print-area').innerHTML = S.pages.map((p) => p.html).join(''); rasterVideos($('print-area')).then(() => fitAll($('print-area')));
     const prev = document.title; document.title = 'Cyber-Fouji-Times-' + (S.ed ? S.ed.date : ''); window.print(); setTimeout(() => { document.title = prev; }, 800);
   }
   /** Zoom the newspaper: buttons, Ctrl+wheel, double click/tap, +/- keys; pinch works too on phones. */
@@ -688,6 +711,7 @@
     const h = (location.hash || '').slice(1); if (['paper', 'stories', 'wire', 'archive'].indexOf(h) !== -1) S.view = h;
     $('ep-stage').innerHTML = '<div class="sk" style="width:100%;margin:20px"></div>';
     applyLang(); showView(S.view);
+    getJSON('/api/ads.php').then((d) => { if (d && Array.isArray(d.ads)) { CUSTOM = d; if (S.ed) renderAll(); } }).catch(() => {});
     getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { applyLang(); loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000); });
   }
 

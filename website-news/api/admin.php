@@ -23,8 +23,8 @@ if ($action === 'login') {
 }
 
 tg_adm_require();
-if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr'], true) && !$isPost) tg_error('POST required.', 405);
-if ($isPost) $body = tg_adm_post();
+if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr', 'ads_save', 'ad_media'], true) && !$isPost) tg_error('POST required.', 405);
+if ($isPost) $body = tg_adm_post($action === 'ad_media' ? 9000000 : 2000000);
 
 /* ---------- account ---------- */
 if ($action === 'logout') { tg_adm_log('sign-out'); $_SESSION = []; session_destroy(); tg_json(['ok' => true]); }
@@ -42,6 +42,25 @@ if ($action === 'change_password') {
 if (tg_adm_must_change()) tg_error('Please choose a new password first.', 403);
 
 /* ---------- helpers ---------- */
+/** Plain SVG only: no scripts, no links, no embedded objects. Returns the cleaned SVG text, or null when it is not safe. */
+function tg_adm_clean_svg(string $svg): ?string
+{
+    if (preg_match('/<!(DOCTYPE|ENTITY)|<\?xml-stylesheet|javascript:|data:|@import|expression\(|url\(\s*[\'"]?(?!#)/i', $svg)) return null;
+    $prev = libxml_use_internal_errors(true);
+    $dom = new DOMDocument(); $ok = $dom->loadXML($svg, LIBXML_NONET | LIBXML_NOBLANKS); libxml_clear_errors(); libxml_use_internal_errors($prev);
+    if (!$ok || !$dom->documentElement || strtolower($dom->documentElement->localName) !== 'svg') return null;
+    $bad = ['script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video', 'canvas', 'a', 'animate', 'set', 'animatemotion', 'animatetransform', 'image', 'use', 'link', 'meta'];
+    foreach ($dom->getElementsByTagName('*') as $el) {
+        if (in_array(strtolower($el->localName), $bad, true)) return null;
+        foreach ($el->attributes as $at) {
+            $n = strtolower($at->name); $v = (string)$at->value;
+            if (strpos($n, 'on') === 0 || $n === 'href' || substr($n, -5) === ':href' || $n === 'xlink:href') return null;
+            if (preg_match('/javascript:|data:|https?:/i', $v) && $n !== 'xmlns' && strpos($n, 'xmlns') !== 0) return null;
+        }
+    }
+    return $dom->saveXML($dom->documentElement);
+}
+
 function tg_adm_clear_news_cache(): void { foreach (['news-global.json', 'news-india.json'] as $f) @unlink(TG_DATA_DIR . '/' . $f); }
 function tg_adm_str($v, int $max): string { return mb_substr(trim(strip_tags((string)$v)), 0, $max); }
 /** Flow diagram of a story: {title, steps[2..5]} or null. */
@@ -242,6 +261,50 @@ if ($action === 'donate_qr') {
     $name = 'donate-qr-' . time() . '.png'; if (!imagepng($img, "$dir/$name", 6)) tg_error('Could not save the picture.', 500);
     if (preg_match('#^/uploads/donate-qr-\d+\.png$#', $old)) @unlink(dirname(__DIR__) . $old);
     $save('/uploads/' . $name); tg_adm_log('donate QR uploaded'); tg_json(['ok' => true, 'url' => '/uploads/' . $name]);
+}
+
+
+/* ---------- your own advertisements ---------- */
+if ($action === 'ads') { tg_json(tg_custom_ads()); }
+if ($action === 'ads_save') {
+    $in = (array)($body['ads'] ?? []);
+    $keep = [];
+    foreach (array_slice($in, 0, 24) as $x) { if (is_array($x)) $keep[] = $x; }
+    $file = ['builtin' => !empty($body['builtin']), 'ads' => $keep];
+    tg_update_json('ads.json', fn($o) => $file, []);
+    $clean = tg_custom_ads();
+    // Remove uploaded ad files that no ad uses any more.
+    $used = []; foreach ($clean['ads'] as $x) { $used[basename($x['media'])] = 1; $used[basename($x['poster'])] = 1; }
+    foreach (glob(dirname(__DIR__) . '/uploads/ads-*') ?: [] as $f) { if (!isset($used[basename($f)]) && filemtime($f) < time() - 3600) @unlink($f); }
+    tg_adm_log('ads saved (' . count($clean['ads']) . ')'); tg_json(['ok' => true] + $clean);
+}
+if ($action === 'ad_media') {
+    $dir = dirname(__DIR__) . '/uploads';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true); if (!is_writable($dir)) tg_error('The folder uploads/ is not writable. Set its permission to 755 or 775.', 500);
+    if (!preg_match('#^data:(image/(?:png|jpeg|webp|svg\+xml)|video/(?:mp4|webm));base64,([A-Za-z0-9+/=]+)$#', (string)($body['data'] ?? ''), $m)) tg_error('Choose a PNG, JPG, WEBP, SVG, MP4 or WEBM file.');
+    $bin = base64_decode($m[2], true); if ($bin === false || $bin === '') tg_error('That file could not be read.');
+    $mime = $m[1]; $rand = bin2hex(random_bytes(4));
+    if (strpos($mime, 'video/') === 0) {
+        if (strlen($bin) > 6500000) tg_error('The video is too big for the admin upload (max about 6 MB). Make it shorter, or upload it with File Manager into the uploads/ folder and type its address.');
+        $ok = $mime === 'video/mp4' ? substr($bin, 4, 4) === 'ftyp' : substr($bin, 0, 4) === "\x1A\x45\xDF\xA3";
+        if (!$ok) tg_error('That file is not a valid ' . ($mime === 'video/mp4' ? 'MP4' : 'WEBM') . ' video.');
+        $name = 'ads-' . time() . $rand . ($mime === 'video/mp4' ? '.mp4' : '.webm'); file_put_contents("$dir/$name", $bin, LOCK_EX);
+    } elseif ($mime === 'image/svg+xml') {
+        if (strlen($bin) > 300000) tg_error('The SVG is too big (max about 300 KB).');
+        $clean = tg_adm_clean_svg($bin); if ($clean === null) tg_error('This SVG contains scripts, links or other unsafe parts. Export a plain SVG (shapes and text only).');
+        $name = 'ads-' . time() . $rand . '.svg'; file_put_contents("$dir/$name", $clean, LOCK_EX);
+    } else {
+        if (strlen($bin) > 1500000) tg_error('The picture is too big (max about 1.4 MB).');
+        if (!extension_loaded('gd')) tg_error('This server has no image library (GD). Ask Hostinger to enable it.', 501);
+        $img = @imagecreatefromstring($bin); if (!$img) tg_error('That file is not a valid picture.');
+        $w = imagesx($img); $h = imagesy($img); if ($w < 40 || $h < 40 || $w > 5000 || $h > 5000) tg_error('The picture size is not suitable.');
+        $r = min(1, 900 / max($w, $h)); if ($r < 1) { $n = imagescale($img, (int)round($w * $r), (int)round($h * $r)); if ($n) $img = $n; }
+        $name = 'ads-' . time() . $rand . ($mime === 'image/png' ? '.png' : ($mime === 'image/webp' ? '.webp' : '.jpg'));
+        $okSave = $mime === 'image/png' ? imagepng($img, "$dir/$name", 6) : ($mime === 'image/webp' && function_exists('imagewebp') ? imagewebp($img, "$dir/$name", 82) : imagejpeg($img, "$dir/$name", 84));
+        if (!$okSave) tg_error('Could not save the picture.', 500);
+        if ($mime === 'image/webp' && !function_exists('imagewebp')) { $name2 = preg_replace('/\.webp$/', '.jpg', $name); @rename("$dir/$name", "$dir/$name2"); $name = $name2; }
+    }
+    tg_adm_log('ad file uploaded'); tg_json(['ok' => true, 'url' => '/uploads/' . $name]);
 }
 
 /* ---------- log and backup ---------- */

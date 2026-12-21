@@ -49,7 +49,7 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dash', '📊 Dashboard'], ['eds', '📰 Editions'], ['ai', '🤖 AI setup'], ['src', '📡 News sources'], ['site', '🎨 Site & footer'], ['sec', '🔐 Security & backup']];
+  const TABS = [['dash', '📊 Dashboard'], ['eds', '📰 Editions'], ['ai', '🤖 AI setup'], ['src', '📡 News sources'], ['ads', '📣 Ads'], ['site', '🎨 Site & footer'], ['sec', '🔐 Security & backup']];
   function shell() {
     app.innerHTML = '<div class="top"><div class="brand"><img src="/favicon.png" alt=""/><span>Times Admin<small>Manage the newspaper</small></span></div><span class="sp"></span><a class="btn ghost sm" href="/" target="_blank" rel="noopener">View paper ↗</a><button class="btn ghost sm" id="out" type="button">Sign out</button></div>' +
       '<div class="shell"><nav class="nav" id="nav">' + TABS.map((t) => '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav><main id="panel"></main></div>';
@@ -60,7 +60,7 @@
   }
   function go(t) {
     S.tab = t; document.querySelectorAll('#nav [data-tab]').forEach((b) => (b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
-    ({ dash, eds, ai, src, site, sec }[t])();
+    ({ dash, eds, ai, src, ads, site, sec }[t])();
   }
   const panel = () => document.getElementById('panel');
   const loading = () => { panel().innerHTML = '<p class="mut">Loading…</p>'; };
@@ -157,6 +157,41 @@
   }
 
   /* ---------- sources ---------- */
+
+  /* ---------- your own advertisements ---------- */
+  const AD_KINDS = [['course', 'Course'], ['pdf', 'PDF handbook'], ['tool', 'Tool'], ['ctf', 'CTF / lab'], ['site', 'Website / page']];
+  const isVid = (u) => /\.(mp4|webm)(\?|$)/i.test(u || '');
+  async function ads() { loading(); const d = await run(() => api('ads')); if (!d) return; S.ads = d; drawAds(); }
+  const mediaPrev = (u, poster) => (u ? (isVid(u) ? '<video src="' + esc(u) + '"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' muted loop playsinline controls style="max-width:200px;max-height:130px;border-radius:8px"></video>' : '<img src="' + esc(u) + '" alt="" style="max-width:200px;max-height:130px;border-radius:8px;background:#0b2045"/>') : '<span class="mut">No file yet</span>');
+  function adRow(a, i) {
+    const t = (k, lab, v) => '<div><label>' + lab + '</label><input type="text" data-ad="' + i + '" data-k="' + k + '" value="' + esc(v || '') + '"/></div>';
+    return '<div class="card" data-adrow="' + i + '"><div class="row"><b>Ad ' + (i + 1) + '</b><label class="chk" style="margin:0 0 0 10px"><input type="checkbox" data-ad="' + i + '" data-k="on"' + (a.on !== false ? ' checked' : '') + '/> Show this ad</label><span class="sp"></span><button class="btn red sm" data-adrm="' + i + '">Delete</button></div>' +
+      '<div class="grid g2"><div><label>Kind</label><select data-ad="' + i + '" data-k="k">' + AD_KINDS.map((k) => '<option value="' + k[0] + '"' + (a.k === k[0] ? ' selected' : '') + '>' + k[1] + '</option>').join('') + '</select></div>' + t('path', 'Link (a page like /training/ai-agent on techguardians.in, or a full https:// address)', a.path || '/') + '</div>' +
+      '<div class="grid g2">' + t('en0', 'Headline (English)', a.en && a.en[0]) + t('hi0', 'Headline (Hindi)', a.hi && a.hi[0]) + t('en1', 'Text (English, one or two short lines)', a.en && a.en[1]) + t('hi1', 'Text (Hindi)', a.hi && a.hi[1]) + '</div>' +
+      '<div class="grid g2"><div><label>Picture, SVG or video</label><div class="row">' + mediaPrev(a.media, a.poster) + '</div><div class="row" style="margin-top:6px"><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm" data-adfile="' + i + '" data-kind="media"/></div><input type="text" data-ad="' + i + '" data-k="media" value="' + esc(a.media || '') + '" placeholder="/uploads/… or /img/ads/…"/></div>' +
+      '<div><label>Poster picture (for a video: shown while loading and in the PDF)</label><div class="row">' + (a.poster ? '<img src="' + esc(a.poster) + '" alt="" style="max-width:200px;max-height:130px;border-radius:8px"/>' : '<span class="mut">Optional</span>') + '</div><div class="row" style="margin-top:6px"><input type="file" accept="image/png,image/jpeg,image/webp" data-adfile="' + i + '" data-kind="poster"/></div><input type="text" data-ad="' + i + '" data-k="poster" value="' + esc(a.poster || '') + '"/></div></div></div>';
+  }
+  function collectAds() {
+    const out = []; (S.ads.ads || []).forEach((a, i) => { const g = (k) => { const e = document.querySelector('[data-ad="' + i + '"][data-k="' + k + '"]'); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; };
+      out.push({ on: g('on'), k: g('k') || 'site', path: g('path') || '/', media: g('media'), poster: g('poster'), en: [g('en0'), g('en1')], hi: [g('hi0'), g('hi1')] }); });
+    S.ads.ads = out; S.ads.builtin = chk('ad-builtin');
+  }
+  function drawAds() {
+    const d = S.ads;
+    panel().innerHTML = '<h1>Ads</h1><p class="mut">Your own Tech Guardians advertisements. They are shown in the newspaper (every page, in turn, never repeated in one paper) and on the website. Pictures (PNG, JPG, WEBP), plain SVG and short MP4 / WEBM videos all work. A video plays by itself (muted, looping) on the screen; the PDF uses its poster picture.</p>' +
+      '<div class="card"><label class="chk"><input id="ad-builtin" type="checkbox"' + (d.builtin !== false ? ' checked' : '') + '/> Also show the built-in Tech Guardians ads (courses, handbooks, tools, CTF labs, website pages)</label></div>' +
+      '<div id="adl">' + (d.ads || []).map(adRow).join('') + '</div><div class="row"><button class="btn ghost" id="ad-add">+ Add ad</button><button class="btn" id="ad-save">Save ads</button></div>' +
+      '<p class="mut">Videos: the admin upload takes files up to about 6 MB. For a bigger video, upload it with File Manager into the <b>uploads</b> folder and type its address (like /uploads/my-ad.mp4) in the box. SVG files are checked: scripts, links and embedded content are refused.</p>';
+    document.getElementById('ad-add').addEventListener('click', () => { collectAds(); if (d.ads.length >= 24) { toast('Up to 24 ads.', true); return; } d.ads.push({ on: true, k: 'course', path: '/', media: '', poster: '', en: ['', ''], hi: ['', ''] }); drawAds(); });
+    document.getElementById('ad-save').addEventListener('click', () => { collectAds(); run(async () => { const r = await api('ads_save', { builtin: d.builtin, ads: d.ads }); S.ads = r; drawAds(); }, 'Saved. The ads are live now.'); });
+    document.getElementById('adl').addEventListener('click', (e) => { const b = e.target.closest('[data-adrm]'); if (b && confirm('Delete this ad?')) { collectAds(); d.ads.splice(+b.dataset.adrm, 1); drawAds(); } });
+    document.getElementById('adl').addEventListener('change', (e) => {
+      const f = e.target.closest('[data-adfile]'); if (!f || !f.files[0]) return; const file = f.files[0]; const i = +f.dataset.adfile; const kind = f.dataset.kind;
+      if (file.size > 6500000) { toast('That file is too big for the admin upload (max about 6 MB).', true); return; }
+      const rd = new FileReader(); rd.onload = () => run(async () => { const r = await api('ad_media', { data: rd.result }); collectAds(); d.ads[i][kind] = r.url; drawAds(); }, 'File uploaded. Press Save ads to publish.'); rd.readAsDataURL(file);
+    });
+  }
+
   async function src() {
     loading(); const d = await run(() => api('sources')); if (!d) return; S.src = d; drawSrc();
   }

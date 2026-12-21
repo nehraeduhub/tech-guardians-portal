@@ -4,3 +4,11 @@
 <Files "index.html">
   Require all granted
 </Files>
+# Cleaned SVG pictures made by the admin Ads page are shown only as pictures (scripts are not allowed in them).
+<FilesMatch "^ads-[a-z0-9]+\.svg$">
+  Require all granted
+  <IfModule mod_headers.c>
+    Header always set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    Header always set X-Content-Type-Options "nosniff"
+  </IfModule>
+</FilesMatch>

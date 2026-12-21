@@ -147,3 +147,23 @@ function tg_site_cfg_reset(): void { /* static cache is per request */ }
 
 // This API only answers simple GET requests (admin.php lifts this for its own POST requests).
 if (!defined('TG_ALLOW_POST') && !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'OPTIONS'], true)) tg_error('Method not allowed.', 405);
+
+/** Your own advertisements (made in /admin/ > Ads): stored in data/ads.json. */
+function tg_custom_ads(): array
+{
+    $d = tg_read_json('ads.json', [], true);
+    $out = [];
+    foreach (array_slice((array)($d['ads'] ?? []), 0, 24) as $a) {
+        if (!is_array($a)) continue;
+        $media = (string)($a['media'] ?? ''); $poster = (string)($a['poster'] ?? '');
+        $okUrl = fn($u) => $u === '' || (bool)preg_match('#^(/uploads/ads-[a-z0-9]+\.(png|jpg|webp|svg|mp4|webm)|/img/ads/[A-Za-z0-9._-]+\.(png|jpe?g|webp|svg|mp4|webm)|https://[^\s"<>]+\.(png|jpe?g|webp|svg|mp4|webm))$#i', $u);
+        if (!$okUrl($media) || !$okUrl($poster)) continue;
+        $path = trim((string)($a['path'] ?? '/')); if (!preg_match('#^(/[A-Za-z0-9/_\-.?=&\#%]*|https://[^\s"<>]+)$#', $path)) $path = '/';
+        $t = fn($v, $m) => mb_substr(trim(strip_tags((string)$v)), 0, $m);
+        $en = (array)($a['en'] ?? []); $hi = (array)($a['hi'] ?? []);
+        if ($t($en[0] ?? '', 90) === '' && $t($hi[0] ?? '', 90) === '') continue;
+        $out[] = ['k' => in_array($a['k'] ?? '', ['course', 'pdf', 'tool', 'ctf', 'site'], true) ? $a['k'] : 'site', 'on' => !isset($a['on']) || !empty($a['on']), 'media' => $media, 'poster' => $poster, 'path' => $path,
+            'en' => [$t($en[0] ?? '', 90), $t($en[1] ?? '', 200)], 'hi' => [$t($hi[0] ?? '', 90) ?: $t($en[0] ?? '', 90), $t($hi[1] ?? '', 200) ?: $t($en[1] ?? '', 200)]];
+    }
+    return ['builtin' => !isset($d['builtin']) || !empty($d['builtin']), 'ads' => $out];
+}
