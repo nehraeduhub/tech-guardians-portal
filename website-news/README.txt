@@ -170,3 +170,10 @@ ATTRACTIVE ADS (PICTURE / SVG / VIDEO), SURAKSHA PAGE LAST + LANGUAGE
 - Admin > Ads: add your own ads with a PNG/JPG/WEBP picture, a plain SVG (checked, no scripts) or a short MP4/WEBM video (up to ~6 MB; bigger ones by File Manager into uploads/). A video plays by itself (muted, looping) on screen; the PDF uses its poster picture.
 - Your ads are stored in api/data/ads.json and served by api/ads.php.
 - The Suraksha page is now the LAST page and follows the chosen language (English / Hindi). Case studies now have English text too.
+
+=== Community update (daily issue, Issues tab, Careers, Learn, Experts, Stay Safe, Write for us) ===
+* New website tabs under the header: Careers, Learn, Experts, Stay Safe, Write for us. "Archive" is now "Issues" (every past issue: Read + Download PDF; upcoming dates).
+* Admin > Interviews / Careers & learning / Contributions: you enter REAL interviews, jobs (Government or Private, location, apply link), events and approve student articles. Nothing is invented by the site.
+* Admin > Site & footer: "New issue published daily at" (shown to readers).
+* The paper has two new pages: Expert Voices and Careers & Learning. Stories show other outlets as references; the reader shows "Sources & references" and a "How it works" diagram.
+* New files: api/community.php, api/submit.php, js/hub.js, js/learn-seed.js. The seed list holds official recruitment and learning portals - always check the official page for live vacancies and dates.

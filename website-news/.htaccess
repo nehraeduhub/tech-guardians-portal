@@ -12,9 +12,9 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Visitors only read. The only place that accepts POST is the admin API (it needs the admin login).
+# Visitors only read. POST is accepted only by the admin API (it needs the admin login) and by the reader-contribution form (api/submit.php: rate limited, nothing is published without an editor).
 RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$ [NC]
-RewriteCond %{REQUEST_URI} !^/api/admin\.php$
+RewriteCond %{REQUEST_URI} !^/api/(admin|submit)\.php$
 RewriteRule ^ - [F,L]
 
 RewriteRule ^(robots\.txt|\.well-known/security\.txt)$ - [L]

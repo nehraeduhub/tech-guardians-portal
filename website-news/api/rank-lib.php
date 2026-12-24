@@ -162,7 +162,9 @@ function tg_rank_items(array $items, array $sig, ?int $now = null): array
         $sev = strtoupper((string)($rep['severity'] ?? '')); $score += $sev === 'CRITICAL' ? 20 : ($sev === 'HIGH' ? 10 : 0);
         if (preg_match('/actively exploited|zero[- ]day|mass exploitation|supply chain attack|critical (?:flaw|vulnerab)/i', (string)($rep['title'] ?? ''))) $score += 10;
         unset($rep['_tok'], $rep['_key']);
-        $rep['_rank'] = ['score' => round($score, 1), 'coverage' => $cov, 'sources' => array_slice($sources, 0, 8), 'hn' => $hn, 'reddit' => $rd, 'trend' => $trend, 'age' => round($age, 1)];
+        $refs = []; $seenS = [];
+        foreach (array_merge([$rep], $m) as $x) { $nm = (string)($x['source'] ?? ''); $u = (string)($x['url'] ?? ''); if ($nm === '' || isset($seenS[$nm]) || !preg_match('#^https?://#i', $u)) continue; $seenS[$nm] = 1; $refs[] = ['n' => $nm, 'u' => $u]; if (count($refs) >= 5) break; }
+        $rep['_rank'] = ['score' => round($score, 1), 'coverage' => $cov, 'sources' => array_slice($sources, 0, 8), 'refs' => $refs, 'hn' => $hn, 'reddit' => $rd, 'trend' => $trend, 'age' => round($age, 1)];
         $out[] = $rep;
     }
     usort($out, fn($a, $b) => $b['_rank']['score'] <=> $a['_rank']['score']);

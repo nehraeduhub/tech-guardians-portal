@@ -49,7 +49,7 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dash', '📊 Dashboard'], ['eds', '📰 Editions'], ['ai', '🤖 AI setup'], ['src', '📡 News sources'], ['ads', '📣 Ads'], ['site', '🎨 Site & footer'], ['sec', '🔐 Security & backup']];
+  const TABS = [['dash', '📊 Dashboard'], ['eds', '📰 Editions'], ['ai', '🤖 AI setup'], ['src', '📡 News sources'], ['ads', '📣 Ads'], ['experts', '🎙️ Interviews'], ['opps', '💼 Careers & learning'], ['subs', '✍️ Contributions'], ['site', '🎨 Site & footer'], ['sec', '🔐 Security & backup']];
   function shell() {
     app.innerHTML = '<div class="top"><div class="brand"><img src="/favicon.png" alt=""/><span>Times Admin<small>Manage the newspaper</small></span></div><span class="sp"></span><a class="btn ghost sm" href="/" target="_blank" rel="noopener">View paper ↗</a><button class="btn ghost sm" id="out" type="button">Sign out</button></div>' +
       '<div class="shell"><nav class="nav" id="nav">' + TABS.map((t) => '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav><main id="panel"></main></div>';
@@ -60,7 +60,7 @@
   }
   function go(t) {
     S.tab = t; document.querySelectorAll('#nav [data-tab]').forEach((b) => (b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
-    ({ dash, eds, ai, src, ads, site, sec }[t])();
+    ({ dash, eds, ai, src, ads, experts, opps, subs, site, sec }[t])();
   }
   const panel = () => document.getElementById('panel');
   const loading = () => { panel().innerHTML = '<p class="mut">Loading…</p>'; };
@@ -192,6 +192,56 @@
     });
   }
 
+  /* ---------- interviews, careers & learning, student contributions ---------- */
+  async function loadComm() { const d = await run(() => api('community')); if (d) S.comm = d; return d; }
+  const qaText = (qa) => (qa || []).map((x) => 'Q: ' + x.q + '\nA: ' + x.a).join('\n\n');
+  const qaParse = (t) => String(t || '').split(/\n\s*\n/).map((b) => { const m = b.match(/^\s*Q:\s*([\s\S]*?)\n\s*A:\s*([\s\S]*)$/i); return m ? { q: m[1].trim(), a: m[2].trim() } : null; }).filter((x) => x && x.q && x.a);
+  const fld = (kind, i, k, lab, v, type) => '<div><label>' + lab + '</label><input type="' + (type || 'text') + '" data-' + kind + '="' + i + '" data-k="' + k + '" value="' + esc(v || '') + '"/></div>';
+  const gv = (kind, i, k) => { const e = document.querySelector('[data-' + kind + '="' + i + '"][data-k="' + k + '"]'); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; };
+  const IV_SAFE = '<p class="mut"><b>Only real interviews.</b> Write down what the expert really said and take their permission to publish. Never invent an interview or a quote. Each issue shows the newest published interview automatically.</p>';
+  async function experts() { loading(); if (!(await loadComm())) return; drawIv(); }
+  function ivRow(a, i) {
+    return '<div class="card" data-ivrow="' + i + '"><div class="row"><b>Interview ' + (i + 1) + '</b><label class="chk" style="margin:0 0 0 10px"><input type="checkbox" data-iv="' + i + '" data-k="on"' + (a.on !== false ? ' checked' : '') + '/> Published</label><span class="sp"></span><button class="btn red sm" data-ivrm="' + i + '">Delete</button></div>' +
+      '<div class="grid g2">' + fld('iv', i, 'name', 'Expert name', a.name) + fld('iv', i, 'date', 'Date (YYYY-MM-DD)', a.date) + fld('iv', i, 'role', 'Role / designation', a.role) + fld('iv', i, 'org', 'Organisation', a.org) + fld('iv', i, 'topic', 'Topic (English)', a.topic) + fld('iv', i, 'topicHi', 'Topic (Hindi, optional)', a.topicHi) + '</div>' +
+      '<label>Introduction (English)</label><textarea rows="3" data-iv="' + i + '" data-k="intro">' + esc(a.intro || '') + '</textarea><label>Introduction (Hindi, optional)</label><textarea rows="3" data-iv="' + i + '" data-k="introHi">' + esc(a.introHi || '') + '</textarea>' +
+      '<label>Questions and answers — write <b>Q: …</b> then on the next line <b>A: …</b>, leave a blank line between pairs</label><textarea rows="8" data-iv="' + i + '" data-k="qa">' + esc(qaText(a.qa)) + '</textarea>' +
+      '<div class="grid g2"><div><label>Photo of the expert (PNG / JPG / WEBP)</label><div class="row">' + (a.photo ? '<img src="' + esc(a.photo) + '" alt="" style="max-width:110px;border-radius:50%"/>' : '<span class="mut">None</span>') + '</div><input type="file" accept="image/png,image/jpeg,image/webp" data-ivfile="' + i + '"/><input type="text" data-iv="' + i + '" data-k="photo" value="' + esc(a.photo || '') + '"/></div>' + fld('iv', i, 'link', 'Full interview link (https://, optional)', a.link) + '</div></div>';
+  }
+  function collectIv() { S.comm.interviews = (S.comm.interviews || []).map((a, i) => ({ id: a.id, on: gv('iv', i, 'on'), name: gv('iv', i, 'name'), date: gv('iv', i, 'date'), role: gv('iv', i, 'role'), org: gv('iv', i, 'org'), topic: gv('iv', i, 'topic'), topicHi: gv('iv', i, 'topicHi'), intro: gv('iv', i, 'intro'), introHi: gv('iv', i, 'introHi'), qa: qaParse(gv('iv', i, 'qa')), photo: gv('iv', i, 'photo'), link: gv('iv', i, 'link') })); }
+  function drawIv() {
+    const d = S.comm;
+    panel().innerHTML = '<h1>Expert interviews</h1>' + IV_SAFE + '<div id="ivl">' + (d.interviews || []).map(ivRow).join('') + '</div><div class="row"><button class="btn ghost" id="iv-add">+ Add interview</button><button class="btn" id="iv-save">Save interviews</button></div>';
+    document.getElementById('iv-add').addEventListener('click', () => { collectIv(); d.interviews.unshift({ on: true, date: new Date().toISOString().slice(0, 10), name: '', role: '', org: '', topic: '', intro: '', qa: [] }); drawIv(); });
+    document.getElementById('iv-save').addEventListener('click', () => { collectIv(); run(async () => { await api('community_save', { interviews: d.interviews, opps: d.opps }); await loadComm(); drawIv(); }, 'Saved. The interviews are live now.'); });
+    const l = document.getElementById('ivl');
+    l.addEventListener('click', (e) => { const b = e.target.closest('[data-ivrm]'); if (b && confirm('Delete this interview?')) { collectIv(); d.interviews.splice(+b.dataset.ivrm, 1); drawIv(); } });
+    l.addEventListener('change', (e) => { const f = e.target.closest('[data-ivfile]'); if (!f || !f.files[0]) return; const i = +f.dataset.ivfile; if (f.files[0].size > 3000000) { toast('Photo too big (max 3 MB).', true); return; } const rd = new FileReader(); rd.onload = () => run(async () => { const r = await api('ad_media', { data: rd.result }); collectIv(); d.interviews[i].photo = r.url; drawIv(); }, 'Photo uploaded. Press Save to publish.'); rd.readAsDataURL(f.files[0]); });
+  }
+  async function opps() { loading(); if (!(await loadComm())) return; drawOpp(); }
+  const OPP_LAB = { job: 'Job', internship: 'Internship', career: 'Career opportunity', course: 'Course', cert: 'Certification', ctf: 'CTF', workshop: 'Workshop', conference: 'Conference', webinar: 'Webinar', scholarship: 'Scholarship / fellowship' };
+  function oppRow(a, i) {
+    return '<div class="card" data-oprow="' + i + '"><div class="row"><b>' + (i + 1) + '.</b><label class="chk" style="margin:0 0 0 10px"><input type="checkbox" data-op="' + i + '" data-k="on"' + (a.on !== false ? ' checked' : '') + '/> Show</label><label class="chk" style="margin:0 0 0 10px"><input type="checkbox" data-op="' + i + '" data-k="featured"' + (a.featured ? ' checked' : '') + '/> Pin on top</label><span class="sp"></span><button class="btn red sm" data-oprm="' + i + '">Delete</button></div>' +
+      '<div class="grid g2"><div><label>Sector (for jobs)</label><select data-op="' + i + '" data-k="sector"><option value="">—</option><option value="govt"' + (a.sector === 'govt' ? ' selected' : '') + '>Government / PSU</option><option value="pvt"' + (a.sector === 'pvt' ? ' selected' : '') + '>Private</option></select></div><div><label>Type</label><select data-op="' + i + '" data-k="kind">' + (S.comm.kinds || Object.keys(OPP_LAB)).map((k) => '<option value="' + k + '"' + (a.kind === k ? ' selected' : '') + '>' + (OPP_LAB[k] || k) + '</option>').join('') + '</select></div>' + fld('op', i, 'title', 'Title', a.title) + fld('op', i, 'org', 'Organisation', a.org) + fld('op', i, 'place', 'Location (city, state / Remote)', a.place) + fld('op', i, 'date', 'Date (YYYY-MM-DD, optional)', a.date) +
+      '<div><label>The date is a…</label><select data-op="' + i + '" data-k="dateType"><option value="deadline"' + (a.dateType !== 'on' ? ' selected' : '') + '>Last date to apply</option><option value="on"' + (a.dateType === 'on' ? ' selected' : '') + '>Event date</option></select></div>' + fld('op', i, 'cost', 'Cost (Free / ₹… / Stipend)', a.cost) + fld('op', i, 'link', 'Official link (https://)', a.link) + '</div><label>Short note (what, who can apply)</label><input type="text" data-op="' + i + '" data-k="note" value="' + esc(a.note || '') + '"/></div>';
+  }
+  function collectOpp() { S.comm.opps = (S.comm.opps || []).map((a, i) => ({ id: a.id, on: gv('op', i, 'on'), featured: gv('op', i, 'featured'), kind: gv('op', i, 'kind') || 'job', sector: gv('op', i, 'sector'), title: gv('op', i, 'title'), org: gv('op', i, 'org'), place: gv('op', i, 'place'), date: gv('op', i, 'date'), dateType: gv('op', i, 'dateType') || 'deadline', cost: gv('op', i, 'cost'), link: gv('op', i, 'link'), note: gv('op', i, 'note') })); }
+  function drawOpp() {
+    const d = S.comm;
+    panel().innerHTML = '<h1>Careers & learning</h1><p class="mut">Jobs, internships, courses, certifications, CTFs, workshops, conferences, webinars. Add only openings you have checked on the official site, and always give the official link. Old items disappear by themselves after their date. The website also shows a built-in list of free programmes below yours.</p><div id="opl">' + (d.opps || []).map(oppRow).join('') + '</div><div class="row"><button class="btn ghost" id="op-add">+ Add entry</button><button class="btn" id="op-save">Save</button></div>';
+    document.getElementById('op-add').addEventListener('click', () => { collectOpp(); d.opps.unshift({ on: true, kind: 'job', dateType: 'deadline' }); drawOpp(); });
+    document.getElementById('op-save').addEventListener('click', () => { collectOpp(); run(async () => { await api('community_save', { interviews: d.interviews, opps: d.opps }); await loadComm(); drawOpp(); }, 'Saved. Live now.'); });
+    document.getElementById('opl').addEventListener('click', (e) => { const b = e.target.closest('[data-oprm]'); if (b && confirm('Delete this entry?')) { collectOpp(); d.opps.splice(+b.dataset.oprm, 1); drawOpp(); } });
+  }
+  async function subs() { loading(); if (!(await loadComm())) return; drawSubs(); }
+  function drawSubs() {
+    const d = S.comm; const st = { pending: '🟡 Waiting', approved: '🟢 Published', rejected: '🔴 Rejected' };
+    panel().innerHTML = '<h1>Student contributions</h1><p class="mut">Articles sent from the “Write for us” page. Read each one, check the facts and links, then publish or reject. Nothing is shown to readers until you approve it. Emails are kept private (shown only here).</p>' +
+      ((d.subs || []).length ? d.subs.map((x) => '<div class="card" data-sub="' + esc(x.id) + '"><div class="row"><b>' + esc(x.title) + '</b><span class="sp"></span><span>' + (st[x.status] || x.status) + '</span></div><p class="mut">' + esc(x.name) + (x.org ? ' · ' + esc(x.org) : '') + ' · ' + esc(x.email) + ' · ' + esc(x.kind) + ' · ' + esc(x.date) + '</p><label>Title</label><input type="text" data-s="title" value="' + esc(x.title) + '"/><label>Text (you can fix typos before publishing)</label><textarea rows="8" data-s="body">' + esc(x.body) + '</textarea>' + ((x.links || []).length ? '<p class="mut">Links: ' + x.links.map((l) => '<a href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">' + esc(l) + '</a>').join(' · ') + '</p>' : '') +
+        '<div class="row"><button class="btn sm" data-set="approved">Publish</button><button class="btn ghost sm" data-set="rejected">Reject</button><button class="btn ghost sm" data-set="pending">Back to waiting</button><button class="btn red sm" data-set="delete">Delete</button></div></div>').join('') : '<div class="card"><p class="mut">Nothing yet.</p></div>');
+    panel().onclick = (e) => { const b = e.target.closest('[data-set]'); if (!b) return; const c = b.closest('[data-sub]'); const id = c.dataset.sub; if (b.dataset.set === 'delete' && !confirm('Delete this contribution for good?')) return;
+      run(async () => { await api('sub_set', { id, status: b.dataset.set, edit: { title: c.querySelector('[data-s="title"]').value, body: c.querySelector('[data-s="body"]').value } }); await loadComm(); drawSubs(); }, 'Done.'); };
+  }
+
   async function src() {
     loading(); const d = await run(() => api('sources')); if (!d) return; S.src = d; drawSrc();
   }
@@ -223,6 +273,7 @@
     panel().innerHTML = '<h1>Site & footer</h1><div class="card"><h2>Paper</h2><div class="grid g2"><div><label for="s-title">Newspaper name</label><input id="s-title" type="text" value="' + esc(c.title) + '"/></div><div><label for="s-tag">Tagline</label><input id="s-tag" type="text" value="' + esc(c.tagline) + '"/></div>' +
       '<div><label for="s-wa">WhatsApp link (https://…)</label><input id="s-wa" type="url" value="' + esc(c.whatsapp) + '"/></div><div><label for="s-hl">Helpline number shown</label><input id="s-hl" type="text" value="' + esc(c.helpline) + '"/></div></div>' +
       '<div class="grid g2"><div><label for="s-lu">Learn Cyber Security link (full website)</label><input id="s-lu" type="url" value="' + esc(c.learnUrl) + '"/></div><div><label for="s-ig">Instagram link</label><input id="s-ig" type="url" value="' + esc(c.instagram) + '"/></div><div><label for="s-yt">YouTube link</label><input id="s-yt" type="url" value="' + esc(c.youtube) + '"/></div></div>' +
+      '<label for="s-pub">New issue published daily at (shown to readers)</label><input id="s-pub" type="text" value="' + esc(c.publishAt || '5:30 AM IST') + '"/>' +
       '<label for="s-an">Announcement bar (shows above the paper; empty = hidden)</label><input id="s-an" type="text" value="' + esc(c.announcement) + '"/></div>' +
       '<div class="card"><h2>Footer credit (shown in the copyright line)</h2><div class="grid g2"><div><label for="s-cn">Small line</label><input id="s-cn" type="text" value="' + esc(c.creditNote) + '"/></div><div><label for="s-cm">Name</label><input id="s-cm" type="text" value="' + esc(c.creditName) + '"/></div><div><label for="s-ct">Title</label><input id="s-ct" type="text" value="' + esc(c.creditTitle) + '"/></div></div><p class="mut">Preview (updates after Save):</p><div id="cp">' + creditPrev() + '</div></div>' +
       '<div class="card"><h2>❤ Donate button (QR for donations to improve the website)</h2><label class="chk"><input id="d-on" type="checkbox"' + (c.donateOn ? ' checked' : '') + '/> Show the Donate button at the top of the site</label>' +
@@ -250,7 +301,7 @@
   }
   const tipRow = (t, i) => '<div class="grid g2" data-t="' + i + '" style="grid-template-columns:2fr 2fr 1fr auto;align-items:end;margin-bottom:8px"><div><label>Tip (English)</label><textarea data-f="en" rows="2">' + esc(t.en) + '</textarea></div><div><label>Hindi / Hinglish</label><textarea data-f="hi" rows="2">' + esc(t.hi) + '</textarea></div><div><label>Topic</label><input type="text" data-f="tag" value="' + esc(t.tag || '') + '"/></div><button class="btn red sm" data-rt="' + i + '">×</button></div>';
   function collectSite() {
-    const c = S.site; c.title = val('s-title'); c.tagline = val('s-tag'); c.whatsapp = val('s-wa'); c.helpline = val('s-hl'); c.announcement = val('s-an'); c.creditNote = val('s-cn'); c.creditName = val('s-cm'); c.creditTitle = val('s-ct');
+    const c = S.site; c.title = val('s-title'); c.tagline = val('s-tag'); c.whatsapp = val('s-wa'); c.helpline = val('s-hl'); c.announcement = val('s-an'); c.publishAt = val('s-pub'); c.creditNote = val('s-cn'); c.creditName = val('s-cm'); c.creditTitle = val('s-ct');
     c.donateOn = chk('d-on'); c.donateLabel = val('d-lbl'); c.donatePayee = val('d-payee'); c.donateUpi = val('d-upi').trim(); c.donateShowUpi = chk('d-showupi'); c.donateHeading = val('d-head'); c.donateMessage = val('d-msg'); c.donateAmounts = val('d-amts').split(',').map((x) => parseInt(x, 10)).filter((x) => x > 0);
     c.stories = Math.max(20, Math.min(50, +val('s-n') || 24)); c.learnUrl = val('s-lu').trim(); c.instagram = val('s-ig').trim(); c.youtube = val('s-yt').trim(); c.aiEnabled = chk('s-ai'); c.hindi = chk('s-hi'); c.extra = val('s-ex'); c.blockWords = val('s-bw').split(',').map((x) => x.trim()).filter(Boolean);
     document.querySelectorAll('[data-t]').forEach((row) => { const t = c.tips[+row.dataset.t]; if (t) row.querySelectorAll('[data-f]').forEach((f) => { t[f.dataset.f] = f.value; }); });

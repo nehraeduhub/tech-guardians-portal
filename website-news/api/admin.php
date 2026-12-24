@@ -23,7 +23,7 @@ if ($action === 'login') {
 }
 
 tg_adm_require();
-if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr', 'ads_save', 'ad_media'], true) && !$isPost) tg_error('POST required.', 405);
+if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr', 'ads_save', 'ad_media', 'community_save', 'sub_set'], true) && !$isPost) tg_error('POST required.', 405);
 if ($isPost) $body = tg_adm_post($action === 'ad_media' ? 9000000 : 2000000);
 
 /* ---------- account ---------- */
@@ -87,7 +87,8 @@ function tg_adm_rank($r): ?array
 {
     if (!is_array($r)) return null; $m = fn($x) => is_array($x) ? ['p' => max(0, (int)($x['p'] ?? 0)), 'c' => max(0, (int)($x['c'] ?? 0))] : null;
     return ['score' => round((float)($r['score'] ?? 0), 1), 'coverage' => max(1, (int)($r['coverage'] ?? 1)), 'sources' => array_slice(array_map(fn($x) => tg_adm_str($x, 60), (array)($r['sources'] ?? [])), 0, 8),
-        'hn' => $m($r['hn'] ?? null), 'reddit' => $m($r['reddit'] ?? null), 'trend' => tg_adm_str($r['trend'] ?? '', 80), 'age' => round((float)($r['age'] ?? 0), 1)];
+        'hn' => $m($r['hn'] ?? null), 'reddit' => $m($r['reddit'] ?? null), 'trend' => tg_adm_str($r['trend'] ?? '', 80), 'age' => round((float)($r['age'] ?? 0), 1),
+        'refs' => array_slice(array_values(array_filter(array_map(fn($x) => is_array($x) && tg_adm_url($x['u'] ?? '') !== '' ? ['n' => tg_adm_str($x['n'] ?? '', 60), 'u' => tg_adm_url($x['u'])] : null, (array)($r['refs'] ?? [])))), 0, 5)];
 }
 function tg_adm_url($v): string { $v = trim((string)$v); return preg_match('#^https?://[^\s"<>]+$#i', $v) && strlen($v) <= 1000 ? $v : ''; }
 
@@ -228,7 +229,7 @@ if ($action === 'site_save') {
     $links = []; foreach (['learnUrl', 'instagram', 'youtube'] as $k) { $v = trim((string)($in[$k] ?? '')); if ($v !== '' && !preg_match('#^https://[^\s"<>]+$#i', $v)) tg_error('The ' . $k . ' link must start with https://'); $links[$k] = $v; }
     $wa = trim((string)($in['whatsapp'] ?? '')); if ($wa !== '' && !preg_match('#^https://[^\s"<>]+$#i', $wa)) tg_error('The WhatsApp link must start with https://');
     $c = [
-        'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240),
+        'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240), 'publishAt' => tg_adm_str($in['publishAt'] ?? '', 30) ?: $d['publishAt'],
         'whatsapp' => $wa, 'helpline' => tg_adm_str($in['helpline'] ?? '', 20) ?: $d['helpline'], 'creditNote' => tg_adm_str($in['creditNote'] ?? '', 60), 'creditName' => tg_adm_str($in['creditName'] ?? '', 60),
         'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(20, min(50, (int)($in['stories'] ?? 24))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,
@@ -305,6 +306,44 @@ if ($action === 'ad_media') {
         if ($mime === 'image/webp' && !function_exists('imagewebp')) { $name2 = preg_replace('/\.webp$/', '.jpg', $name); @rename("$dir/$name", "$dir/$name2"); $name = $name2; }
     }
     tg_adm_log('ad file uploaded'); tg_json(['ok' => true, 'url' => '/uploads/' . $name]);
+}
+
+
+/* ---------- community: interviews, careers & learning, reader contributions ---------- */
+if ($action === 'community') {
+    tg_json(['interviews' => tg_comm_interviews(), 'opps' => tg_comm_opps(), 'subs' => array_reverse(tg_comm_subs()), 'kinds' => TG_OPP_KINDS]);
+}
+if ($action === 'community_save') {
+    // The editor sends the whole list; tg_comm_* clean every field when it is read back, so the raw lists are stored after a light check.
+    $iv = array_slice(array_values(array_filter((array)($body['interviews'] ?? []), 'is_array')), 0, 200);
+    $op = array_slice(array_values(array_filter((array)($body['opps'] ?? []), 'is_array')), 0, 400);
+    foreach ($iv as &$x) { if (empty($x['id'])) $x['id'] = substr(bin2hex(random_bytes(4)), 0, 8); } unset($x);
+    foreach ($op as &$x) { if (empty($x['id'])) $x['id'] = substr(bin2hex(random_bytes(4)), 0, 8); } unset($x);
+    if (isset($body['interviews'])) tg_update_json('interviews.json', fn($o) => $iv, []);
+    if (isset($body['opps'])) tg_update_json('opps.json', fn($o) => $op, []);
+    tg_adm_log('community lists saved');
+    tg_json(['ok' => true, 'interviews' => tg_comm_interviews(), 'opps' => tg_comm_opps()]);
+}
+if ($action === 'sub_set') {
+    $id = preg_replace('/[^a-f0-9]/', '', (string)($body['id'] ?? '')); $st = (string)($body['status'] ?? '');
+    if ($id === '' || !in_array($st, ['approved', 'rejected', 'pending', 'delete'], true)) tg_error('Bad request.');
+    $edit = (array)($body['edit'] ?? []);
+    tg_update_json('submissions.json', function ($all) use ($id, $st, $edit) {
+        $all = is_array($all) ? array_values(array_filter($all, 'is_array')) : []; $out = [];
+        foreach ($all as $s) {
+            if (($s['id'] ?? '') !== $id) { $out[] = $s; continue; }
+            if ($st === 'delete') continue;
+            if (isset($edit['title'])) $s['title'] = tg_comm_str($edit['title'], 140) ?: $s['title'];
+            if (isset($edit['body'])) $s['body'] = tg_comm_text($edit['body'], 6000) ?: $s['body'];
+            if (isset($edit['name'])) $s['name'] = tg_comm_str($edit['name'], 80) ?: $s['name'];
+            if (isset($edit['org'])) $s['org'] = tg_comm_str($edit['org'], 120);
+            $s['status'] = $st; if ($st === 'approved' && empty($s['published'])) $s['published'] = tg_comm_today();
+            $out[] = $s;
+        }
+        return $out;
+    }, []);
+    tg_adm_log('contribution ' . $id . ' -> ' . $st);
+    tg_json(['ok' => true, 'subs' => array_reverse(tg_comm_subs())]);
 }
 
 /* ---------- log and backup ---------- */

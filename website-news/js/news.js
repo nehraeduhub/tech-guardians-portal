@@ -58,6 +58,8 @@
   const words = (t, n) => { const w = String(t || '').split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : String(t || ''); };
   const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   const L = () => UI[S.lang];
+  let COMM = { interviews: [], opps: [], voices: [] };       // from /api/community.php (interviews, jobs, events, student contributions)
+  const refsOf = (s) => ((s.rank && s.rank.refs) || []).filter((r) => r && r.n && safeUrl(r.u));
   const secName = (k) => SECN[S.lang][k] || SECN.en[k] || k;
   const stories = () => (S.ed ? S.ed.stories : []);
   const byId = (id) => stories().find((s) => String(s.id) === String(id));
@@ -79,6 +81,7 @@
     renderFootSecs();
     if (!$('reader').hidden && S.openId) openStory(S.openId);
     if (!$('donate').hidden) drawDonate(0);
+    if (window.TGN && window.TGN.views && window.TGN.views[S.view]) window.TGN.views[S.view]();
   }
   function setLang(l) { S.lang = l; try { localStorage.setItem('tgn-lang', l); } catch (e) { /* ignore */ } applyLang(); }
 
@@ -180,13 +183,21 @@
   }
 
   /* ---------- story reader ---------- */
+  /** "How it works" picture (from the AI diagram) and the list of sources / references under a story. */
+  function readerExtras(s, t) {
+    const hi = S.lang === 'hi'; let h = '';
+    const d = t.diagram; if (d && Array.isArray(d.steps) && d.steps.length > 1) h += '<div class="rd-dia"><b>' + esc(d.title || (hi ? 'यह कैसे होता है' : 'How it works')) + '</b><ol>' + d.steps.slice(0, 6).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div>';
+    const rf = refsOf(s).slice(); if (safeUrl(s.url) && !rf.some((r) => r.u === s.url)) rf.unshift({ n: s.source, u: s.url });
+    if (rf.length) h += '<div class="rd-refs"><b>' + esc(hi ? 'स्रोत और संदर्भ' : 'Sources & references') + '</b><ul>' + rf.slice(0, 6).map((r) => '<li><a href="' + esc(safeUrl(r.u)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(r.n) + ' ↗</a></li>').join('') + '</ul></div>';
+    return h;
+  }
   function openStory(id) {
     const s = byId(id); if (!s) return; S.openId = id; const t = T(s);
     $('reader-in').style.setProperty('--cc', col(s));
     $('reader-in').innerHTML = '<button class="reader-x" type="button" data-close="1" aria-label="Close">×</button><div class="lang rl" role="group" aria-label="Language">' + [['en', 'English'], ['hi', 'हिन्दी'], ['hl', 'Hinglish']].map((l) => '<button type="button" data-lang="' + l[0] + '" aria-pressed="' + (S.lang === l[0]) + '">' + l[1] + '</button>').join('') + '</div><span class="tag" style="--cc:' + col(s) + '">' + esc(secName(s.section)) + '</span>' + (s.severity ? '<span class="sev">' + esc(s.severity) + '</span>' : '') + '<h2>' + esc(t.headline) + '</h2>' +
       (t.standfirst ? '<p class="stand">' + esc(t.standfirst) + '</p>' : '') + imgTag(s, '') + '<div class="body">' + paras(t.body).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div>' +
       (t.conclusion ? '<div class="box"><b>' + esc(L().concl) + '</b>' + esc(t.conclusion) + '</div>' : '') + (t.why ? '<div class="box"><b>' + esc(L().why) + '</b>' + esc(t.why) + '</div>' : '') + (t.action ? '<div class="box"><b>' + esc(L().act) + '</b>' + esc(t.action) + '</div>' : '') +
-      '<div class="src"><span>' + esc(L().src) + ': ' + esc(s.source) + '</span><a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(L().orig) + ' →</a></div>' +
+      readerExtras(s, t) + '<div class="src"><span>' + esc(L().src) + ': ' + esc(s.source) + '</span><a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(L().orig) + ' →</a></div>' +
       '<p class="reader-note">' + esc(s.ai ? L().aiNote(s.source) : L().summ(s.source)) + '</p><div class="wad-row">' + (wReset(), webAd()) + '</div>';
     $('reader').hidden = false; document.body.style.overflow = 'hidden'; $('reader').scrollTop = 0;
     const x = document.querySelector('.reader-x'); if (x) x.focus();
@@ -375,7 +386,8 @@
     const bd = '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>';
     const cls = 'bc ' + (mode === 'h' ? 'h ' : mode === 'w' ? 'w ' : '') + (o.cls || '') + (img ? '' : ' nophoto');
     const attr = ' style="--cc:' + col + ';--tint:' + rgba(col, 0.055) + '" data-open="' + s.id + '"' + (o.hmax ? ' data-hmax="' + o.hmax + '"' : '');
-    const src = '<div class="bc-src">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>';
+    const oth = refsOf(s).map((r) => r.n).filter((n) => n !== s.source).slice(0, 2);
+    const src = '<div class="bc-src">' + esc(L().src) + ': ' + esc(s.source) + (oth.length ? ' · ' + esc(S.lang === 'hi' ? 'अन्य' : 'also') + ': ' + esc(oth.join(', ')) : '') + ' · ' + esc(ago(s)) + '</div>';
     if (mode === 'h') return '<article class="' + cls + '"' + attr + '><div class="bc-l">' + ph + '</div><div class="bc-r">' + k + h + sub + bd + src + '</div></article>';
     if (mode === 'w') return '<article class="' + cls + '"' + attr + '>' + k + h + '<div class="bc-w2"><div class="bc-l">' + ph + '</div><div class="bc-r">' + sub + bd + src + '</div></div></article>';
     return '<article class="' + cls + '"' + attr + '>' + k + h + ph + sub + bd + src + '</article>';
@@ -428,17 +440,24 @@
       '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adSlot('half') + adSlot('half') + '</div>' +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + esc(LB.help) + '</span></div>' + foot(1) + '</div>';
   }
+  /** A real case from today's own edition (crime / breach desk), shown instead of the illustrative one. */
+  function realCaseOf() { return stories().find((x) => (x.section === 'crime' || x.section === 'breach') && (x.body || (x.tr && x.tr[S.lang]))) || null; }
+  function realCaseHtml(s, P) {
+    const t = T(s); const hi = S.lang === 'hi'; const first = paras(t.body)[0] || t.standfirst || '';
+    return '<div class="sr-box alert"><b class="sr-t">📰 ' + P('असली केस', 'Real Case') + ' <i>(' + esc(s.source) + ')</i></b><h4>' + esc(t.headline) + '</h4><p class="' + (hi ? 'hi' : 'en') + '">' + esc(words(first, 55)) + '</p>' +
+      (t.action ? '<div class="moral"><b>' + P('क्या करें:', 'What to do:') + '</b> <span class="' + (hi ? 'hi' : 'en') + '">' + esc(words(t.action, 30)) + '</span></div>' : '') + '</div>';
+  }
   function surakshaPage(n) {
     const B = BANK(); const hi = S.lang === 'hi'; const P = (h, e) => (hi ? h : e);
     const tip = dailyOf('tip', 'tips', 1); const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3); const cs = dailyOf('case', 'cases', 2);
     const fam = (S.ed && S.ed.pack && S.ed.pack.family) || pickDay(B.family, 0, 1); const qz = dailyOf('quiz', 'quiz', 4);
     const whoLbl = { seniors: P('बुज़ुर्ग', 'Seniors'), women: P('महिलाएं', 'Women'), students: P('युवा / छात्र', 'Students') };
-    const csText = hi ? cs && cs.hi : cs && (cs.en || cs.hi);
+    const csText = hi ? cs && cs.hi : cs && (cs.en || cs.hi); const rc = realCaseOf();
     return '<div class="sheet sura bs">' + topBar(P('सुरक्षा पन्ना', 'Suraksha Page'), n) +
       '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना', 'Daily Digital Safety Page') + '</small></h3></div><div class="sr-body" data-base="15">' +
       '<div class="sr-cols"><div class="sr-col">' +
       (scam ? '<div class="sr-box alert"><b class="sr-t">🚨 ' + P('आज का फ्रॉड अलर्ट', 'Scam of the Day') + '</b><h4>' + esc(P(scam.hi, scam.en)) + '</h4><div class="sr-s">' + P('कैसे पहचानें', 'Red flags') + '</div><ul>' + scam.flags.map((f) => '<li><span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? f[1] : f[0]) + '</span></li>').join('') + '</ul></div>' : '') +
-      (csText ? '<div class="sr-box"><b class="sr-t">📖 ' + P('केस स्टडी', 'Case Study') + ' <i>(' + P('उदाहरण', 'illustrative') + ')</i></b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(csText) + '</p><div class="moral"><b>' + P('TechGuardians सीख:', 'TechGuardians moral:') + '</b> <span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? cs.mHi : cs.mEn) + '</span></div></div>' : '') +
+      (rc ? realCaseHtml(rc, P) : csText ? '<div class="sr-box"><b class="sr-t">📖 ' + P('केस स्टडी', 'Case Study') + ' <i>(' + P('उदाहरण', 'illustrative') + ')</i></b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(csText) + '</p><div class="moral"><b>' + P('TechGuardians सीख:', 'TechGuardians moral:') + '</b> <span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? cs.mHi : cs.mEn) + '</span></div></div>' : '') +
       '</div><div class="sr-col">' +
       (tip ? '<div class="sr-box tip"><b class="sr-t">💡 ' + P('आज की साइबर टिप', 'Daily Cyber Tip') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(tip.hi, tip.en)) + '</p></div>' : '') +
       (mob ? '<div class="sr-box mob"><b class="sr-t">📱 ' + P('आज की मोबाइल सेटिंग', 'Mobile Setting of the Day') + '</b><h4>' + esc(P(mob.hi, mob.en)) + '</h4><code>' + esc(mob.path) + '</code><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(mob.whyHi, mob.whyEn)) + '</p></div>' : '') +
@@ -446,6 +465,45 @@
       '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + P('परिवार का कोना — ', 'Family Corner — ') + esc(whoLbl[fam.who] || '') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(fam.hi, fam.en)) + '</p></div>' : '') +
       (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 ' + P('दिमागी कसरत — असली या नकली?', 'Spot the Fake') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(qz.qHi, qz.qEn)) + '</p><div class="ans">' + P('उत्तर: ', 'Answer: ') + esc(P(qz.aHi, qz.aEn)) + '</div></div>' : '') + '</div></div>' +
       '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + P('पहले 1 घंटे में शिकायत करें', 'Report within the Golden Hour') + '</span></div>' + foot(n) + '</div>';
+  }
+  const seedKind = (k) => (window.TG_LEARN || []).filter((x) => x.kind === k);
+  const dueTxt = (o) => (o.date ? (o.dateType === 'on' ? (S.lang === 'hi' ? 'तारीख: ' : 'On ') : (S.lang === 'hi' ? 'अंतिम तिथि: ' : 'Deadline ')) + shortDate(o.date) : '');
+  function oppLi(o) {
+    const meta = [o.org, o.place, dueTxt(o), o.cost].filter(Boolean).join(' · ');
+    return '<li><b>' + esc(o.title) + '</b>' + (meta ? '<span class="en"> — ' + esc(meta) + '</span>' : '') + (o.note ? '<span class="en"> ' + esc(words(o.note, 18)) + '</span>' : '') + '</li>';
+  }
+  const rot = (arr, n, k) => { if (!arr.length) return []; const o = (dayNo() * 3 + (k || 0)) % arr.length; return arr.slice(o).concat(arr.slice(0, o)).slice(0, n); };
+  /** Page of the issue: the interview with an expert (admin-entered only) and student voices. */
+  function voicesPage(n) {
+    const hi = S.lang === 'hi'; const P = (h, e) => (hi ? h : e); const iv = (COMM.interviews || [])[0]; const vo = (COMM.voices || []).slice(0, 3);
+    const A = (x, y) => (hi && y ? y : x);
+    let main;
+    if (iv) {
+      const qa = (iv.qa || []).slice(0, 4);
+      main = '<div class="sr-box"><b class="sr-t">🎙️ ' + P('इस अंक का साक्षात्कार', 'Interview of the Issue') + ' <i>(' + esc(shortDate(iv.date)) + ')</i></b><div class="iv-head">' + (iv.photo ? '<img class="iv-ph" src="' + esc(iv.photo) + '" alt="" data-hide-on-error="1"/>' : '') + '<div><h4>' + esc(iv.name) + '</h4><div class="en">' + esc([iv.role, iv.org].filter(Boolean).join(' · ')) + '</div></div></div>' +
+        '<h4>' + esc(A(iv.topic, iv.topicHi)) + '</h4><p class="' + (hi ? 'hi' : 'en') + '">' + esc(A(iv.intro, iv.introHi)) + '</p>' + qa.map((x) => '<p class="iv-q en"><b>Q. ' + esc(x.q) + '</b><br/>' + esc(words(x.a, 70)) + '</p>').join('') + '</div>';
+    } else {
+      main = '<div class="sr-box"><b class="sr-t">🎙️ ' + P('इस अंक का साक्षात्कार', 'Interview of the Issue') + '</b><h4>' + P('आपकी बात, विशेषज्ञ की ज़ुबानी', 'Insights straight from the experts') + '</h4><p class="' + (hi ? 'hi' : 'en') + '">' + P('हम साइबर सिक्योरिटी और डिजिटल फोरेंसिक के जाने-माने विशेषज्ञों के साक्षात्कार हर अंक में छापने की तैयारी कर रहे हैं। अगर आप इस क्षेत्र में काम करते हैं और अपना अनुभव साझा करना चाहते हैं, तो वेबसाइट के “Write for us” पेज से संपर्क करें।', 'We are lining up interviews with working professionals in Cyber Security and Digital Forensics for every issue. If you work in this field and would like to share your experience, reach out through the “Write for us” page on the website.') + '</p></div>';
+    }
+    const voices = '<div class="sr-box tip"><b class="sr-t">🎓 ' + P('छात्र और युवा शोधकर्ता', 'Student & Young Researcher Voices') + '</b>' + (vo.length ? vo.map((x) => '<p><b>' + esc(x.title) + '</b><br/><span class="en">' + esc(x.name) + (x.org ? ', ' + esc(x.org) : '') + ' — ' + esc(words(x.body, 38)) + '</span></p>').join('') : '<p class="' + (hi ? 'hi' : 'en') + '">' + P('छात्रों और युवा शोधकर्ताओं के लेख, रिसर्च अपडेट और प्रैक्टिकल राइट-अप यहाँ छपेंगे। अपना लेख भेजिए — website पर “Write for us”।', 'Articles, research updates and practical write-ups from students and young researchers appear here. Send yours — “Write for us” on the website.') + '</p>') + '</div>';
+    const pol = '<div class="sr-box mob"><b class="sr-t">✍️ ' + P('आप भी लिखें', 'Write for us') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + P('साइबर सिक्योरिटी, डिजिटल फोरेंसिक, CTF write-up, टूल्स — 300+ शब्दों में अपना काम भेजें। चुने गए लेख पर नाम के साथ क्रेडिट मिलेगा।', 'Cyber Security, Digital Forensics, CTF write-ups, tools — send 300+ words of your own work. Selected pieces are published with your name and credit.') + '</p></div>';
+    return '<div class="sheet sura bs voices">' + topBar(P('विशेषज्ञ आवाज़', 'Expert Voices'), n) + '<div class="sr-hero"><img src="' + artUri('privacy') + '" alt=""/><h3 class="sr-h">' + P('विशेषज्ञ आवाज़', 'Expert Voices') + ' <small>' + P('साक्षात्कार · छात्र लेख', 'Interviews · Student writing') + '</small></h3></div><div class="sr-body" data-base="14">' + main + '<div class="bs-ad">' + adSlot('wide') + '</div><div class="sr-cols"><div class="sr-col">' + voices + '</div><div class="sr-col">' + pol + '</div></div></div>' + '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div>' + foot(n) + '</div>';
+  }
+  /** Page of the issue: jobs / internships and free learning (courses, CTFs, events). */
+  function careerPage(n) {
+    const hi = S.lang === 'hi'; const P = (h, e) => (hi ? h : e); const opps = COMM.opps || [];
+    const jobs = opps.filter((o) => ['job', 'internship', 'career'].indexOf(o.kind) !== -1).slice(0, 4);
+    const jobSeed = rot(seedKind('job').concat(seedKind('internship'), seedKind('career')), Math.max(2, 4 - jobs.length), 1);
+    const ev = opps.filter((o) => ['job', 'internship', 'career'].indexOf(o.kind) === -1).slice(0, 4);
+    const lrn = (k, c) => rot(seedKind(k), c, k.length);
+    const box = (cls, t, items) => (items.length ? '<div class="sr-box ' + cls + '"><b class="sr-t">' + t + '</b><ul>' + items.map(oppLi).join('') + '</ul></div>' : '');
+    return '<div class="sheet sura bs careers">' + topBar(P('करियर और सीखना', 'Careers & Learning'), n) + '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">' + P('करियर और सीखना', 'Careers & Learning') + ' <small>' + P('नौकरी · इंटर्नशिप · मुफ़्त कोर्स · CTF', 'Jobs · Internships · Free courses · CTFs') + '</small></h3></div><div class="sr-body" data-base="13.4"><div class="sr-cols"><div class="sr-col">' +
+      box('mob', '💼 ' + P('नौकरी और इंटर्नशिप', 'Jobs & Internships'), jobs.concat(jobSeed)) +
+      box('alert', '⚠️ ' + P('सावधान', 'Stay careful'), [{ title: P('नौकरी के लिए कभी पैसे न दें', 'Never pay money to get a job'), note: P('सिर्फ़ कंपनी की आधिकारिक साइट से आवेदन करें।', 'Apply only through the company’s official website.') }]) +
+      box('', '🏁 ' + P('CTF प्रतियोगिताएं', 'CTF Competitions'), lrn('ctf', 3)) + '<div class="bs-ad">' + adSlot('wide') + '</div>' +
+      '</div><div class="sr-col">' + box('tip', '📅 ' + P('आने वाले इवेंट', 'Upcoming Events'), ev.concat(rot(seedKind('workshop').concat(seedKind('conference'), seedKind('webinar')), Math.max(2, 4 - ev.length), 5))) +
+      box('', '🎓 ' + P('मुफ़्त कोर्स', 'Free Courses'), lrn('course', 4)) + box('fam', '📜 ' + P('सर्टिफिकेशन', 'Certifications'), lrn('cert', 3)) + '</div></div></div>' +
+      '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div><div class="np-help">🌐 ' + P('पूरी सूची और खोज: वेबसाइट पर Careers और Learn टैब', 'Full lists and search: Careers and Learn tabs on the website') + '</div>' + foot(n) + '</div>';
   }
   function deskPage(st, n) {
     const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
@@ -485,13 +543,15 @@
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    const nContent = st.length > 4 ? Math.ceil((st.length - 4) / 4) : 0; const total = 1 + nContent + 2;      // front + story pages + desk + Suraksha (last)
+    const nContent = st.length > 4 ? Math.ceil((st.length - 4) / 4) : 0; const total = 1 + nContent + 4;      // front + story pages + desk + Suraksha (last)
     adReset(); pages.push({ html: frontPage(st, { sura: total - 1, second: nContent > 0 ? 1 : total - 2 }), label: L().front, jump: 0 });
     let n = 2;
     for (let i = 4; i < st.length; i += 4) {
       const list = st.slice(i, i + 4);
       pages.push({ html: contentPage(list, n), label: secName(list[0].section) + ' · ' + words(T(list[0]).headline, 7) }); n++;
     }
+    pages.push({ html: voicesPage(n), label: S.lang === 'hi' ? 'विशेषज्ञ और छात्र आवाज़' : 'Expert Voices' }); n++;
+    pages.push({ html: careerPage(n), label: S.lang === 'hi' ? 'करियर और सीखना' : 'Careers & Learning' }); n++;
     pages.push({ html: deskPage(st, n), label: L().desk }); n++;
     pages.push({ html: surakshaPage(n), label: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha Page' });
     S.pages = pages; if (S.cur >= pages.length) S.cur = 0;
@@ -600,6 +660,7 @@
 
   /* ---------- album ---------- */
   function renderAlbum() {
+    if (S.view === 'archive' && window.TGN && window.TGN.views && window.TGN.views.archive) window.TGN.views.archive();
     const a = $('album'); if (!a) return;
     if (!S.dates.length) { a.innerHTML = '<div class="empty" style="grid-column:1/-1">The album fills up with one edition every day.</div>'; return; }
     a.innerHTML = S.dates.map((d) => '<button class="cover" type="button" data-edition="' + esc(d.date) + '"><div class="ci">' + (d.lead && (d.lead.image || d.lead.url) ? imgTag(d.lead, '') : '📰') + '</div><div class="cb"><div class="cv">Vol. 1 · No. ' + d.no + '</div><div class="cd">' + esc(shortDate(d.date)) + '</div><div class="ch">' + esc(d.lead ? d.lead.headline : '') + '</div></div></button>').join('');
@@ -633,16 +694,19 @@
   }
 
   /* ---------- views and wiring ---------- */
+  const VIEWS = ['stories', 'paper', 'archive', 'wire', 'careers', 'learn', 'experts', 'safe', 'write'];
   function showView(v) {
     S.view = v;
+    document.querySelectorAll('#subnav [data-view]').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.querySelectorAll('#main-nav [data-view]').forEach((a) => { if (!a.dataset.helpline) { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
-    ['paper', 'stories', 'wire', 'archive'].forEach((x) => { $('v-' + x).hidden = x !== v; });
+    VIEWS.forEach((x) => { const el = $('v-' + x); if (el) el.hidden = x !== v; });
     if (v === 'paper') renderViewer();
+    if (window.TGN && window.TGN.views && window.TGN.views[v]) window.TGN.views[v]();
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ }
   }
   function applySite(c) {
     S.site = c; TITLE = c.title || TITLE; C.whatsapp = c.whatsapp || C.whatsapp;
-    document.title = TITLE + ' – ' + SUBTITLE;
+    document.title = TITLE + ' – ' + SUBTITLE; S.publishAt = c.publishAt || '5:30 AM IST';
     $('m-h1').textContent = TITLE; $('m-sub').textContent = SUBTITLE; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
     $('c-note').textContent = c.creditNote || ''; $('c-name').textContent = c.creditName || ''; $('c-title').textContent = c.creditTitle || ''; if (!c.creditName) $('credit').hidden = true;
@@ -652,6 +716,15 @@
     if (c.tips && c.tips.length) window.TG_TIPS = c.tips.concat(window.TG_TIPS || []);
     if (c.hindi === false) { S.lang = 'en'; document.getElementById('lang').hidden = true; }
   }
+  /** Download any past issue as a PDF (builds its pages in memory, then puts the current edition back). */
+  async function downloadIssue(date) {
+    const prev = S.ed; const prevCur = S.cur;
+    try {
+      const d = await getJSON('/api/edition.php?date=' + encodeURIComponent(date)); if (!d.edition) return false;
+      S.ed = Object.assign({}, d.edition, { stories: (d.edition.stories || []).filter((x) => !x.hidden) }); buildPages(); await downloadPdf(); return true;
+    } catch (e) { notice('That issue could not be prepared.'); return false; } finally { S.ed = prev; S.cur = prevCur; buildPages(); if (S.view === 'paper') renderViewer(); }
+  }
+  window.TGN = { S, esc, safeUrl, getJSON, longDate, shortDate, imgTag, T, secName, words, paras, openEdition, downloadIssue, showView, comm: () => COMM, views: {} };
   function init() {
     $('yr').textContent = new Date().getFullYear();
     ['l-wa', 'f-wa', 'm-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
@@ -708,9 +781,10 @@
       }
       const pic = el.classList.contains('tp-img') ? el.closest('.tp-pic') : null;
       if (pic) { pic.innerHTML = '<div class="tp-ban"><img src="/img/logo-1024.png" alt=""/><span>' + esc(el.dataset.art || '') + '</span></div>'; fitAll(pic.closest('.slot') || document); } else el.style.display = 'none'; }, true);
-    const h = (location.hash || '').slice(1); if (['paper', 'stories', 'wire', 'archive'].indexOf(h) !== -1) S.view = h;
+    const h = (location.hash || '').slice(1); if (VIEWS.indexOf(h) !== -1) S.view = h;
     $('ep-stage').innerHTML = '<div class="sk" style="width:100%;margin:20px"></div>';
     applyLang(); showView(S.view);
+    getJSON('/api/community.php').then((d) => { if (d && Array.isArray(d.opps)) { COMM = d; if (S.ed) renderAll(); if (window.TGN && window.TGN.views && window.TGN.views[S.view]) window.TGN.views[S.view](); } }).catch(() => {});
     getJSON('/api/ads.php').then((d) => { if (d && Array.isArray(d.ads)) { CUSTOM = d; if (S.ed) renderAll(); } }).catch(() => {});
     getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { applyLang(); loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000); });
   }

@@ -110,6 +110,7 @@ const TG_SITE_DEFAULTS = [
     'title' => 'Cyber Fouji Times',
     'tagline' => 'Digital News & Security Journal',
     'announcement' => '',
+    'publishAt' => '5:30 AM IST',   // shown to readers: a new issue every day at this time
     'whatsapp' => 'https://api.whatsapp.com/send/?phone=15558843157&text=Hi%20Cyber%20Fouji',
     'helpline' => '1930',
     'creditNote' => 'Designed & developed by',
@@ -167,3 +168,42 @@ function tg_custom_ads(): array
     }
     return ['builtin' => !isset($d['builtin']) || !empty($d['builtin']), 'ads' => $out];
 }
+
+/* ---------- community: expert interviews, careers and learning listings, reader contributions ---------- */
+function tg_comm_today(): string { return gmdate('Y-m-d', time() + 19800); }   // India date
+function tg_comm_ok_date(string $d): bool { return (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && checkdate((int)substr($d, 5, 2), (int)substr($d, 8, 2), (int)substr($d, 0, 4)); }
+function tg_comm_img(string $u): string { return preg_match('#^(/uploads/ads-[a-z0-9]+\.(png|jpg|webp)|https://[^\s"<>]+\.(png|jpe?g|webp))$#i', $u) ? $u : ''; }
+function tg_comm_url(string $u): string { $u = trim($u); return preg_match('#^https?://[^\s"<>]+$#i', $u) && strlen($u) <= 1000 ? $u : ''; }
+function tg_comm_str($v, int $max): string { return mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$v))), 0, $max); }
+function tg_comm_text($v, int $max): string { return mb_substr(trim(preg_replace("/[ \t]+/", ' ', preg_replace("/\r/", '', strip_tags((string)$v)))), 0, $max); }
+const TG_OPP_KINDS = ['job', 'internship', 'career', 'course', 'cert', 'ctf', 'workshop', 'conference', 'webinar', 'scholarship'];
+function tg_comm_interviews(): array
+{
+    $out = [];
+    foreach (array_slice((array)tg_read_json('interviews.json', [], true), 0, 200) as $x) {
+        if (!is_array($x)) continue;
+        $qa = []; foreach (array_slice((array)($x['qa'] ?? []), 0, 10) as $p) { if (is_array($p) && tg_comm_str($p['q'] ?? '', 300) !== '' && tg_comm_text($p['a'] ?? '', 2500) !== '') $qa[] = ['q' => tg_comm_str($p['q'], 300), 'a' => tg_comm_text($p['a'], 2500)]; }
+        $name = tg_comm_str($x['name'] ?? '', 80); if ($name === '' || !$qa) continue;
+        $d = (string)($x['date'] ?? ''); if (!tg_comm_ok_date($d)) $d = tg_comm_today();
+        $out[] = ['id' => preg_replace('/[^a-z0-9]/', '', strtolower((string)($x['id'] ?? ''))) ?: substr(md5($name . $d), 0, 8), 'date' => $d, 'name' => $name, 'role' => tg_comm_str($x['role'] ?? '', 100), 'org' => tg_comm_str($x['org'] ?? '', 100),
+            'photo' => tg_comm_img((string)($x['photo'] ?? '')), 'topic' => tg_comm_str($x['topic'] ?? '', 160), 'topicHi' => tg_comm_str($x['topicHi'] ?? '', 160), 'intro' => tg_comm_text($x['intro'] ?? '', 700), 'introHi' => tg_comm_text($x['introHi'] ?? '', 700),
+            'qa' => $qa, 'link' => tg_comm_url((string)($x['link'] ?? '')), 'on' => !isset($x['on']) || !empty($x['on'])];
+    }
+    usort($out, fn($a, $b) => strcmp($b['date'], $a['date']));
+    return $out;
+}
+function tg_comm_opps(): array
+{
+    $out = [];
+    foreach (array_slice((array)tg_read_json('opps.json', [], true), 0, 400) as $x) {
+        if (!is_array($x)) continue;
+        $title = tg_comm_str($x['title'] ?? '', 140); $kind = (string)($x['kind'] ?? ''); if ($title === '' || !in_array($kind, TG_OPP_KINDS, true)) continue;
+        $d = (string)($x['date'] ?? ''); if ($d !== '' && !tg_comm_ok_date($d)) $d = '';
+        $out[] = ['id' => preg_replace('/[^a-z0-9]/', '', strtolower((string)($x['id'] ?? ''))) ?: substr(md5($title . $kind), 0, 8), 'kind' => $kind, 'sector' => in_array($x['sector'] ?? '', ['govt', 'pvt'], true) ? $x['sector'] : '', 'title' => $title, 'org' => tg_comm_str($x['org'] ?? '', 100), 'place' => tg_comm_str($x['place'] ?? '', 80),
+            'date' => $d, 'dateType' => ($x['dateType'] ?? '') === 'deadline' ? 'deadline' : 'on', 'cost' => tg_comm_str($x['cost'] ?? '', 40), 'note' => tg_comm_str($x['note'] ?? '', 260),
+            'link' => tg_comm_url((string)($x['link'] ?? '')), 'featured' => !empty($x['featured']), 'on' => !isset($x['on']) || !empty($x['on'])];
+    }
+    return $out;
+}
+function tg_comm_subs(): array { $a = tg_read_json('submissions.json', [], true); return is_array($a) ? array_values(array_filter($a, 'is_array')) : []; }
+
