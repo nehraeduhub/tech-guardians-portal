@@ -229,7 +229,7 @@
   const learnUrl = () => (S.site && S.site.learnUrl) || 'https://techguardians.in';
   const learnHost = () => { try { return new URL(learnUrl()).host; } catch (e) { return 'techguardians.in'; } };
   const foot = (n) => { const c = S.site || {}; const name = c.creditName === undefined ? 'RJ Nehra' : c.creditName; const note = c.creditNote === undefined ? 'Designed & developed by' : c.creditNote; const ttl = c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle;
-    return '<div class="pg-foot"><span class="pg-l">© ' + new Date().getFullYear() + ' ' + esc(TITLE) + '</span>' + (name ? '<span class="pg-by"><img src="/img/rj-nehra.jpg" alt=""/>' + esc(note) + ' <b>' + esc(name) + '</b>' + (ttl ? ' — ' + esc(ttl) : '') + '</span>' : '<span></span>') + '<span class="pg-r">' + esc(L().page) + ' ' + n + '</span></div>'; };
+    return '<div class="pg-foot"><img class="pg-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji — BSF Cyber Security Awareness"/><span class="pg-l">© ' + new Date().getFullYear() + ' ' + esc(TITLE) + '</span>' + (name ? '<span class="pg-by"><img src="/img/rj-nehra.jpg" alt=""/>' + esc(note) + ' <b>' + esc(name) + '</b>' + (ttl ? ' — ' + esc(ttl) : '') + '</span>' : '<span></span>') + '<span class="pg-r">' + esc(L().page) + ' ' + n + '</span></div>'; };
   const topBar = (secLabel, n) => '<div class="tp-top"><img class="tp-logo" src="/favicon.png" alt=""/><span class="brand">' + esc(TITLE) + '</span>' + (secLabel ? '<span class="tp-sec">' + esc(secLabel) + '</span>' : '') + '<span class="sp"></span><span>' + esc(S.ed ? shortDate(S.ed.date) : '') + ' · ' + esc(L().page) + ' ' + n + '</span></div>';
   /** Split the story text into two balanced columns by hand (safer than CSS columns when the page is turned into a PDF). */
   function twoCols(ps, drop) {
@@ -381,13 +381,12 @@
     const k = '<b class="bc-t">' + (SEC_EMOJI[s.section] || '📰') + ' ' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</b>';
     const h = '<h3 class="bc-h">' + esc(t.headline) + '</h3>';
     // a real photo only: if the story has none (or it cannot be loaded) the photo is left out and the text takes the space
-    const ph = img ? '<div class="bc-ph"><img src="' + esc(img) + '" alt="" data-hide-on-error="1" data-real="1"/></div><div class="bc-cap">' + esc(L().src) + ': ' + esc(s.source) + ' · ' + esc(ago(s)) + '</div>' : '';
+    const ph = img ? '<div class="bc-ph"><img src="' + esc(img) + '" alt="" data-hide-on-error="1" data-real="1"/></div>' : '';
     const sub = (t.standfirst && !o.nobody ? '<p class="bc-sub">' + esc(t.standfirst) + '</p>' : '');
     const bd = '<div class="bc-bd">' + (o.nobody ? [conclOf(s)] : articleOf(s, o.bw || 0)).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>';
     const cls = 'bc ' + (mode === 'h' ? 'h ' : mode === 'w' ? 'w ' : '') + (o.cls || '') + (img ? '' : ' nophoto');
     const attr = ' style="--cc:' + col + ';--tint:' + rgba(col, 0.055) + '" data-open="' + s.id + '"' + (o.hmax ? ' data-hmax="' + o.hmax + '"' : '');
-    const oth = refsOf(s).map((r) => r.n).filter((n) => n !== s.source).slice(0, 2);
-    const src = '<div class="bc-src">' + esc(L().src) + ': ' + esc(s.source) + (oth.length ? ' · ' + esc(S.lang === 'hi' ? 'अन्य' : 'also') + ': ' + esc(oth.join(', ')) : '') + ' · ' + esc(ago(s)) + '</div>';
+    const src = '';
     if (mode === 'h') return '<article class="' + cls + '"' + attr + '><div class="bc-l">' + ph + '</div><div class="bc-r">' + k + h + sub + bd + src + '</div></article>';
     if (mode === 'w') return '<article class="' + cls + '"' + attr + '>' + k + h + '<div class="bc-w2"><div class="bc-l">' + ph + '</div><div class="bc-r">' + sub + bd + src + '</div></div></article>';
     return '<article class="' + cls + '"' + attr + '>' + k + h + ph + sub + bd + src + '</article>';
@@ -415,6 +414,14 @@
     else body = '<div class="bs-t4' + (alt ? ' mir' : '') + '">' + mk(0, { cls: 'a1', hmax: 440 }) + mk(1, { mode: 'h', cls: 'a2' }) + mk(2, { mode: 'h', cls: 'a3' }) + mk(3, { mode: 'h', cls: 'a4 nbb' }) + '</div><div class="bs-ad">' + adSlot('strip') + '</div>';
     return '<div class="sheet bs">' + topBar(secName(list[0].section), n) + body + foot(n) + '</div>';
   }
+  /** One line under the masthead: a high / critical alert if there is one, else the scam alert of the day. */
+  function flashLine(st, scam, lang) {
+    const hot = st.find((x) => /critical|high/i.test(x.severity || '') && x.id !== (st[0] && st[0].id)) || st.find((x) => /critical|high/i.test(x.severity || ''));
+    const P = (h, e) => (lang === 'hi' ? h : e);
+    if (hot) return '<div class="np-flash" data-open="' + hot.id + '"><b>🚨 ' + P('हाई अलर्ट', 'HIGH ALERT') + '</b><span>' + esc(T(hot).headline) + '</span></div>';
+    if (scam) return '<div class="np-flash aware"><b>🛡️ ' + P('जागरूकता', 'AWARENESS') + '</b><span>' + esc(lang === 'hi' ? scam.hi : scam.en) + '</span></div>';
+    return '';
+  }
   function frontPage(st, meta) {
     const lead = st[0]; const t = T(lead); const lang = S.lang; const img = imgOf(lead); const second = st[4] || st[1];
     const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3);
@@ -427,11 +434,11 @@
     const acts = sentences(t.action).slice(0, 3); const act = acts.length ? acts : FLOW[lang][1].slice(0, 3);
     const tz = (cls, pg, text) => '<div class="np-tz ' + cls + '" data-jump="' + pg + '"><b>' + esc(L().page) + ' ' + (pg + 1) + '</b><span class="hi">' + esc(text) + '</span></div>';
     const col = PAPER_SEC[lead.section] || '#0066ff';
-    const pic = img ? '<div class="tp-pic np-pic" data-ph="330"><img class="tp-img" alt="" src="' + esc(img) + '" data-hide-on-error="1" data-real="1"/><div class="tp-cap">' + esc(L().src) + ': ' + esc(lead.source) + '</div></div>' : '';
+    const pic = img ? '<div class="tp-pic np-pic" data-ph="330"><img class="tp-img" alt="" src="' + esc(img) + '" data-hide-on-error="1" data-real="1"/></div>' : '';
     return '<div class="sheet front bs">' +
       '<div class="np-top"><span>' + esc(longDate(S.ed.date)) + '</span><span>Vol. 1 · No. ' + S.ed.no + '</span><span>' + esc(LB.edition) + '</span><span>@TechGuardians</span></div>' +
-      '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2>' + (lang === 'en' ? '' : '<div class="mh">साइबर फौजी टाइम्स</div>') + '<p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><b>' + (lang === 'hi' ? 'हर घर<br>डिजिटल सुरक्षा' : 'Har Ghar<br>Digital Suraksha') + '</b></div></div>' +
-      '<div class="np-tzs">' + (mob ? tz('t1', meta.sura, LB.mob + ': ' + pick(mob)) : '') + (scam ? tz('t2', meta.sura, LB.scam + ': ' + pick(scam)) : '') + (second ? tz('t3', meta.second, T(second).headline) : '') + '</div>' +
+      '<div class="np-mast"><img src="/favicon.png" alt=""/><div class="mt"><h2>' + esc(TITLE.toUpperCase()) + '</h2>' + (lang === 'en' ? '' : '<div class="mh">साइबर फौजी टाइम्स</div>') + '<p>' + esc(SUBTITLE) + ' · A TechGuardians Public Awareness Initiative</p></div><div class="mr"><i>🛡️</i><b>' + (lang === 'hi' ? 'हर घर<br>डिजिटल सुरक्षा' : 'Har Ghar<br>Digital Suraksha') + '</b><em></em></div></div>' +
+      flashLine(st, scam, lang) +
       '<div class="np-lead' + (img ? '' : ' nophoto') + '" data-open="' + lead.id + '" style="--cc:' + col + '"><b class="bc-t">' + (SEC_EMOJI[lead.section] || '📰') + ' ' + esc(secName(lead.section)) + ' · ' + esc(L().top) + '</b>' +
       '<h3 class="np-h1">' + esc(t.headline) + '</h3>' + (t.standfirst ? '<p class="np-sub">' + esc(t.standfirst) + '</p>' : '') + pic +
       '<div class="np-cols"><div class="np-art' + (lang === 'hi' ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
@@ -511,7 +518,7 @@
       '<div class="tp-box b2"><b>' + esc(L().help) + '</b><span class="dk-1930">1930</span><div>' + esc(L().helpIntro) + '</div><ol>' + L().steps.map((x) => '<li>' + x + '</li>').join('') + '</ol></div>' +
       '<div class="tp-box"><b>' + esc(L().learn) + '</b>' + esc(L().learnTxt) + ' <b class="dk-in">' + esc(learnHost()) + '</b></div>' +
       '<div class="tp-box"><b>' + esc(L().about) + '</b>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</div>' +
-      '<div class="tp-box"><b>' + esc(L().src) + '</b>' + esc(srcs.join(' · ')) + '</div></div>' +
+      '</div>' +
       '<div><h4 class="dk-h">' + esc(L().gloss) + '</h4>' + GLOSS[S.lang].map((g) => '<div class="tp-box"><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</div>').join('') + '</div></div><div class="bs-ad tallbox">' + adSlot('wide') + '</div>' + foot(n) + '</div>';
   }
   /** Fit one story box of a page: photo and text sizes are tuned so the box is full but nothing is cut. */
@@ -537,7 +544,9 @@
     apply();
     for (let i = 0; i < 90 && over(); i++) { if (pic && ph > 150) ph -= 10; else if (art && af > 9) af -= 0.3; else if (pic && ph > 90) ph -= 10; else if (f > 0.7) f -= 0.03; else break; apply(); }
     if (pic && !over()) for (let i = 0; i < 30 && ph < 280; i++) { const p0 = ph; ph += 8; apply(); if (over()) { ph = p0; apply(); break; } }
-    if (art && !pic && !over()) { for (let i = 0; i < 40 && af < 21; i++) { const a0 = af; af += 0.3; apply(); if (over()) { af = a0; apply(); break; } } }
+    if (art && !pic && !over()) { for (let i = 0; i < 70 && af < 30; i++) { const a0 = af; af += 0.3; apply(); if (over()) { af = a0; apply(); break; } } }
+    // still empty room in the lead story (short text)? an advertisement fills it, then the type is fitted again
+    if (art && lead && !lead.querySelector('.fill-ad') && !over()) { const room = lead.clientHeight - Array.from(lead.children).reduce((h, c) => h + c.offsetHeight + 8, 0); if (room > 150) { const d = document.createElement('div'); d.className = 'fill-ad bs-ad'; d.innerHTML = adSlot('wide'); lead.appendChild(d); fitAd(d.querySelector('.ad')); if (over()) d.remove(); } }
     if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
   }
   const MAXC = 3, PAPER_EXTRA = false;      // paper = front + up to 3 story pages + Suraksha + Cyber safety desk (Voices / Careers pages stay on the website tabs; set PAPER_EXTRA = true to print them too)
