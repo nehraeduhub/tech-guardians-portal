@@ -127,7 +127,7 @@ $cfgHash = substr(md5('topic4|' . json_encode($cfg)), 0, 10); // bump the prefix
 
 $cacheFile = "news-$feed.json";
 $cached = tg_read_json($cacheFile, null);
-if (is_array($cached) && ($cached['cfg'] ?? '') === $cfgHash && ($cached['saved'] ?? 0) > time() - TG_NEWS_CACHE_SECONDS) {
+if (is_array($cached) && ($cached['cfg'] ?? '') === $cfgHash && ($cached['saved'] ?? 0) > time() - min(30, TG_NEWS_CACHE_SECONDS)) {
     if (defined('TG_NEWS_LIB')) { $GLOBALS['tg_news_out'] = ['items' => $cached['items'], 'fetched_at' => $cached['fetched_at']]; return; }
     tg_json(['items' => $cached['items'], 'fetched_at' => $cached['fetched_at']]);
 }

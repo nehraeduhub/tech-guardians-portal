@@ -42,7 +42,6 @@
   const $ = (id) => document.getElementById(id);
   const S = { site: null, ed: null, dates: [], today: '', aiReady: false, wire: [], desk: 'all', q: '', src: '', shown: 30, view: 'stories', lang: 'en', sec: 'all', sq: '',
     pages: [], p: 0, cur: 0, mode: 'flip', eff: 'flip', zoom: 1, polls: 0, wheelT: 0, openId: null };
-  try { const l = localStorage.getItem('tgn-lang'); if (l === 'en' || l === 'hi' || l === 'hl') S.lang = l; } catch (e) { /* ignore */ }
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -83,7 +82,7 @@
     if (!$('donate').hidden) drawDonate(0);
     if (window.TGN && window.TGN.views && window.TGN.views[S.view]) window.TGN.views[S.view]();
   }
-  function setLang(l) { S.lang = l; try { localStorage.setItem('tgn-lang', l); } catch (e) { /* ignore */ } applyLang(); }
+  function setLang(l) { S.lang = l; S.rl = null; applyLang(); }
 
   /* ---------- edition loading ---------- */
   function setEdition(ed) {
@@ -191,7 +190,8 @@
     if (rf.length) h += '<div class="rd-refs"><b>' + esc(hi ? 'स्रोत और संदर्भ' : 'Sources & references') + '</b><ul>' + rf.slice(0, 6).map((r) => '<li><a href="' + esc(safeUrl(r.u)) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(r.n) + ' ↗</a></li>').join('') + '</ul></div>';
     return h;
   }
-  function openStory(id) {
+  function openStory(id) { const keep = S.lang; S.lang = S.rl || S.lang; try { openStory0(id); } finally { S.lang = keep; } }
+  function openStory0(id) {
     const s = byId(id); if (!s) return; S.openId = id; const t = T(s);
     $('reader-in').style.setProperty('--cc', col(s));
     $('reader-in').innerHTML = '<button class="reader-x" type="button" data-close="1" aria-label="Close">×</button><div class="lang rl" role="group" aria-label="Language">' + [['en', 'English'], ['hi', 'हिन्दी'], ['hl', 'Hinglish']].map((l) => '<button type="button" data-lang="' + l[0] + '" aria-pressed="' + (S.lang === l[0]) + '">' + l[1] + '</button>').join('') + '</div><span class="tag" style="--cc:' + col(s) + '">' + esc(secName(s.section)) + '</span>' + (s.severity ? '<span class="sev">' + esc(s.severity) + '</span>' : '') + '<h2>' + esc(t.headline) + '</h2>' +
@@ -202,7 +202,7 @@
     $('reader').hidden = false; document.body.style.overflow = 'hidden'; $('reader').scrollTop = 0;
     const x = document.querySelector('.reader-x'); if (x) x.focus();
   }
-  function closeReader() { $('reader').hidden = true; S.openId = null; document.body.style.overflow = ''; }
+  function closeReader() { $('reader').hidden = true; S.openId = null; S.rl = null; document.body.style.overflow = ''; }
 
   /* ---------- donate window ---------- */
   const DEF_QR = '/img/donate-qr.jpg';
@@ -540,20 +540,20 @@
     if (art && !pic && !over()) { for (let i = 0; i < 40 && af < 21; i++) { const a0 = af; af += 0.3; apply(); if (over()) { af = a0; apply(); break; } } }
     if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
   }
+  const MAXC = 3, PAPER_EXTRA = false;      // paper = front + up to 3 story pages + Suraksha + Cyber safety desk (Voices / Careers pages stay on the website tabs; set PAPER_EXTRA = true to print them too)
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    const nContent = st.length > 4 ? Math.ceil((st.length - 4) / 4) : 0; const total = 1 + nContent + 4;      // front + story pages + desk + Suraksha (last)
-    adReset(); pages.push({ html: frontPage(st, { sura: total - 1, second: nContent > 0 ? 1 : total - 2 }), label: L().front, jump: 0 });
+    const nContent = st.length > 4 ? Math.min(MAXC, Math.ceil((st.length - 4) / 4)) : 0; const total = 1 + nContent + 2;      // front + story pages + desk + Suraksha (last)
+    adReset(); pages.push({ html: frontPage(st, { sura: total - 2, second: nContent > 0 ? 1 : total - 2 }), label: L().front, jump: 0 });
     let n = 2;
-    for (let i = 4; i < st.length; i += 4) {
+    for (let i = 4; i < 4 + nContent * 4 && i < st.length; i += 4) {
       const list = st.slice(i, i + 4);
       pages.push({ html: contentPage(list, n), label: secName(list[0].section) + ' · ' + words(T(list[0]).headline, 7) }); n++;
     }
-    pages.push({ html: voicesPage(n), label: S.lang === 'hi' ? 'विशेषज्ञ और छात्र आवाज़' : 'Expert Voices' }); n++;
-    pages.push({ html: careerPage(n), label: S.lang === 'hi' ? 'करियर और सीखना' : 'Careers & Learning' }); n++;
-    pages.push({ html: deskPage(st, n), label: L().desk }); n++;
-    pages.push({ html: surakshaPage(n), label: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha Page' });
+    if (PAPER_EXTRA) { pages.push({ html: voicesPage(n), label: S.lang === 'hi' ? 'विशेषज्ञ और छात्र आवाज़' : 'Expert Voices' }); n++; pages.push({ html: careerPage(n), label: S.lang === 'hi' ? 'करियर और सीखना' : 'Careers & Learning' }); n++; }
+    pages.push({ html: surakshaPage(n), label: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha Page' }); n++;
+    pages.push({ html: deskPage(st, n), label: L().desk });
     S.pages = pages; if (S.cur >= pages.length) S.cur = 0;
   }
 
@@ -562,7 +562,7 @@
   let dragMoved = false;
   function renderViewer() {
     const stage = $('ep-stage'); const pg = S.pages; if (!pg.length) return;
-    const N = pg.length; const w = stage.clientWidth; const fit = Math.min((w - 24) / PW, 1.3); S.fit = fit; const sc = fit * (S.zoom || 1); const ph = Math.round(PH * sc), pw = Math.round(PW * sc);
+    const N = pg.length; const w = stage.clientWidth; const fit = Math.min((w - 24) / PW, 1.75); S.fit = fit; const sc = fit * (S.zoom || 1); const ph = Math.round(PH * sc), pw = Math.round(PW * sc);
     S.slot = w; S.sc = sc;
     $('ep-jump').innerHTML = pg.map((p, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(p.label) + '</option>').join('');
     stage.innerHTML = '<div class="car" id="car"><div class="track" id="track" style="width:' + (N * w) + 'px;transform:translateX(' + (-S.cur * w) + 'px)">' +
@@ -628,7 +628,7 @@
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       for (let i = 0; i < N; i++) {
         pdfProgress('Page ' + (i + 1) + ' of ' + N + '…', 0.05 + 0.9 * (i / N)); holder.innerHTML = S.pages[i].html; await rasterVideos(holder); await imgsReady(holder); await rasterArt(holder); await imgsReady(holder); fitAll(holder);
-        const el = holder.firstElementChild; const canvas = await window.html2canvas(el, { scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false, width: PW, height: PH, scrollX: 0, scrollY: 0 });
+        const el = holder.firstElementChild; const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: PW, height: PH, scrollX: 0, scrollY: 0 });
         if (i > 0) pdf.addPage(); pdf.addImage(canvas.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, PAPER_MM[0], PAPER_MM[1], undefined, 'FAST');
         const base = el.getBoundingClientRect();
         el.querySelectorAll('a[href]').forEach((a) => { const r = a.getBoundingClientRect(); if (r.width > 2) pdf.link((r.left - base.left) / PW * PAPER_MM[0], (r.top - base.top) / PH * PAPER_MM[1], r.width / PW * PAPER_MM[0], r.height / PH * PAPER_MM[1], { url: a.href }); });
@@ -736,7 +736,7 @@
       const am = t.closest('[data-amt]'); if (am) { drawDonate(+am.dataset.amt); return; }
       const cp = t.closest('[data-copy]'); if (cp) { const v = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { cp.textContent = '✔'; }, () => { cp.textContent = v; }); return; }
       const o = t.closest('[data-open]'); if (o) { e.preventDefault(); openStory(o.dataset.open); return; }
-      const lg = t.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
+      const lg = t.closest('[data-lang]'); if (lg) { if (lg.closest('#reader')) { S.rl = lg.dataset.lang; openStory(S.openId); } else setLang(lg.dataset.lang); return; }
       const sc = t.closest('[data-sec]'); if (sc) { e.preventDefault(); S.sec = sc.dataset.sec; renderPortal(); if (sc.dataset.gostories) { showView('stories'); window.scrollTo({ top: 0 }); } return; }
       const v = t.closest('[data-view]'); if (v) {
         e.preventDefault(); $('main-nav').classList.remove('open'); showView(v.dataset.view);
@@ -786,7 +786,7 @@
     applyLang(); showView(S.view);
     getJSON('/api/community.php').then((d) => { if (d && Array.isArray(d.opps)) { COMM = d; if (S.ed) renderAll(); if (window.TGN && window.TGN.views && window.TGN.views[S.view]) window.TGN.views[S.view](); } }).catch(() => {});
     getJSON('/api/ads.php').then((d) => { if (d && Array.isArray(d.ads)) { CUSTOM = d; if (S.ed) renderAll(); } }).catch(() => {});
-    getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { applyLang(); loadLatest(); loadWire(); setInterval(loadWire, 5 * 60 * 1000); });
+    getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { applyLang(); loadLatest(); loadWire(); setInterval(loadWire, 30 * 1000); });
   }
 
   if ('serviceWorker' in navigator && window.isSecureContext) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
