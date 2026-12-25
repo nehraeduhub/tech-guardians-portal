@@ -1,4 +1,4 @@
-/* Daily safety content for the "Suraksha Page" of Cyber Fouji Times (Hindi + English).
+/* Daily safety content for the "Suraksha Page" of Cyber Fouji Samachar (Hindi + English).
    One item of each kind is picked per edition date, so every day looks fresh. Edit freely.
    Menu names can differ a little between phone brands. */
 window.TG_BANK = {

@@ -199,7 +199,10 @@ Return ONLY one JSON object, no markdown:
  "explainer":{"tEn":"title of a 5-minute explainer on ONE cyber concept (e.g. how SIM swap works)","tHi":"same in Hindi","en":"110 to 150 words, plain language, general knowledge only, no invented statistics","hi":"same explainer in Hindi"},
  "myth":{"mEn":"a common myth about online safety","mHi":"same in Hindi","fEn":"the fact, one or two sentences","fHi":"same in Hindi"},
  "checklist":{"tEn":"checklist title, e.g. Before you install any app","tHi":"same in Hindi","items":[["step EN","step HI"],["..",".."],["..",".."],["..",".."],["..",".."]]},
- "word":{"term":"one cyber word","en":"plain meaning in max 25 words","hi":"same in Hindi"}}
+ "word":{"term":"one cyber word","en":"plain meaning in max 25 words","hi":"same in Hindi"},
+ "dosdonts":{"dos":[["do EN, max 14 words","do HI"],["..",".."],["..",".."],["..",".."],["..",".."]],"donts":[["don't EN, max 14 words","don't HI"],["..",".."],["..",".."],["..",".."],["..",".."]]},
+ "notice":{"tEn":"PUBLIC SAFETY NOTICE: one topic of today (e.g. festival-season shopping scams)","tHi":"same in Hindi","items":[["notice line EN, max 24 words","HI"],["..",".."],["..",".."],["..",".."]]}}
+Every day the tip, scam, explainer, myth, checklist, word, do's and don'ts and the notice must be about DIFFERENT topics than anything in the avoid list.
 TXT;
 function tg_ed_pack_ok($p): ?array
 {
@@ -221,6 +224,8 @@ function tg_ed_pack_ok($p): ?array
     $c = $p['myth'] ?? null; if (is_array($c) && ($a = $s($c['mEn'] ?? '', 200)) !== '' && ($b = $s($c['fEn'] ?? '', 320)) !== '' && $hiOk($d = $s($c['mHi'] ?? '', 260)) && $hiOk($e = $s($c['fHi'] ?? '', 420))) $out['myth'] = ['mEn' => $a, 'fEn' => $b, 'mHi' => $d, 'fHi' => $e];
     $c = $p['checklist'] ?? null; if (is_array($c) && is_array($c['items'] ?? null) && count($c['items']) >= 4 && $hiOk($t = $s($c['tHi'] ?? '', 110))) { $it = []; foreach (array_slice($c['items'], 0, 6) as $x) { if (is_array($x) && count($x) >= 2) $it[] = [$s($x[0], 130), $s($x[1], 170)]; } if (count($it) >= 4) $out['checklist'] = ['tEn' => $s($c['tEn'] ?? '', 90), 'tHi' => $t, 'items' => $it]; }
     $c = $p['word'] ?? null; if (is_array($c) && ($a = $s($c['term'] ?? '', 40)) !== '' && ($b = $s($c['en'] ?? '', 200)) !== '' && $hiOk($d = $s($c['hi'] ?? '', 260))) $out['word'] = ['term' => $a, 'en' => $b, 'hi' => $d];
+    $c = $p['dosdonts'] ?? null; if (is_array($c)) { $pair = function ($arr) use ($s, $hiOk) { $r = []; foreach (array_slice((array)$arr, 0, 6) as $x) { if (is_array($x) && count($x) >= 2 && ($a = $s($x[0], 140)) !== '' && $hiOk($b = $s($x[1], 190))) $r[] = [$a, $b]; } return $r; }; $d1 = $pair($c['dos'] ?? []); $d2 = $pair($c['donts'] ?? []); if (count($d1) >= 4 && count($d2) >= 4) $out['dosdonts'] = ['dos' => $d1, 'donts' => $d2]; }
+    $c = $p['notice'] ?? null; if (is_array($c) && is_array($c['items'] ?? null) && $hiOk($t = $s($c['tHi'] ?? '', 130)) && ($te = $s($c['tEn'] ?? '', 110)) !== '') { $it = []; foreach (array_slice($c['items'], 0, 6) as $x) { if (is_array($x) && count($x) >= 2 && ($a = $s($x[0], 200)) !== '' && $hiOk($b = $s($x[1], 260))) $it[] = [$a, $b]; } if (count($it) >= 3) $out['notice'] = ['tEn' => $te, 'tHi' => $t, 'items' => $it]; }
     return $out ?: null;
 }
 /** One extra AI request: fresh tip, mobile setting, scam, case, family tip and quiz for the Suraksha page. */
@@ -231,7 +236,7 @@ function tg_ed_pack_avoid(string $date): array
     foreach (array_slice($files, 0, 10) as $f) {
         if (basename($f, '.json') >= $date) continue;
         $pk = (json_decode((string)@file_get_contents($f), true)['pack'] ?? []);
-        foreach ([['tip', 'en'], ['scam', 'en'], ['mobile', 'en'], ['explainer', 'tEn'], ['myth', 'mEn'], ['checklist', 'tEn'], ['word', 'term'], ['quiz', 'qEn'], ['family', 'en']] as [$k, $f2]) {
+        foreach ([['tip', 'en'], ['scam', 'en'], ['mobile', 'en'], ['explainer', 'tEn'], ['myth', 'mEn'], ['checklist', 'tEn'], ['word', 'term'], ['quiz', 'qEn'], ['family', 'en'], ['notice', 'tEn']] as [$k, $f2]) {
             $v = $pk[$k][$f2] ?? ''; if (is_string($v) && $v !== '') $out[] = mb_substr($v, 0, 70);
         }
     }
@@ -258,7 +263,7 @@ function tg_ed_clean(string $s, int $max): string
     return mb_strlen($s) > $max ? rtrim(mb_substr($s, 0, $max - 1)) . '…' : $s;
 }
 const TG_ED_SYSTEM = <<<TXT
-You are the news editor of "The Cyber Fouji Times", an Indian cyber security newspaper. Every story fills a large block of a newspaper page: headline, photo, a long article, a diagram and a conclusion. Write so that a reader who starts the story wants to finish it: open with the most striking real fact (a hook), then tell it like a story in clear steps (what happened, how it happened, who is affected, what it means for ordinary people, what to do), keep paragraphs short, explain every technical word in plain language, and close the loop in the last line. You rewrite feed items as original newspaper copy in THREE languages.
+You are the news editor of "Cyber Fouji Samachar", an Indian cyber security newspaper. Every story fills a large block of a newspaper page: headline, photo, a long article, a diagram and a conclusion. Write so that a reader who starts the story wants to finish it: open with the most striking real fact (a hook), then tell it like a story in clear steps (what happened, how it happened, who is affected, what it means for ordinary people, what to do), keep paragraphs short, explain every technical word in plain language, and close the loop in the last line. You rewrite feed items as original newspaper copy in THREE languages.
 STRICT RULES:
 - Use ONLY the facts given in each item (title, summary, article text, source, section) for anything about THIS incident. Never invent names, numbers, dates, quotes, victims, amounts or technical details. You MAY add well-known general background (how phishing, ransomware, UPI fraud, malware or a CVE works, why attackers do it, common safe habits) in plain words, clearly as general explanation, never as a claim about this incident.
 - Neutral, clear newspaper tone. Plain language that a student or shopkeeper can follow. No hype, no fear-mongering.

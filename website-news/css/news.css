@@ -968,3 +968,20 @@ body.pp-photo .sheet.pp .sr-hero.logo{display:flex;align-items:center;gap:16px}b
 .sheet.pp .sr-ex{column-count:2;column-gap:16px;column-rule:1px solid #bdbdbd;text-align:justify;hyphens:auto;font-family:'Source Serif 4',Georgia,'Noto Sans Devanagari',serif;line-height:1.5}
 .sheet.pp .sr-box ul{margin:0;padding-left:16px}
 .sheet.pp .sr-body>*{flex:none}.sheet.pp .sr-ex{overflow:visible}.sheet.pp .sr-box.ex{overflow:visible}
+/* front page: green tip strip, boxes that fit */
+.sheet.pp .np-flash span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:700 14px/1.3 'Source Serif 4','Noto Sans Devanagari',Georgia,serif!important}
+.sheet.pp .np-flash.aware{background:linear-gradient(90deg,#0b6b3a,#16a34a)}.sheet.pp .np-flash.aware b{color:#0b6b3a}
+.sheet.pp.front .np-lead{flex:none!important}.sheet.pp.front .bs-row3{height:auto!important;flex:1;min-height:0}
+.sheet.pp .np-box-col{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.sheet.pp .np-box{align-self:stretch}
+.sheet.pp.front .bs-row3 .bc{display:flex;flex-direction:column}
+/* Suraksha page: same type as the other pages (serif body, justified) */
+.sheet.pp.sura .sr-box,.sheet.pp.sura .sr-box p,.sheet.pp.sura .sr-box li,.sheet.pp.sura .sr-box .en,.sheet.pp.sura .sr-box .hi,.sheet.pp.sura .sr-box .ans,.sheet.pp.sura .sr-box .moral,.sheet.pp.sura .sr-box .sr-s{font-family:'Source Serif 4',Georgia,'Noto Sans Devanagari',serif!important;font-weight:400;color:#1a1a1a;text-align:justify;hyphens:auto}
+.sheet.pp.sura .sr-box .sr-t,.sheet.pp.sura .sr-box .sr-t i{font-family:Inter,'Noto Sans Devanagari',sans-serif!important;color:#fff;text-align:left}
+.sheet.pp.sura .sr-box b,.sheet.pp.sura .sr-box li b{font-weight:800}
+.sheet.pp.sura .sr-box h4{font-family:'Playfair Display','Noto Sans Devanagari',serif!important}
+.sheet.pp.sura .sr-box code{font:600 .9em 'Source Serif 4',Georgia,serif!important;background:#f3f6fb;border:1px solid #cfd6e6}
+.sheet.pp.sura .sr-box .sr-s{color:#c8102e;font-weight:800;text-align:left;letter-spacing:1px}
+.sheet.pp.sura .pg-foto img{height:130px}
+.sheet.pp .pp-title h2{font-size:40px}.sheet.pp .pp-brand{font-size:36px}
+.sheet.pp .cp-grid{align-content:stretch;grid-auto-rows:1fr}
+.sheet.pp .pp-title h2{font-size:44px!important}.sheet.pp .pp-brand{font-size:38px!important}

@@ -1,8 +1,8 @@
-/* Cyber Fouji Times - front end (no inline scripts, strict CSP). */
+/* Cyber Fouji Samachar - front end (no inline scripts, strict CSP). */
 (function () {
   'use strict';
   const C = window.TG_NEWS || {};
-  let TITLE = 'Cyber Fouji Times';
+  let TITLE = 'Cyber Fouji Samachar';
   const SEC_ORDER = ['crime', 'breach', 'security', 'ai', 'alert', 'quantum', 'privacy', 'india'];
   const SEC_COLOR = { crime: '#ff6b6b', breach: '#ff9f43', security: '#00d4ff', ai: '#c084fc', alert: '#fbbf24', quantum: '#34d399', privacy: '#60a5fa', india: '#f472b6' };
   const SECN = {
@@ -14,7 +14,7 @@
   const UI = {
     en: { why: 'Why it matters', act: 'What you can do', read: 'Read full story', orig: 'Read the original report', src: 'Source', top: 'Top story', ai: 'AI-WRITTEN', all: 'All', search: 'Search today’s stories…', inside: 'Inside this edition', page: 'Page', front: 'Front page', tip: 'Cyber tip of the day',
       aiNote: (s) => 'Written by the Cyber Fouji AI desk from the report published by ' + s + '. AI can make mistakes — please check the original report before you act.', summ: (s) => 'Summary of the report published by ' + s + '.', none: 'No stories match.',
-      dHead: 'Support Cyber Fouji Times', dMsg: 'Your donation helps us improve this website, write better cyber safety news and keep it free for everyone. Scan the QR code with any UPI app.', dScan: 'Scan with Google Pay, PhonePe, Paytm or any UPI app', dCopy: 'Copy', dOpen: 'Pay with a UPI app', dThanks: 'Thank you for supporting cyber safety! 🙏', dAmt: 'Choose an amount',
+      dHead: 'Support Cyber Fouji Samachar', dMsg: 'Your donation helps us improve this website, write better cyber safety news and keep it free for everyone. Scan the QR code with any UPI app.', dScan: 'Scan with Google Pay, PhonePe, Paytm or any UPI app', dCopy: 'Copy', dOpen: 'Pay with a UPI app', dThanks: 'Thank you for supporting cyber safety! 🙏', dAmt: 'Choose an amount',
       viral: 'Viral', trending: 'Trending', covered: (n) => 'Covered by ' + n + ' outlets', hnLine: (p, c) => 'Hacker News: ' + p + ' points, ' + c + ' comments', rdLine: (p) => 'Reddit: ' + p + ' upvotes', trendLine: (q) => 'Trending search: ' + q, rankNote: 'Stories are ordered by popularity: how many outlets report them, how much people discuss them (Hacker News, Reddit), what is trending in Google searches, how fresh and how severe they are. Exact view counts of other websites are not public, so these signals are used instead.',
       also: 'Also in this edition', concl: 'Conclusion', dlT: 'Today’s Newspaper', dlS: (n, d) => d + ' · ' + n + ' pages · one story per page · free PDF', dlB: 'Download Newspaper (PDF)', dlP: 'Read as e-paper', dlH: 'Download Newspaper', topH: 'Top Cyber News of the day', colH: 'Headline', colW: 'When',  learn: 'Learn Cyber Security', learnTxt: 'Courses, CTF labs, forensic tools and PDF handbooks — learn cyber security on the full Tech Guardians website:', deskBy: 'By Cyber Fouji Desk', free: 'Free digital edition', headlines: 'Top headlines',
       desk: 'Cyber safety desk', help: 'Citizen’s helpline', helpIntro: 'If you lose money to online fraud, act in the first hour:', steps: ['Call <b>1930</b> (National Cyber Crime Helpline).', 'Report at <b>cybercrime.gov.in</b>.', 'Tell your bank and block the card / UPI.', 'Keep screenshots, numbers and transaction IDs. Do not delete chats.', 'Never share OTP, PIN or passwords — nobody genuine asks.'],
@@ -28,7 +28,7 @@
       ahead: 'एक कदम आगे रहें', aheadTxt: 'क्लिक से पहले रुकें। पैसे देने से पहले जांचें। फैलने से पहले रिपोर्ट करें। इस अखबार को परिवार के किसी एक सदस्य के साथ शेयर करें।', about: 'इस अंक के बारे में', gloss: 'शब्दावली — खबरों के शब्द' },
     hl: { why: 'Yeh kyun zaroori hai', act: 'Aap kya karein', read: 'Poori khabar padhein', orig: 'Original report padhein', src: 'Source', top: 'Mukhya khabar', ai: 'AI-LIKHI', all: 'Sab', search: 'Aaj ki khabrein khojein…', inside: 'Is ank mein', page: 'Page', front: 'Pehla page', tip: 'Aaj ki cyber salah',
       aiNote: (s) => s + ' ki report ke aadhar par Cyber Fouji AI desk ne likhi. AI se galti ho sakti hai — koi kadam uthane se pehle original report zaroor dekhein.', summ: (s) => s + ' dwara chhapi report ka saar.', none: 'Koi khabar nahi mili.',
-      dHead: 'Cyber Fouji Times ko support karein', dMsg: 'Aapka donation is website ko behtar banane, behtar cyber safety khabrein likhne aur ise sabke liye free rakhne mein madad karta hai. Kisi bhi UPI app se QR code scan karein.', dScan: 'Google Pay, PhonePe, Paytm ya kisi bhi UPI app se scan karein', dCopy: 'Copy', dOpen: 'UPI app se payment karein', dThanks: 'Cyber safety ka saath dene ke liye dhanyavaad! 🙏', dAmt: 'Amount chunein',
+      dHead: 'Cyber Fouji Samachar ko support karein', dMsg: 'Aapka donation is website ko behtar banane, behtar cyber safety khabrein likhne aur ise sabke liye free rakhne mein madad karta hai. Kisi bhi UPI app se QR code scan karein.', dScan: 'Google Pay, PhonePe, Paytm ya kisi bhi UPI app se scan karein', dCopy: 'Copy', dOpen: 'UPI app se payment karein', dThanks: 'Cyber safety ka saath dene ke liye dhanyavaad! 🙏', dAmt: 'Amount chunein',
       viral: 'Viral', trending: 'Trending', covered: (n) => n + ' outlets ne chhapi', hnLine: (p, c) => 'Hacker News: ' + p + ' points, ' + c + ' comments', rdLine: (p) => 'Reddit: ' + p + ' upvotes', trendLine: (q) => 'Trending search: ' + q, rankNote: 'Khabrein popularity ke order mein hain: kitne outlets ne chhapi, log kitni charcha kar rahe hain (Hacker News, Reddit), Google par kya trend kar raha hai, khabar kitni taazi aur serious hai. Doosri websites ke views ke exact aankde public nahi hote, isliye in signals ka use hua hai.',
       also: 'Is ank mein yeh bhi', concl: 'Nishkarsh', dlT: 'Aaj ka akhbaar', dlS: (n, d) => d + ' · ' + n + ' page · har page par ek khabar · free PDF', dlB: 'Akhbaar download karein (PDF)', dlP: 'E-paper mein padhein', dlH: 'Akhbaar download', topH: 'Aaj ki mukhya cyber khabrein', colH: 'Headline', colW: 'Kab',  learn: 'Cyber Security seekhein', learnTxt: 'Course, CTF lab, forensic tools aur PDF handbook — poori Tech Guardians website par cyber security seekhein:', deskBy: 'Cyber Fouji Desk', free: 'Free digital ank', headlines: 'Mukhya surkhiyan',
       desk: 'Cyber safety desk', help: 'Nagrik helpline', helpIntro: 'Online fraud mein paisa gaya to pehle ghante mein yeh karein:', steps: ['<b>1930</b> (National Cyber Crime Helpline) par call karein.', '<b>cybercrime.gov.in</b> par report karein.', 'Bank ko batayein aur card / UPI block karwayein.', 'Screenshot, number aur transaction ID sambhal kar rakhein. Chat delete na karein.', 'OTP, PIN ya password kisi ko na batayein — asli insaan kabhi nahi maangta.'],
@@ -232,7 +232,7 @@
   const foot = (n) => { const c = S.site || {}; const name = c.creditName === undefined ? 'RJ Nehra' : c.creditName; const note = c.creditNote === undefined ? 'Designed & developed by' : c.creditNote; const ttl = c.creditTitle === undefined ? 'Master in Cyber Security' : c.creditTitle;
     return '<div class="pg-foot"><img class="pg-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji — BSF Cyber Security Awareness"/><span class="pg-l">© ' + new Date().getFullYear() + ' ' + esc(brand()) + '</span>' + (name ? '<span class="pg-by"><img src="/img/rj-nehra.jpg" alt=""/>' + esc(note) + ' <b>' + esc(name) + '</b>' + (ttl ? ' — ' + esc(ttl) : '') + '</span>' : '<span></span>') + '<span class="pg-r">' + esc(L().page) + ' ' + n + '</span></div>'; };
   /** Name in the paper: English readers see the English name, Hindi and Hinglish readers see "Samachar". */
-  const brand = () => (S.lang !== 'en' && /^cyber fouji times$/i.test(TITLE) ? 'Cyber Fouji Samachar' : TITLE);
+  const brand = () => TITLE;
   let QRU = ''; const qrSmall = () => (QRU || (QRU = qrDataUrl(siteBase())));
   const pg2 = (n) => (n < 10 ? '0' : '') + n;
   const wkday = (d) => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? '' : x.toLocaleDateString(LOC[S.lang], { weekday: 'long' }).toUpperCase(); };
@@ -351,8 +351,10 @@
     out.push({ s: 1, t: P('हेल्पलाइन निर्देशिका', 'HELPLINE DIRECTORY'), l: ['1930 — ' + P('साइबर क्राइम हेल्पलाइन', 'National Cyber Crime Helpline'), '112 — ' + P('आपातकाल', 'Emergency'), '181 — ' + P('महिला हेल्पलाइन', 'Women Helpline'), '1098 — ' + P('चाइल्डलाइन', 'Childline'), 'cybercrime.gov.in — ' + P('ऑनलाइन शिकायत', 'report online'), P('पहला घंटा सबसे अहम — तुरंत बताएं।', 'The first hour is the golden hour — report at once.')] });
     const alerts = st.filter((x) => x.section === 'alert' || x.section === 'breach' || /critical|high/i.test(x.severity || '')).slice(0, 4);
     if (alerts.length) out.push({ s: 0, t: P('साइबर अलर्ट सूचना', 'CYBER ALERT NOTICE'), l: alerts.map((x) => (x.severity ? x.severity.toUpperCase() + ' — ' : '') + T(x).headline) });
-    if (tip) { const tl = BANK().tips || []; const more = [1, 2, 3].map((i) => tl[(dayNo() * 2 + i) % Math.max(tl.length, 1)]).filter(Boolean).map((x) => P(x.hi, x.en)); out.push({ s: 1, t: P('आज की सुरक्षा सूचना', 'PUBLIC SAFETY NOTICE'), l: [P(tip.hi, tip.en)].concat(more) }); }
-    out.push({ s: 0, t: P('क्या करें · क्या न करें', 'DO’S AND DON’TS'), l: [P('✔ दो-चरण सत्यापन (2FA) चालू रखें', '✔ Keep 2-factor authentication on'), P('✔ ऐप सिर्फ़ आधिकारिक स्टोर से लें', '✔ Install apps from official stores only'), P('✘ OTP / PIN / CVV किसी को न बताएं', '✘ Never share OTP, PIN or CVV'), P('✘ अनजान लिंक पर क्लिक न करें', '✘ Do not click unknown links')] });
+    if (tip) { const tl = BANK().tips || []; const pkn = (S.ed && S.ed.pack && S.ed.pack.notice) || null; const more = pkn ? pkn.items.map((x) => P(x[1], x[0])) : [1, 2, 3, 4].map((i) => tl[(dayNo() * 5 + i * 3) % Math.max(tl.length, 1)]).filter(Boolean).map((x) => P(x.hi, x.en)); out.push({ s: 1, t: pkn ? P(pkn.tHi, pkn.tEn).toUpperCase() : P('आज की सुरक्षा सूचना', 'PUBLIC SAFETY NOTICE'), l: Array.from(new Set(pkn ? more : [P(tip.hi, tip.en)].concat(more))) }); }
+    const pkd = (S.ed && S.ed.pack && S.ed.pack.dosdonts) || null;
+    const dd = pkd ? pkd.dos.slice(0, 4).map((x) => '✔ ' + P(x[1], x[0])).concat(pkd.donts.slice(0, 4).map((x) => '✘ ' + P(x[1], x[0]))) : rotN(DOS, 4, 4).map((x) => '✔ ' + P(x[1], x[0])).concat(rotN(DONTS, 4, 4).map((x) => '✘ ' + P(x[1], x[0])));
+    out.push({ s: 0, t: P('क्या करें · क्या न करें', 'DO’S AND DON’TS'), l: dd });
     const gl = GLOSS[S.lang] || GLOSS.en; const g0 = (dayNo() * 2) % gl.length;
     out.push({ s: 0, t: P('शब्दकोश', 'JARGON BUSTER'), l: [0, 1, 2, 3, 4].map((i) => gl[(g0 + i) % gl.length]).map((g) => g[0] + ' — ' + g[1]) });
     out.push({ s: 0, t: P('फ्रॉड हो जाए तो', 'IF YOU ARE DEFRAUDED'), l: (L().steps || []).slice(0, 4).map((x) => String(x).replace(/<[^>]+>/g, '')) });
@@ -370,15 +372,32 @@
     const jb = (window.TG_LEARN || []).filter((x) => x.sector === 'govt' || x.sector === 'pvt'); if (jb.length) { const o = (dayNo() * 3) % jb.length; out.push({ s: 0, t: P('नौकरी सूचना', 'CAREERS NOTICE'), l: [P('नौकरी के लिए कभी पैसे न दें; सिर्फ़ आधिकारिक साइट पर आवेदन करें।', 'Never pay for a job; apply only on the official website.')].concat([0, 1, 2, 3].map((i) => jb[(o + i) % jb.length]).map((x) => x.org + ' — ' + P('आधिकारिक भर्ती पेज', 'official recruitment page'))) }); }
     return out;
   }
+  const DOS = [['Turn on two-factor authentication (2FA) on every important account', 'हर ज़रूरी खाते पर दो-चरण सत्यापन (2FA) चालू करें'], ['Install apps only from the official Play Store / App Store', 'ऐप सिर्फ़ आधिकारिक Play Store / App Store से लें'], ['Use a long, different password for each account', 'हर खाते का अलग और लंबा पासवर्ड रखें'], ['Check the sender and the web address before you log in', 'लॉगिन से पहले भेजने वाला और वेबसाइट का पता जाँचें'], ['Keep phone and apps updated', 'फ़ोन और ऐप अपडेट रखें'], ['Take a backup of important files regularly', 'ज़रूरी फ़ाइलों का नियमित बैकअप लें'], ['Call 1930 within the first hour of a fraud', 'फ्रॉड होने पर पहले घंटे में 1930 पर कॉल करें'], ['Block and report suspicious numbers and messages', 'संदिग्ध नंबर और मैसेज को ब्लॉक व रिपोर्ट करें'], ['Verify a request for money by calling the person on a known number', 'पैसे की माँग को जाने-पहचाने नंबर पर फ़ोन करके जाँचें'], ['Lock your phone with a PIN or biometric', 'फ़ोन को PIN या बायोमेट्रिक से लॉक रखें'], ['Check your bank statement every week', 'हर हफ़्ते बैंक स्टेटमेंट देखें'], ['Use a screen lock and “Find my device”', 'स्क्रीन लॉक और “Find my device” चालू रखें']];
+  const DONTS = [['Never share OTP, PIN, CVV or password with anyone', 'OTP, PIN, CVV या पासवर्ड किसी को न बताएं'], ['Do not click links from unknown senders', 'अनजान भेजने वाले के लिंक पर क्लिक न करें'], ['Do not install APK files sent on WhatsApp or SMS', 'WhatsApp या SMS में आई APK फ़ाइल इंस्टॉल न करें'], ['Do not scan a QR code to “receive” money', 'पैसे “पाने” के लिए QR कोड स्कैन न करें'], ['Do not believe “digital arrest” calls — they are always fake', '“डिजिटल अरेस्ट” की कॉल पर भरोसा न करें — ये हमेशा फ़र्ज़ी होती हैं'], ['Do not pay a fee to get a job or a prize', 'नौकरी या इनाम के लिए कोई फ़ीस न दें'], ['Do not use public Wi-Fi for banking', 'पब्लिक Wi-Fi पर बैंकिंग न करें'], ['Do not share screen or remote-access apps with strangers', 'अनजान लोगों के साथ स्क्रीन शेयर / रिमोट-एक्सेस ऐप न चलाएं'], ['Do not post Aadhaar, PAN or card photos online', 'आधार, PAN या कार्ड की फ़ोटो ऑनलाइन न डालें'], ['Do not reuse one password everywhere', 'एक ही पासवर्ड हर जगह न रखें'], ['Do not delete chats or call logs after a fraud', 'फ्रॉड के बाद चैट या कॉल लॉग न मिटाएं'], ['Do not rush — scammers create panic', 'जल्दबाज़ी न करें — ठग घबराहट पैदा करते हैं']];
+  const rotN = (arr, n, step) => { const o = (dayNo() * step) % arr.length; return [...Array(n)].map((x, i) => arr[(o + i) % arr.length]); };
   let NL = null;
   function infoSlot(cls) {
-    if (!NL) NL = noticeList(); const short = /strip|band|half/.test(cls || ''); const pool = short ? NL.filter((x) => x.s) : NL; const it = pool[niI % pool.length]; niI++;
-    return '<div class="nt ' + (cls || '') + '"><div class="nt-h">' + esc(it.t) + '</div><div class="nt-b">' + it.l.slice(0, short ? 2 : 6).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></div>';
+    if (!NL) NL = noticeList(); const short = /strip|band/.test(cls || ''); const pool = short ? NL.filter((x) => x.s) : NL; const it = pool[niI % pool.length]; niI++;
+    const extra = short ? [] : noticeExtras(it);
+    return '<div class="nt ' + (cls || '') + '" data-more="' + esc(extra.join('¦')) + '"><div class="nt-h">' + esc(it.t) + '</div><div class="nt-b">' + it.l.slice(0, short ? 2 : 6).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div></div>';
+  }
+  /** More lines for a notice box that still has room (so no box is left half empty): tips, do's, don'ts and plain-word glossary, different each day. */
+  function noticeExtras(it) {
+    const hi = S.lang === 'hi'; const P = (h, e) => (hi ? h : e); const tl = BANK().tips || []; const gl = GLOSS[S.lang] || GLOSS.en; const out = [];
+    for (let i = 0; i < 6; i++) { const t = tl[(dayNo() * 7 + niI * 3 + i) % Math.max(tl.length, 1)]; if (t) out.push(P(t.hi, t.en)); }
+    rotN(DOS, 3, 5).forEach((x) => out.push('✔ ' + P(x[1], x[0]))); rotN(DONTS, 3, 5).forEach((x) => out.push('✘ ' + P(x[1], x[0])));
+    for (let i = 0; i < 3; i++) { const g = gl[(dayNo() * 3 + niI + i) % gl.length]; out.push(g[0] + ' — ' + g[1]); }
+    return Array.from(new Set(out)).filter((x) => it.l.indexOf(x) === -1).map((x) => '<p>' + esc(x) + '</p>');
   }
   function fitNt(el) {
     const b = el.querySelector('.nt-b'); if (!b) return; const over = () => el.scrollHeight > el.clientHeight + 1 || b.scrollHeight > b.clientHeight + 1;
-    const max = /cp/.test(el.className) ? 15.5 : /col|tall|wide/.test(el.className) ? 21 : 17; let ok = 8; b.style.fontSize = ok + 'px';
-    for (let f = 9; f <= max; f += 0.5) { b.style.fontSize = f + 'px'; if (over()) break; ok = f; }
+    const max = /cp/.test(el.className) ? 15.5 : /col|tall|wide/.test(el.className) ? 21 : 17; const min = /cp/.test(el.className) ? 10.5 : 12;
+    if (!el._base) el._base = b.innerHTML; else b.innerHTML = el._base;
+    b.style.fontSize = min + 'px';
+    const more = (el.dataset.more || '').split('¦').filter(Boolean);
+    for (let g = 0; g < 14 && more.length; g++) { b.insertAdjacentHTML('beforeend', more[0]); if (over()) { b.lastElementChild.remove(); break; } more.shift(); }
+    let ok = over() ? 8 : min; if (over()) { for (let f = min; f >= 8 && over(); f -= 0.5) b.style.fontSize = f + 'px'; ok = parseFloat(b.style.fontSize); }
+    else { for (let f = min + 0.5; f <= max; f += 0.5) { b.style.fontSize = f + 'px'; if (over()) break; ok = f; } }
     b.style.fontSize = ok + 'px';
   }
 
@@ -470,10 +489,10 @@
   /** One line under the masthead: a high / critical alert if there is one, else the scam alert of the day. */
   function flashLine(st, scam, lang) {
     const hot = st.find((x) => /critical|high/i.test(x.severity || '') && x.id !== (st[0] && st[0].id)) || st.find((x) => /critical|high/i.test(x.severity || ''));
-    const P = (h, e) => (lang === 'hi' ? h : e);
-    if (hot) return '<div class="np-flash" data-open="' + hot.id + '"><b>🚨 ' + P('हाई अलर्ट', 'HIGH ALERT') + '</b><span>' + esc(T(hot).headline) + '</span></div>';
-    if (scam) return '<div class="np-flash aware"><b>🛡️ ' + P('जागरूकता', 'AWARENESS') + '</b><span>' + esc(lang === 'hi' ? scam.hi : scam.en) + '</span></div>';
-    return '';
+    const P = (h, e) => (lang === 'hi' ? h : e); const tip = dailyOf('tip', 'tips', 1); let h = '';
+    if (hot) h += '<div class="np-flash" data-open="' + hot.id + '"><b>🚨 ' + P('हाई अलर्ट', 'HIGH ALERT') + '</b><span>' + esc(T(hot).headline) + '</span></div>';
+    if (tip) h += '<div class="np-flash aware"><b>🛡️ ' + P('आज की साइबर टिप', 'CYBER TIP OF THE DAY') + '</b><span>' + esc(lang === 'hi' ? tip.hi : tip.en) + '</span></div>';
+    return h;
   }
   const byline = (s) => '<div class="bc-by"><b>' + esc(P0('साइबर फौजी न्यूज़ सर्विस', 'CYBER FOUJI NEWS SERVICE')) + '</b><span><i></i>' + esc(secName(s.section)) + (s.severity ? ' · ' + esc(s.severity) : '') + '</span></div>';
   function mastHtml(st, meta) {
@@ -498,7 +517,7 @@
       hl: { take: 'Mukhya baatein', act: 'Turant kya karein?', help: 'Pehle 1 ghante mein shikayat karein', mob: 'Mobile setting', scam: 'Fraud alert', edition: 'Edition: All India Digital' } }[lang];
     const pick = (x) => (lang === 'hi' ? x.hi : x.en);
     const art = paras(t.body).join(' ') + ' ' + conclOf(lead);
-    const takeaways = (t.diagram && t.diagram.steps && t.diagram.steps.length ? t.diagram.steps.slice(0, 3) : [t.standfirst, t.why].filter(Boolean).slice(0, 3));
+    const takeaways = (t.diagram && t.diagram.steps && t.diagram.steps.length ? t.diagram.steps.slice(0, 4) : [t.inshort, t.standfirst, t.why].filter(Boolean).slice(0, 3));
     const acts = sentences(t.action).slice(0, 3); const act = acts.length ? acts : FLOW[lang][1].slice(0, 3);
     const tz = (cls, pg, text) => '<div class="np-tz ' + cls + '" data-jump="' + pg + '"><b>' + esc(L().page) + ' ' + (pg + 1) + '</b><span class="hi">' + esc(text) + '</span></div>';
     const col = PAPER_SEC[lead.section] || '#0066ff';
@@ -507,7 +526,7 @@
       mastHtml(st, meta) + teaserStrip(meta) + flashLine(st, scam, lang) +
       '<div class="np-lead' + (img ? '' : ' nophoto') + '" data-open="' + lead.id + '" style="--cc:' + col + '"><h3 class="np-h1">' + esc(t.headline) + '</h3>' + byline(lead) + (t.standfirst ? '<p class="np-sub">' + esc(t.standfirst) + '</p>' : '') + pic +
       '<div class="np-cols"><div class="np-art' + (lang === 'hi' ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
-      '<div class="np-box"><b>' + esc(LB.take) + '</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      (takeaways.length ? '<div class="np-box"><b>' + esc(LB.take) + '</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
       '<div class="np-box red"><b>' + esc(LB.act) + '</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div></div>' +
       '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adSlot('half') + adSlot('half') + '</div>' +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + esc(LB.help) + '</span></div>' + foot(1) + '</div>';
@@ -528,6 +547,8 @@
     const exBox = pk.explainer ? '<div class="sr-box ex"><b class="sr-t">🧠 ' + P('5 मिनट में समझें: ', '5-MINUTE EXPLAINER: ') + esc(P(pk.explainer.tHi, pk.explainer.tEn)) + '</b><div class="sr-ex ' + (hi ? 'hi' : 'en') + '">' + esc(P(pk.explainer.hi, pk.explainer.en)) + '</div></div>' : adSlot('wide');
     const mythBox = pk.myth ? '<div class="sr-box alert"><b class="sr-t">❓ ' + P('मिथक बनाम तथ्य', 'MYTH VS FACT') + '</b><p class="' + (hi ? 'hi' : 'en') + '"><b>' + P('मिथक: ', 'Myth: ') + '</b>' + esc(P(pk.myth.mHi, pk.myth.mEn)) + '</p><p class="' + (hi ? 'hi' : 'en') + '"><b>' + P('तथ्य: ', 'Fact: ') + '</b>' + esc(P(pk.myth.fHi, pk.myth.fEn)) + '</p></div>' : adSlot('half');
     const chkBox = pk.checklist ? '<div class="sr-box mob"><b class="sr-t">✅ ' + esc(P(pk.checklist.tHi, pk.checklist.tEn)) + '</b><ul>' + pk.checklist.items.map((x) => '<li>' + esc(P(x[1], x[0])) + '</li>').join('') + '</ul></div>' : adSlot('half');
+    const lawBox = '<div class="sr-box"><b class="sr-t">⚖️ ' + P('साइबर कानून कोना', 'CYBER LAW CORNER') + '</b><ul>' + [['IT Act 66C', 'पहचान की चोरी — किसी और का पासवर्ड या डिजिटल पहचान इस्तेमाल करना', 'identity theft — using someone else’s password or digital identity'], ['IT Act 66D', 'कंप्यूटर/फ़ोन से किसी और का रूप धरकर ठगी', 'cheating by pretending to be someone else using a computer or phone'], ['IT Act 66E', 'निजता का उल्लंघन — निजी तस्वीरें खींचना या फैलाना', 'privacy violation — capturing or sharing private images'], ['IT Act 43', 'बिना अनुमति कंप्यूटर या डेटा को नुकसान पहुँचाना', 'damaging a computer system or data without permission'], ['DPDP Act 2023', 'आपके निजी डेटा पर आपके अधिकार', 'your rights over your personal data']].map((x) => '<li><b>' + x[0] + '</b> — ' + esc(P(x[1], x[2])) + '</li>').join('') + '</ul></div>';
+    const reportBox = '<div class="sr-box mob"><b class="sr-t">📞 ' + P('शिकायत कहाँ करें (भारत)', 'WHERE TO REPORT (INDIA)') + '</b><ul>' + [['1930 · cybercrime.gov.in', 'ऑनलाइन ठगी और साइबर अपराध', 'online fraud and cybercrime'], ['sancharsaathi.gov.in', 'खोया फ़ोन, अपने नाम के सिम जाँचें, संदिग्ध कॉल/मैसेज की रिपोर्ट', 'lost phone, check SIMs in your name, report suspicious calls and messages'], ['cms.rbi.org.in', 'बैंक से हल न मिले तो RBI में शिकायत', 'complain to the RBI if your bank does not resolve it'], ['181', 'महिला हेल्पलाइन', 'women helpline'], ['112', 'आपातकाल', 'emergency']].map((x) => '<li><b>' + x[0] + '</b> — ' + esc(P(x[1], x[2])) + '</li>').join('') + '</ul></div>';
     const wordBox = pk.word ? '<div class="sr-box tip"><b class="sr-t">📖 ' + P('आज का शब्द', 'WORD OF THE DAY') + '</b><p class="' + (hi ? 'hi' : 'en') + '"><b>' + esc(pk.word.term) + '</b> — ' + esc(P(pk.word.hi, pk.word.en)) + '</p></div>' : '';
     return '<div class="sheet pp sura bs">' + topBar(P('सुरक्षा पन्ना', 'Suraksha Page'), n) +
       '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना · सेफ्टी डेस्क', 'Daily Digital Safety Page · Safety Desk') + '</small></h3></div>' + pageFoto('sura') + '<div class="sr-body" data-base="13.5">' +
@@ -540,10 +561,11 @@
       '</div></div>' +
       '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + P('परिवार का कोना — ', 'Family Corner — ') + esc(whoLbl[fam.who] || '') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(fam.hi, fam.en)) + '</p></div>' : '') +
       (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 ' + P('दिमागी कसरत — असली या नकली?', 'Spot the Fake') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(qz.qHi, qz.qEn)) + '</p><div class="ans">' + P('उत्तर: ', 'Answer: ') + esc(P(qz.aHi, qz.aEn)) + '</div></div>' : '') + '</div></div>' +
-      exBox + '<div class="sr-cols"><div class="sr-col">' + mythBox + wordBox + '</div><div class="sr-col">' + chkBox + '</div></div>' +
+      exBox + '<div class="sr-cols"><div class="sr-col">' + mythBox + '</div><div class="sr-col">' + chkBox + '</div></div>' +
+      '<div class="sr-cols"><div class="sr-col">' + lawBox + '</div><div class="sr-col">' + reportBox + '</div></div>' +
       '<div class="sr-cols sr-desk"><div class="sr-col"><div class="sr-box alert"><b class="sr-t">' + P('नागरिक हेल्पलाइन', 'CITIZEN’S HELPLINE') + '</b><div class="dk-1930">1930</div><p class="' + (hi ? 'hi' : 'en') + '">' + esc(L().helpIntro) + '</p><ol>' + L().steps.slice(0, 5).map((x) => '<li>' + x + '</li>').join('') + '</ol></div>' +
-      '<div class="sr-box"><b class="sr-t">' + P('साइबर सुरक्षा सीखें', 'LEARN CYBER SECURITY') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(L().learnTxt) + ' <b>' + esc(learnHost()) + '</b></p></div></div>' +
-      '<div class="sr-col"><div class="sr-box tip"><b class="sr-t">' + P('शब्दकोश — ख़बरों के शब्द', 'GLOSSARY — WORDS IN THE NEWS') + '</b>' + GLOSS[S.lang].slice(0, 6).map((g) => '<p><b>' + esc(g[0]) + '</b> — ' + esc(g[1]) + '</p>').join('') + '</div></div></div>' +
+      '</div>' +
+      '<div class="sr-col">' + wordBox + '<div class="sr-box"><b class="sr-t">' + P('साइबर सुरक्षा सीखें', 'LEARN CYBER SECURITY') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(L().learnTxt) + ' <b>' + esc(learnHost()) + '</b></p></div></div></div>' +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + P('पहले 1 घंटे में शिकायत करें', 'Report within the Golden Hour') + '</span></div>' + foot(n) + '</div>';
   }
   const seedKind = (k) => (window.TG_LEARN || []).filter((x) => x.kind === k);
@@ -580,23 +602,27 @@
     const line = (o) => '<p><b>' + esc(o.title) + '</b> — ' + esc([String(o.title).toLowerCase().indexOf(String(o.org || '').toLowerCase()) !== -1 ? '' : o.org, o.place ? '📍 ' + shortPlace(o.place) : '', o.date ? '⏳ ' + dueTxt(o) : '', o.cost || ''].filter(Boolean).join(' · ')) + (hostOf(o.link) ? ' · <u>' + esc(P('आवेदन: ', 'Apply: ')) + esc(hostOf(o.link)) + '</u>' : '') + '</p>';
     const mine = (f) => opps.filter(f); const sd = (f) => seeds.filter(f);
     const pick = (a, b, k, c) => mine(a).concat(rot(sd(b), c, k)).slice(0, c);
-    const govt = pick((o) => o.sector === 'govt' && o.kind !== 'internship', (o) => o.sector === 'govt', 2, 6);
-    const pvt = pick((o) => o.sector === 'pvt' && o.kind !== 'internship', (o) => o.sector === 'pvt', 3, 6);
     const intern = pick((o) => o.kind === 'internship', (o) => o.kind === 'internship' || o.kind === 'career', 1, 5);
     const tg = [['Tech Guardians — awareness guides, live classes and certificates', base + '/training'], ['Cyber Range — hands-on CTF labs', base + '/cyber-range'], ['PDF handbooks — hardening, phishing defence, networking', base + '/pdf-store'], ['Forensic & intelligence tools', base + '/forensic-engine.html'], ['Cyber awareness sessions for schools, colleges and offices', base + '/training/awareness-booking']];
     const tgHtml = tg.map((x) => '<p><b>' + esc(x[0]) + '</b> · <u>' + esc(P('देखें: ', 'Visit: ')) + esc(x[1]) + '</u></p>').join('');
     const learn = rot(sd((o) => o.kind === 'course'), 6, 4);
     const evs = mine((o) => ['ctf', 'workshop', 'conference', 'webinar', 'cert', 'course'].indexOf(o.kind) !== -1).slice(0, 3).concat(rot(sd((o) => ['ctf', 'cert', 'workshop', 'conference', 'webinar'].indexOf(o.kind) !== -1), 6, 7)).slice(0, 6);
-    const box = (t, html) => '<div class="nt cp"><div class="nt-h">' + esc(t) + '</div><div class="nt-b">' + html + '</div></div>';
-    const oj = (S.ed && S.ed.jobs && S.ed.jobs.length ? S.ed.jobs : JOBS).slice(0, 16);
-    const jline = (j) => '<p><b>' + esc(j.title) + '</b> — ' + esc(j.company) + ' · 📍 ' + esc(j.location) + (j.type ? ' · ' + esc(j.type) : '') + ' · <u>' + esc(P('आवेदन: ', 'Apply: ')) + esc(hostOf(j.link)) + '</u> <i>(' + esc(j.via) + ')</i></p>';
-    const jobBoxes = oj.length ? box('💼 ' + P('खुली रिक्तियाँ — लाइव', 'OPEN VACANCIES — LIVE FROM JOB BOARDS'), oj.slice(0, Math.ceil(oj.length / 2)).map(jline).join('')) + (oj.length > 3 ? box('💼 ' + P('और खुली रिक्तियाँ', 'MORE OPEN VACANCIES'), oj.slice(Math.ceil(oj.length / 2)).map(jline).join('')) : '') : '';
+    const live = (S.ed && S.ed.jobs && S.ed.jobs.length ? S.ed.jobs : JOBS);
+    const deskJob = (sec) => opps.filter((o) => o.sector === sec && ['job', 'career'].indexOf(o.kind) !== -1).map((o) => ({ title: o.title, company: o.org, location: o.place || 'India', type: o.cost || '', link: o.link, via: 'our desk', last: o.date ? dueTxt(o) : '' }));
+    const jline = (j) => '<p><b>' + esc(j.title) + '</b> — ' + esc(j.company) + ' · 📍 ' + esc(String(j.location).replace(/^India\s*—.*$/, 'India (see notice)')) + (j.type ? ' · ' + esc(j.type) : '') + (j.last ? ' · ⏳ ' + esc(j.last) : j.posted ? ' · ' + esc(P('पोस्ट: ', 'Posted ')) + esc(shortDate(j.posted)) : '') + ' · <u>' + esc(P('आवेदन: ', 'Apply: ')) + esc(hostOf(j.link)) + '</u> <i>(' + esc(j.via) + ')</i></p>';
+    const pvtL = deskJob('pvt').concat(live.filter((j) => j.sector !== 'govt')); const govL = deskJob('govt').concat(live.filter((j) => j.sector === 'govt'));
+    const portals = (sec) => rot(sd((o) => o.sector === sec), 12, sec === 'govt' ? 2 : 3).map(line);
+    const vac = (list, sec) => { const rows = list.map(jline); const fb = portals(sec); const all = rows.concat(fb); return { show: all.slice(0, 7), more: all.slice(7) }; };
+    const pv = vac(pvtL, 'pvt'); const gv = vac(govL, 'govt');
+    const box = (t, html, more) => '<div class="nt cp" data-more="' + esc(Array.from(new Set(more || [])).filter((m) => html.indexOf(m) === -1).join('¦')) + '"><div class="nt-h">' + esc(t) + '</div><div class="nt-b">' + html + '</div></div>';
+    const lrn = (a) => rot(a, 14, 3).map(line);
+    const dd = (shown, more) => more.filter((m) => shown.indexOf(m) === -1);
     return '<div class="sheet pp bs careers">' + topBar(P('करियर और सीखना', 'Careers & Learning'), n) +
       pageFoto('careers') + '<h2 class="cp-h">' + P('नौकरी, इंटर्नशिप और मुफ़्त सीखने के मौके — एक ही पन्ने पर', 'Jobs, internships and free learning — all on one page') + '</h2>' +
       '<p class="cp-s">' + P('हर प्रविष्टि में जगह (location) और आवेदन/देखने का पता दिया है। रिक्तियाँ और अंतिम तिथि बदलती रहती हैं — आवेदन से पहले आधिकारिक नोटिस ज़रूर पढ़ें। नौकरी के लिए कभी पैसे न दें।', 'Each entry shows the location and where to apply. Vacancies and last dates change — read the official notice before you apply, and never pay money to get a job.') + '</p>' +
-      '<div class="cp-grid" style="grid-template-rows:repeat(' + (3 + (oj.length ? (oj.length > 3 ? 1 : 1) : 0)) + ',1fr)">' + jobBoxes + box('🏛️ ' + P('सरकारी नौकरी', 'GOVERNMENT JOBS'), govt.map(line).join('')) + box('🏢 ' + P('प्राइवेट नौकरी', 'PRIVATE JOBS'), pvt.map(line).join('')) +
-      box('🧑‍🎓 ' + P('इंटर्नशिप और शुरुआत', 'INTERNSHIPS & FIRST JOBS'), intern.map(line).join('')) + box('🛡️ ' + P('टेक गार्डियन्स — सीखें और अभ्यास करें', 'TECH GUARDIANS — LEARN & PRACTISE'), tgHtml) +
-      box('🎓 ' + P('मुफ़्त सीखने के प्लेटफ़ॉर्म', 'FREE LEARNING PLATFORMS'), learn.map(line).join('')) + box('🏁 ' + P('CTF, सर्टिफिकेशन और इवेंट', 'CTFs, CERTIFICATIONS & EVENTS'), evs.map(line).join('')) + '</div>' + foot(n) + '</div>';
+      '<div class="cp-grid" style="grid-template-rows:repeat(3,1fr)">' + box('🏢 ' + P('खुली रिक्तियाँ — भारत · प्राइवेट (पद अनुसार)', 'OPEN VACANCIES — INDIA · PRIVATE (POST-WISE)'), pv.show.join(''), pv.more) + box('🏛️ ' + P('खुली रिक्तियाँ — भारत · सरकारी (पद अनुसार)', 'OPEN VACANCIES — INDIA · GOVERNMENT (POST-WISE)'), gv.show.join(''), gv.more) +
+      box('🧑‍🎓 ' + P('इंटर्नशिप और शुरुआत', 'INTERNSHIPS & FIRST JOBS'), intern.map(line).join(''), lrn(sd((o) => o.kind === 'internship' || o.kind === 'career'))) + box('🛡️ ' + P('टेक गार्डियन्स — सीखें और अभ्यास करें', 'TECH GUARDIANS — LEARN & PRACTISE'), tgHtml, []) +
+      box('🎓 ' + P('मुफ़्त सीखने के प्लेटफ़ॉर्म', 'FREE LEARNING PLATFORMS'), learn.map(line).join(''), lrn(sd((o) => o.kind === 'course'))) + box('🏁 ' + P('CTF, सर्टिफिकेशन और इवेंट', 'CTFs, CERTIFICATIONS & EVENTS'), evs.map(line).join(''), lrn(sd((o) => ['ctf', 'cert', 'workshop', 'conference', 'webinar'].indexOf(o.kind) !== -1))) + '</div>' + foot(n) + '</div>';
   }
   function deskPage(st, n) {
     const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
@@ -806,7 +832,7 @@
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ }
   }
   function applySite(c) {
-    S.site = c; document.body.classList.toggle('pp-photo', !!c.paperPhoto); NL = null; TITLE = (!c.title || /^the cyber fouji times$/i.test(c.title.trim())) ? 'Cyber Fouji Times' : c.title; C.whatsapp = c.whatsapp || C.whatsapp;
+    S.site = c; document.body.classList.toggle('pp-photo', !!c.paperPhoto); NL = null; TITLE = (!c.title || /^(the )?cyber fouji (times|samachar)$/i.test(c.title.trim())) ? 'Cyber Fouji Samachar' : c.title; C.whatsapp = c.whatsapp || C.whatsapp;
     document.title = TITLE + ' – ' + SUBTITLE; S.publishAt = c.publishAt || '5:30 AM IST';
     $('m-h1').textContent = TITLE; $('m-sub').textContent = SUBTITLE; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;

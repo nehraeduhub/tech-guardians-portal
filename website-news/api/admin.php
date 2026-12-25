@@ -193,7 +193,7 @@ if ($action === 'ai_test') {
     foreach ((array)(tg_read_json('ai-config.json', [])['providers'] ?? []) as $p) if (is_array($p) && (string)($p['id'] ?? '') === $id) $found = $p;
     if (!$found) tg_error('Save the provider first, then test it.');
     tg_rate_limit('aitest', 10, 600);
-    [$reply, $err] = tg_ai_ask($found, 'Reply with one short sentence.', [['role' => 'user', 'content' => 'Say: Cyber Fouji Times AI desk is ready.']], 60);
+    [$reply, $err] = tg_ai_ask($found, 'Reply with one short sentence.', [['role' => 'user', 'content' => 'Say: Cyber Fouji Samachar AI desk is ready.']], 60);
     tg_json($err === '' ? ['ok' => true, 'reply' => mb_substr($reply, 0, 200)] : ['ok' => false, 'error' => mb_substr($err, 0, 300)]);
 }
 
@@ -230,7 +230,7 @@ if ($action === 'site_save') {
     $links = []; foreach (['learnUrl', 'instagram', 'youtube'] as $k) { $v = trim((string)($in[$k] ?? '')); if ($v !== '' && !preg_match('#^https://[^\s"<>]+$#i', $v)) tg_error('The ' . $k . ' link must start with https://'); $links[$k] = $v; }
     $wa = trim((string)($in['whatsapp'] ?? '')); if ($wa !== '' && !preg_match('#^https://[^\s"<>]+$#i', $wa)) tg_error('The WhatsApp link must start with https://');
     $c = [
-        'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240), 'publishAt' => tg_adm_str($in['publishAt'] ?? '', 30) ?: $d['publishAt'], 'paperAds' => !empty($in['paperAds']), 'paperPhoto' => !empty($in['paperPhoto']),
+        'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240), 'publishAt' => tg_adm_str($in['publishAt'] ?? '', 30) ?: $d['publishAt'], 'adzunaId' => tg_adm_str($in['adzunaId'] ?? '', 40), 'adzunaKey' => tg_adm_str($in['adzunaKey'] ?? '', 80), 'paperAds' => !empty($in['paperAds']), 'paperPhoto' => !empty($in['paperPhoto']),
         'whatsapp' => $wa, 'helpline' => tg_adm_str($in['helpline'] ?? '', 20) ?: $d['helpline'], 'creditNote' => tg_adm_str($in['creditNote'] ?? '', 60), 'creditName' => tg_adm_str($in['creditName'] ?? '', 60),
         'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(20, min(50, (int)($in['stories'] ?? 24))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,

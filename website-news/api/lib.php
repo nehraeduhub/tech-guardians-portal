@@ -1,5 +1,5 @@
 <?php
-// Small shared helpers for the Cyber Fouji Times API (read-only, no login, no uploads).
+// Small shared helpers for the Cyber Fouji Samachar API (read-only, no login, no uploads).
 require_once __DIR__ . '/config.php';
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -107,9 +107,11 @@ function tg_curl_pin($ch, string $url): void
 
 /** Site settings edited in /admin/ (stored in data/site-config.json). */
 const TG_SITE_DEFAULTS = [
-    'title' => 'Cyber Fouji Times',
+    'title' => 'Cyber Fouji Samachar',
     'tagline' => 'Digital News & Security Journal',
     'announcement' => '',
+    'adzunaId' => '',          // optional: free API id/key from developer.adzuna.com (India private jobs)
+    'adzunaKey' => '',
     'paperAds' => false,        // show advertisements in the newspaper (off by default; switch on in /admin/ > Site)
     'paperPhoto' => false,      // show the owner photo / logo badge in the newspaper footer and banners (off by default)
     'publishAt' => '5:30 AM IST',   // shown to readers: a new issue every day at this time
