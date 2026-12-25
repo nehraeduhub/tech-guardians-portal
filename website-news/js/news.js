@@ -46,7 +46,7 @@
   /* ---------- helpers ---------- */
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '');
-  const imgOf = (s) => { const u = s.image || s.url; return u ? '/api/news-img.php?u=' + encodeURIComponent(u) : ''; };
+  const imgOf = (s) => { const u = s.image || s.url; if (!u) return ''; return u.charAt(0) === '/' ? u : '/api/news-img.php?u=' + encodeURIComponent(u); };
   const imgTag = (s, cls) => { const u = imgOf(s); return u ? '<img class="' + cls + '" loading="lazy" alt="" src="' + esc(u) + '" data-hide-on-error="1"/>' : ''; };
   const tsOf = (it) => { const t = Date.parse(it.date || ''); return isNaN(t) ? 0 : t; };
   const ago = (it) => { const t = tsOf(it); if (!t) return 'recent'; const m = Math.floor((Date.now() - t) / 60000); if (m < 60) return Math.max(m, 1) + ' min ago'; const h = Math.floor(m / 60); if (h < 24) return h + ' hr ago'; const d = Math.floor(h / 24); return d < 30 ? d + ' d ago' : new Date(t).toLocaleDateString('en-IN'); };
@@ -510,6 +510,17 @@
     const it = meta.items || []; if (!it.length) return '';
     return '<div class="pp-tz">' + it.map((x) => '<div class="pp-t" data-jump="' + x.pg + '"><b>' + esc(L().page.toUpperCase()) + ' ' + (x.pg + 1) + ' / ' + esc(String(x.sec).toUpperCase()) + '</b><div class="pp-tb">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" data-hide-on-error="1"/>' : '') + '<span>' + esc(x.text) + '</span></div></div>').join('') + '</div>';
   }
+  /** "More news" boxes at the bottom of the front page: a small photo, the headline and a one-line summary for stories that have no room elsewhere. */
+  function moreNews(st, meta) {
+    const two = () => '<div class="bs-ad two">' + adSlot('half') + adSlot('half') + '</div>';
+    if (PADS()) return two();
+    const rest = st.slice(meta.briefFrom || 4); const pool = rest.length >= 4 ? rest : st.slice(4);
+    const item = (x) => { const t = T(x); const im = imgOf(x); return '<div class="br-i" data-open="' + x.id + '">' + (im ? '<img src="' + esc(im) + '" alt="" data-hide-on-error="1"/>' : '') + '<div><b>' + esc(t.headline) + '</b><span>' + esc(words(t.inshort || t.standfirst || paras(t.body)[0] || '', 24)) + '</span></div></div>'; };
+    const box = (t, list) => '<div class="nt briefs"><div class="nt-h">' + esc(t) + '</div><div class="nt-b">' + list.map(item).join('') + '</div></div>';
+    if (pool.length < 2) return two();
+    const half = Math.ceil(Math.min(pool.length, 6) / 2);
+    return '<div class="bs-ad two">' + box(P0('और ख़बरें', 'MORE NEWS'), pool.slice(0, half)) + box(P0('संक्षेप में', 'IN BRIEF'), pool.slice(half, half * 2)) + '</div>';
+  }
   function frontPage(st, meta) {
     const lead = st[0]; const t = T(lead); const lang = S.lang; const img = imgOf(lead); const second = st[4] || st[1];
     const mob = dailyOf('mobile', 'mobile', 2); const scam = dailyOf('scam', 'scams', 3);
@@ -529,7 +540,7 @@
       '<div class="np-cols"><div class="np-art' + (lang === 'hi' ? ' hi' : '') + '">' + esc(words(art, 420)) + '</div><div class="np-box-col">' +
       (takeaways.length ? '<div class="np-box"><b>' + esc(LB.take) + '</b><ul>' + takeaways.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
       '<div class="np-box red"><b>' + esc(LB.act) + '</b><ol>' + act.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div></div></div></div>' +
-      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true })).join('') + '</div><div class="bs-ad two">' + adSlot('half') + adSlot('half') + '</div>' +
+      '<div class="bs-row3">' + st.slice(1, 4).map((x) => cell(x, { cls: 'sm', nobody: true, hmax: 250 })).join('') + '</div>' + moreNews(st, meta) +
       '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + esc(LB.help) + '</span></div>' + foot(1) + '</div>';
   }
   /** A real case from today's own edition (crime / breach desk), shown instead of the illustrative one. */
@@ -673,7 +684,7 @@
     for (let k = 1; k <= nContent; k++) { const x = st[4 + (k - 1) * 4]; if (x) tzi.push({ pg: k, sec: secName(x.section), text: T(x).headline, img: imgOf(x) }); }
     tzi.push({ pg: total - 2, sec: S.lang === 'hi' ? 'करियर' : 'Careers', text: S.lang === 'hi' ? 'सरकारी-प्राइवेट नौकरी, इंटर्नशिप और मुफ़्त कोर्स' : 'Govt & private jobs, internships and free courses', img: '' });
     tzi.push({ pg: total - 1, sec: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha', text: sc ? (S.lang === 'hi' ? sc.hi : sc.en) : (S.lang === 'hi' ? 'रोज़ की डिजिटल सुरक्षा' : 'Daily digital safety'), img: '' });
-    adReset(); NL = null; niI = 0; pages.push({ html: frontPage(st, { sura: total - 1, second: nContent > 0 ? 1 : total - 1, total, items: tzi }), label: L().front, jump: 0 });
+    adReset(); NL = null; niI = 0; pages.push({ html: frontPage(st, { briefFrom: 4 + nContent * 4, sura: total - 1, second: nContent > 0 ? 1 : total - 1, total, items: tzi }), label: L().front, jump: 0 });
     let n = 2;
     for (let i = 4; i < 4 + nContent * 4 && i < st.length; i += 4) {
       const list = st.slice(i, i + 4);

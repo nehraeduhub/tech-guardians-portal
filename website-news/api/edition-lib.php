@@ -373,6 +373,8 @@ function tg_ed_commons(string $q, int $skip = 0): ?array
 /** Photos for the pages that are not one news story (Suraksha page, Careers page); another one each day. */
 function tg_ed_page_photos(string $date): array
 {
+    $u = []; $lp = []; foreach (['sura' => 'security', 'careers' => 'students'] as $k => $tp) { $ph = tg_lib_pick(['_sec' => 'security', 'title' => $k === 'careers' ? 'job interview career students' : 'cyber security awareness'], $u, $date); if ($ph) $lp[$k] = $ph; }
+    if (count($lp) === 2) return $lp;
     $day = (int)floor(strtotime($date . ' 00:00:00 UTC') / 86400); $out = [];
     $sets = ['sura' => ['cyber security awareness', 'online fraud', 'password security', 'smartphone security', 'data protection', 'phishing'], 'careers' => ['computer programmer working', 'job interview', 'career fair', 'cybersecurity professional', 'students computer lab', 'software engineers office']];
     foreach ($sets as $k => $qs) {
@@ -408,7 +410,7 @@ function tg_ed_photo(array $s): ?array
     return null;
 }
 
-define('TG_JOBS_LIB', true); require_once __DIR__ . '/jobs.php';
+define('TG_JOBS_LIB', true); require_once __DIR__ . '/jobs.php'; require_once __DIR__ . '/photolib.php';
 function tg_ed_build(string $date): array
 {
     $recent = tg_ed_recent($date);
@@ -419,7 +421,14 @@ function tg_ed_build(string $date): array
         $a = tg_ed_article((string)$s['url']);
         $picked[$i]['_text'] = $a['text'];
         if ($a['image'] !== '') $picked[$i]['image'] = $a['image'];   // the article's own photo beats the feed thumbnail
-        if (empty($picked[$i]['image'])) { $ph = tg_ed_photo($picked[$i]); if ($ph) { $picked[$i]['image'] = $ph['url']; $picked[$i]['_credit'] = $ph['credit']; } }   // none at all: a related free photo
+    }
+    if (tg_lib_count() < 100) tg_lib_fill(24);                          // the photo library grows a little with every edition
+    $usedPh = [];
+    foreach ($picked as $i => $s2) {                                     // no article photo: a free-licence library photo of the same topic
+        if (!empty($picked[$i]['image'])) continue;
+        $ph = tg_lib_pick($picked[$i], $usedPh, $date);
+        if (!$ph) $ph = tg_ed_photo($picked[$i]);
+        if ($ph) { $picked[$i]['image'] = $ph['url']; $picked[$i]['_credit'] = $ph['credit']; }
     }
     if ($providers && $picked) {
         foreach (array_chunk($picked, 1, true) as $chunk) {       // one story per request: long articles in three languages

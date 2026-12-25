@@ -23,7 +23,7 @@ if ($action === 'login') {
 }
 
 tg_adm_require();
-if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr', 'ads_save', 'ad_media', 'community_save', 'sub_set'], true) && !$isPost) tg_error('POST required.', 405);
+if (in_array($action, ['logout', 'change_password', 'edition_save', 'edition_delete', 'edition_make', 'ai_save', 'ai_test', 'sources_save', 'site_save', 'cache_clear', 'donate_qr', 'ads_save', 'ad_media', 'community_save', 'sub_set', 'photolib_fill'], true) && !$isPost) tg_error('POST required.', 405);
 if ($isPost) $body = tg_adm_post($action === 'ad_media' ? 9000000 : 2000000);
 
 /* ---------- account ---------- */
@@ -216,6 +216,8 @@ if ($action === 'sources_save') {
     tg_adm_clear_news_cache(); tg_adm_log('news sources saved');
     tg_json(['ok' => true]);
 }
+if ($action === 'photolib') { require_once __DIR__ . '/photolib.php'; $i = tg_lib_index(); tg_json(['count' => tg_lib_count($i), 'topics' => array_map('count', $i['topics']), 'writable' => is_writable(dirname(TG_LIB_DIR . '/x')) || is_writable(TG_LIB_DIR)]); }
+if ($action === 'photolib_fill') { require_once __DIR__ . '/photolib.php'; @set_time_limit(90); $n = tg_lib_fill(30, 55); tg_adm_log('photo library +' . $n); tg_json(['added' => $n, 'count' => tg_lib_count()]); }
 if ($action === 'cache_clear') { tg_adm_clear_news_cache(); tg_adm_log('news cache cleared'); tg_json(['ok' => true]); }
 
 /* ---------- site settings ---------- */
