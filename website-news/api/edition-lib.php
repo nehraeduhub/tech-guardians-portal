@@ -322,6 +322,34 @@ function tg_ed_write_batch(array $stories, array $providers): array
     return [];
 }
 
+/** A related photo when the article has none: searches Wikimedia Commons (free licences) with the story's key words, then with the section's topic. Returns ['url' =>, 'credit' =>] or null. */
+function tg_ed_photo(array $s): ?array
+{
+    static $topic = ['crime' => 'cybercrime', 'breach' => 'data breach', 'security' => 'cyber security', 'ai' => 'artificial intelligence', 'alert' => 'computer security', 'quantum' => 'quantum computer', 'privacy' => 'data privacy', 'india' => 'India technology'];
+    $stop = ['the', 'a', 'an', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'by', 'with', 'as', 'at', 'from', 'that', 'this', 'new', 'how', 'why', 'what', 'after', 'over', 'into', 'its', 'has', 'have', 'says', 'warns', 'cyber', 'attack', 'attacks', 'hackers', 'hacker'];
+    $words = array_values(array_filter(preg_split('/[^A-Za-z0-9]+/', (string)($s['title'] ?? '')), fn($w) => strlen($w) > 3 && !in_array(strtolower($w), $stop, true)));
+    $queries = [];
+    if (count($words) >= 2) $queries[] = implode(' ', array_slice($words, 0, 3));
+    $queries[] = $topic[$s['_sec'] ?? ''] ?? 'cyber security';
+    foreach ($queries as $q) {
+        $url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1000&format=json&gsrsearch=' . rawurlencode($q . ' filetype:bitmap');
+        if (!tg_public_url($url)) return null;
+        $ch = curl_init($url); tg_curl_pin($ch, $url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'CyberFoujiTimes/1.0 (https://techguardians.in; news photo lookup)']);
+        $r = curl_exec($ch); curl_close($ch);
+        $d = is_string($r) ? json_decode($r, true) : null; $pages = is_array($d) ? ($d['query']['pages'] ?? []) : [];
+        foreach ($pages as $pg) {
+            $ii = $pg['imageinfo'][0] ?? null; if (!$ii) continue;
+            if (!in_array($ii['mime'] ?? '', ['image/jpeg', 'image/png'], true) || ($ii['width'] ?? 0) < 700 || ($ii['height'] ?? 0) < 400) continue;
+            $thumb = (string)($ii['thumburl'] ?? ''); if (!preg_match('#^https://upload\.wikimedia\.org/#', $thumb)) continue;
+            $m = $ii['extmetadata'] ?? []; $lic = strip_tags((string)($m['LicenseShortName']['value'] ?? '')); $who = trim(strip_tags((string)($m['Artist']['value'] ?? '')));
+            $credit = 'Representative photo · Wikimedia Commons' . ($who !== '' ? ' / ' . mb_substr($who, 0, 40) : '') . ($lic !== '' ? ' (' . mb_substr($lic, 0, 20) . ')' : '');
+            return ['url' => $thumb, 'credit' => $credit];
+        }
+    }
+    return null;
+}
+
 function tg_ed_build(string $date): array
 {
     $recent = tg_ed_recent($date);
@@ -332,6 +360,7 @@ function tg_ed_build(string $date): array
         $a = tg_ed_article((string)$s['url']);
         $picked[$i]['_text'] = $a['text'];
         if ($a['image'] !== '') $picked[$i]['image'] = $a['image'];   // the article's own photo beats the feed thumbnail
+        if (empty($picked[$i]['image'])) { $ph = tg_ed_photo($picked[$i]); if ($ph) { $picked[$i]['image'] = $ph['url']; $picked[$i]['_credit'] = $ph['credit']; } }   // none at all: a related free photo
     }
     if ($providers && $picked) {
         foreach (array_chunk($picked, 2, true) as $chunk) {
@@ -353,7 +382,7 @@ function tg_ed_build(string $date): array
             'headline' => $en['headline'] ?? tg_ed_clean((string)$s['title'], 160), 'standfirst' => $en['standfirst'] ?? '',
             'body' => $en['body'] ?? ($summary !== '' && $summary !== $s['title'] ? $summary : 'Read the full report at ' . ($s['source'] ?? 'the source') . '.'),
             'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'conclusion' => $en['conclusion'] ?? '', 'diagram' => $en['diagram'] ?? null, 'tr' => $tr,
-            'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'date' => (string)($s['date'] ?? ''),
+            'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'imageCredit' => (string)($s['_credit'] ?? ''), 'date' => (string)($s['date'] ?? ''),
             'severity' => (string)($s['severity'] ?? ''), 'hidden' => false,
             'rank' => $s['_rank'] ?? null,
         ];

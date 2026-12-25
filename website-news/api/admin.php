@@ -124,7 +124,7 @@ if ($action === 'edition_save') {
             'headline' => $head, 'standfirst' => tg_adm_str($s['standfirst'] ?? '', 300),
             'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($s['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($s['why'] ?? '', 400), 'action' => tg_adm_str($s['action'] ?? '', 400),
             'conclusion' => tg_adm_str($s['conclusion'] ?? '', 1200), 'diagram' => tg_adm_diagram($s['diagram'] ?? null),
-            'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'date' => tg_adm_str($s['date'] ?? '', 60),
+            'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'imageCredit' => tg_adm_str($s['imageCredit'] ?? '', 120), 'date' => tg_adm_str($s['date'] ?? '', 60),
             'severity' => tg_adm_str($s['severity'] ?? '', 20), 'hidden' => !empty($s['hidden']), 'rank' => tg_adm_rank($s['rank'] ?? null),
         ];
     }
@@ -229,7 +229,7 @@ if ($action === 'site_save') {
     $links = []; foreach (['learnUrl', 'instagram', 'youtube'] as $k) { $v = trim((string)($in[$k] ?? '')); if ($v !== '' && !preg_match('#^https://[^\s"<>]+$#i', $v)) tg_error('The ' . $k . ' link must start with https://'); $links[$k] = $v; }
     $wa = trim((string)($in['whatsapp'] ?? '')); if ($wa !== '' && !preg_match('#^https://[^\s"<>]+$#i', $wa)) tg_error('The WhatsApp link must start with https://');
     $c = [
-        'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240), 'publishAt' => tg_adm_str($in['publishAt'] ?? '', 30) ?: $d['publishAt'],
+        'title' => tg_adm_str($in['title'] ?? '', 60) ?: $d['title'], 'tagline' => tg_adm_str($in['tagline'] ?? '', 140), 'announcement' => tg_adm_str($in['announcement'] ?? '', 240), 'publishAt' => tg_adm_str($in['publishAt'] ?? '', 30) ?: $d['publishAt'], 'paperAds' => !empty($in['paperAds']), 'paperPhoto' => !empty($in['paperPhoto']),
         'whatsapp' => $wa, 'helpline' => tg_adm_str($in['helpline'] ?? '', 20) ?: $d['helpline'], 'creditNote' => tg_adm_str($in['creditNote'] ?? '', 60), 'creditName' => tg_adm_str($in['creditName'] ?? '', 60),
         'creditTitle' => tg_adm_str($in['creditTitle'] ?? '', 80), 'stories' => max(20, min(50, (int)($in['stories'] ?? 24))), 'aiEnabled' => !empty($in['aiEnabled']), 'hindi' => !empty($in['hindi']),
         'extra' => tg_adm_str($in['extra'] ?? '', 800), 'blockWords' => $block, 'tips' => $tips,

@@ -110,6 +110,8 @@ const TG_SITE_DEFAULTS = [
     'title' => 'Cyber Fouji Times',
     'tagline' => 'Digital News & Security Journal',
     'announcement' => '',
+    'paperAds' => false,        // show advertisements in the newspaper (off by default; switch on in /admin/ > Site)
+    'paperPhoto' => false,      // show the owner photo / logo badge in the newspaper footer and banners (off by default)
     'publishAt' => '5:30 AM IST',   // shown to readers: a new issue every day at this time
     'whatsapp' => 'https://api.whatsapp.com/send/?phone=15558843157&text=Hi%20Cyber%20Fouji',
     'helpline' => '1930',

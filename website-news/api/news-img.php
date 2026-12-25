@@ -127,6 +127,15 @@ foreach (['news-global.json', 'news-india.json'] as $cache) {
         if (($it['url'] ?? '') === $u) { $known = 'page'; break 2; }
     }
 }
+if (!$known) {                                    // pictures of the latest editions (article photos, related free photos)
+    $files = glob(TG_DATA_DIR . '/editions/20*.json') ?: []; rsort($files);
+    foreach (array_slice($files, 0, 4) as $f) {
+        foreach ((array)(json_decode((string)@file_get_contents($f), true)['stories'] ?? []) as $it) {
+            if (($it['image'] ?? '') === $u) { $known = 'image'; break 2; }
+            if (($it['url'] ?? '') === $u) { $known = 'page'; break 2; }
+        }
+    }
+}
 if (!$known) tg_img_none();
 tg_rate_limit('newsimg', 300, 600);
 
