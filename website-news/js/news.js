@@ -293,9 +293,10 @@
   /** Make every advertisement fit its box: smaller type first, then fewer lines, never cut text. */
   function fitAd(a) {
     const t = a.querySelector('.ad-t'); if (!t) return; const tag = (x) => t.querySelectorAll(x);
-    a.style.setProperty('--as', 1); tag('.ad-d').forEach((d) => { d.style.display = ''; });
+    a.style.setProperty('--as', 1); tag('.ad-d,.ad-ch').forEach((d) => { d.style.display = ''; });
     const em = t.querySelector('em'); const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1 || (em && em.getBoundingClientRect().bottom > t.getBoundingClientRect().bottom + 0.5);
     for (let sc = 1; sc >= 0.66 && over(); sc -= 0.06) a.style.setProperty('--as', sc.toFixed(2));
+    if (over()) { const ch = t.querySelector('.ad-ch'); if (ch) ch.style.display = 'none'; }
     if (over()) { const en = t.querySelector('.ad-d.en'); if (en) en.style.display = 'none'; }
     if (over()) { const hi = t.querySelector('.ad-d:not(.en)'); if (hi) hi.style.display = 'none'; }
   }
@@ -334,10 +335,12 @@
   const adSlot = (cls) => { if (!adQ.length) return ''; const ad = adQ[adI % adQ.length]; const shape = adI % 2 === 0 ? 'c' : 's'; adI++; return adHtml(ad, cls, shape); };
   const siteBase = () => (learnUrl() || 'https://techguardians.in').replace(/\/+$/, '');
   /** An advertisement for Tech Guardians (photo + Hindi and English text). cls: strip | wide | tall */
+  const AD_CHIPS = { course: [['Live classes', 'Certificate', 'Hands-on labs'], ['लाइव क्लास', 'सर्टिफिकेट', 'हैंड्स-ऑन लैब']], pdf: [['Easy language', 'Step by step', 'Instant download'], ['आसान भाषा', 'स्टेप बाय स्टेप', 'तुरंत डाउनलोड']], tool: [['Easy to use', 'Practical', 'By Tech Guardians'], ['इस्तेमाल में आसान', 'काम की', 'टेक गार्डियन्स का']], ctf: [['Learn by doing', 'Real scenarios', 'Hands-on'], ['करके सीखें', 'असली हालात', 'हैंड्स-ऑन']], site: [['Courses & labs', 'Tools & handbooks', 'Awareness events'], ['कोर्स और लैब', 'टूल और हैंडबुक', 'जागरूकता इवेंट']] };
+  const adChips = (k, hi) => { const c = (AD_CHIPS[k] || AD_CHIPS.site)[hi ? 1 : 0]; return '<span class="ad-ch">' + c.map((x) => '<u>✔ ' + esc(x) + '</u>').join('') + '</span>'; };
   function adHtml(ad, cls, shape) {
     if (!ad) return '';
     const hi = S.lang === 'hi'; const tx = hi ? ad.hi : ad.en; const kd = KIND[ad.k] || KIND.site; const host = adHost(ad, cls === 'half' || cls === 'col');
-    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" style="--kc:' + kd[2] + '" href="' + esc(adLink(ad)) + '" target="_blank" rel="noopener noreferrer">' + adMediaHtml(ad) + '<div class="ad-t"><span class="ad-top"><span class="ad-k">' + esc(hi ? kd[1] : kd[0]) + '</span><span class="ad-tag">' + (hi ? 'विज्ञापन' : 'AD') + '</span></span><b>' + esc(tx[0]) + '</b><span class="ad-d">' + esc(tx[1]) + '</span><em>' + esc(host) + ' →</em></div></a>';
+    return '<a class="ad ' + (cls || '') + (shape ? ' sh-' + shape : '') + '" style="--kc:' + kd[2] + '" href="' + esc(adLink(ad)) + '" target="_blank" rel="noopener noreferrer">' + adMediaHtml(ad) + '<div class="ad-t"><span class="ad-top"><span class="ad-k">' + esc(hi ? kd[1] : kd[0]) + '</span><span class="ad-tag">' + (hi ? 'विज्ञापन' : 'AD') + '</span></span><b>' + esc(tx[0]) + '</b><span class="ad-d">' + esc(tx[1]) + '</span>' + adChips(ad.k, hi) + '<em>' + esc(host) + ' →</em></div></a>';
   }
   const sentences = (t) => String(t || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
   const bi = (hi, en) => '<span class="hi">' + esc(hi) + '</span><span class="en">' + esc(en) + '</span>';
@@ -461,7 +464,7 @@
     const whoLbl = { seniors: P('बुज़ुर्ग', 'Seniors'), women: P('महिलाएं', 'Women'), students: P('युवा / छात्र', 'Students') };
     const csText = hi ? cs && cs.hi : cs && (cs.en || cs.hi); const rc = realCaseOf();
     return '<div class="sheet sura bs">' + topBar(P('सुरक्षा पन्ना', 'Suraksha Page'), n) +
-      '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना', 'Daily Digital Safety Page') + '</small></h3></div><div class="sr-body" data-base="15">' +
+      '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना', 'Daily Digital Safety Page') + '</small></h3></div><div class="sr-body" data-base="15">' +
       '<div class="sr-cols"><div class="sr-col">' +
       (scam ? '<div class="sr-box alert"><b class="sr-t">🚨 ' + P('आज का फ्रॉड अलर्ट', 'Scam of the Day') + '</b><h4>' + esc(P(scam.hi, scam.en)) + '</h4><div class="sr-s">' + P('कैसे पहचानें', 'Red flags') + '</div><ul>' + scam.flags.map((f) => '<li><span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? f[1] : f[0]) + '</span></li>').join('') + '</ul></div>' : '') +
       (rc ? realCaseHtml(rc, P) : csText ? '<div class="sr-box"><b class="sr-t">📖 ' + P('केस स्टडी', 'Case Study') + ' <i>(' + P('उदाहरण', 'illustrative') + ')</i></b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(csText) + '</p><div class="moral"><b>' + P('TechGuardians सीख:', 'TechGuardians moral:') + '</b> <span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? cs.mHi : cs.mEn) + '</span></div></div>' : '') +
@@ -494,7 +497,7 @@
     }
     const voices = '<div class="sr-box tip"><b class="sr-t">🎓 ' + P('छात्र और युवा शोधकर्ता', 'Student & Young Researcher Voices') + '</b>' + (vo.length ? vo.map((x) => '<p><b>' + esc(x.title) + '</b><br/><span class="en">' + esc(x.name) + (x.org ? ', ' + esc(x.org) : '') + ' — ' + esc(words(x.body, 38)) + '</span></p>').join('') : '<p class="' + (hi ? 'hi' : 'en') + '">' + P('छात्रों और युवा शोधकर्ताओं के लेख, रिसर्च अपडेट और प्रैक्टिकल राइट-अप यहाँ छपेंगे। अपना लेख भेजिए — website पर “Write for us”।', 'Articles, research updates and practical write-ups from students and young researchers appear here. Send yours — “Write for us” on the website.') + '</p>') + '</div>';
     const pol = '<div class="sr-box mob"><b class="sr-t">✍️ ' + P('आप भी लिखें', 'Write for us') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + P('साइबर सिक्योरिटी, डिजिटल फोरेंसिक, CTF write-up, टूल्स — 300+ शब्दों में अपना काम भेजें। चुने गए लेख पर नाम के साथ क्रेडिट मिलेगा।', 'Cyber Security, Digital Forensics, CTF write-ups, tools — send 300+ words of your own work. Selected pieces are published with your name and credit.') + '</p></div>';
-    return '<div class="sheet sura bs voices">' + topBar(P('विशेषज्ञ आवाज़', 'Expert Voices'), n) + '<div class="sr-hero"><img src="' + artUri('privacy') + '" alt=""/><h3 class="sr-h">' + P('विशेषज्ञ आवाज़', 'Expert Voices') + ' <small>' + P('साक्षात्कार · छात्र लेख', 'Interviews · Student writing') + '</small></h3></div><div class="sr-body" data-base="14">' + main + '<div class="bs-ad">' + adSlot('wide') + '</div><div class="sr-cols"><div class="sr-col">' + voices + '</div><div class="sr-col">' + pol + '</div></div></div>' + '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div>' + foot(n) + '</div>';
+    return '<div class="sheet sura bs voices">' + topBar(P('विशेषज्ञ आवाज़', 'Expert Voices'), n) + '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + P('विशेषज्ञ आवाज़', 'Expert Voices') + ' <small>' + P('साक्षात्कार · छात्र लेख', 'Interviews · Student writing') + '</small></h3></div><div class="sr-body" data-base="14">' + main + '<div class="bs-ad">' + adSlot('wide') + '</div><div class="sr-cols"><div class="sr-col">' + voices + '</div><div class="sr-col">' + pol + '</div></div></div>' + '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div>' + foot(n) + '</div>';
   }
   /** Page of the issue: jobs / internships and free learning (courses, CTFs, events). */
   function careerPage(n) {
@@ -504,7 +507,7 @@
     const ev = opps.filter((o) => ['job', 'internship', 'career'].indexOf(o.kind) === -1).slice(0, 4);
     const lrn = (k, c) => rot(seedKind(k), c, k.length);
     const box = (cls, t, items) => (items.length ? '<div class="sr-box ' + cls + '"><b class="sr-t">' + t + '</b><ul>' + items.map(oppLi).join('') + '</ul></div>' : '');
-    return '<div class="sheet sura bs careers">' + topBar(P('करियर और सीखना', 'Careers & Learning'), n) + '<div class="sr-hero"><img src="' + artUri('security') + '" alt=""/><h3 class="sr-h">' + P('करियर और सीखना', 'Careers & Learning') + ' <small>' + P('नौकरी · इंटर्नशिप · मुफ़्त कोर्स · CTF', 'Jobs · Internships · Free courses · CTFs') + '</small></h3></div><div class="sr-body" data-base="13.4"><div class="sr-cols"><div class="sr-col">' +
+    return '<div class="sheet sura bs careers">' + topBar(P('करियर और सीखना', 'Careers & Learning'), n) + '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + P('करियर और सीखना', 'Careers & Learning') + ' <small>' + P('नौकरी · इंटर्नशिप · मुफ़्त कोर्स · CTF', 'Jobs · Internships · Free courses · CTFs') + '</small></h3></div><div class="sr-body" data-base="13.4"><div class="sr-cols"><div class="sr-col">' +
       box('mob', '💼 ' + P('नौकरी और इंटर्नशिप', 'Jobs & Internships'), jobs.concat(jobSeed)) +
       box('alert', '⚠️ ' + P('सावधान', 'Stay careful'), [{ title: P('नौकरी के लिए कभी पैसे न दें', 'Never pay money to get a job'), note: P('सिर्फ़ कंपनी की आधिकारिक साइट से आवेदन करें।', 'Apply only through the company’s official website.') }]) +
       box('', '🏁 ' + P('CTF प्रतियोगिताएं', 'CTF Competitions'), lrn('ctf', 3)) + '<div class="bs-ad">' + adSlot('wide') + '</div>' +
@@ -514,7 +517,7 @@
   }
   function deskPage(st, n) {
     const srcs = Array.from(new Set(st.map((x) => x.source))).sort();
-    return '<div class="sheet bs desk">' + topBar(L().desk, n) + '<div class="sr-hero"><img src="' + artUri('privacy') + '" alt=""/><h3 class="sr-h">' + esc(L().desk) + '</h3></div><div class="dk-cols"><div>' +
+    return '<div class="sheet bs desk">' + topBar(L().desk, n) + '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + esc(L().desk) + '</h3></div><div class="dk-cols"><div>' +
       '<div class="tp-box b2"><b>' + esc(L().help) + '</b><span class="dk-1930">1930</span><div>' + esc(L().helpIntro) + '</div><ol>' + L().steps.map((x) => '<li>' + x + '</li>').join('') + '</ol></div>' +
       '<div class="tp-box"><b>' + esc(L().learn) + '</b>' + esc(L().learnTxt) + ' <b class="dk-in">' + esc(learnHost()) + '</b></div>' +
       '<div class="tp-box"><b>' + esc(L().about) + '</b>' + esc(S.ed.ai ? L().aiNote('the original publishers') : L().summ('the original publishers')) + '</div>' +
@@ -548,7 +551,9 @@
     // still empty room in the lead story (short text)? an advertisement fills it, then the type is fitted again
     if (art && lead && !lead.querySelector('.fill-ad') && !over()) { const room = lead.clientHeight - Array.from(lead.children).reduce((h, c) => h + c.offsetHeight + 8, 0); if (room > 150) { const d = document.createElement('div'); d.className = 'fill-ad bs-ad'; d.innerHTML = adSlot('wide'); lead.appendChild(d); fitAd(d.querySelector('.ad')); if (over()) d.remove(); } }
     if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
-  }
+
+    // Suraksha / desk style pages: if boxes still leave a gap, an advertisement fills it
+    if (body && !body.querySelector('.fill-ad') && !over()) { const room = body.clientHeight - Array.from(body.children).reduce((h, c) => h + c.offsetHeight + 10, 0); if (room > 150) { const d = document.createElement('div'); d.className = 'fill-ad bs-ad'; d.innerHTML = adSlot('wide'); body.appendChild(d); fitAd(d.querySelector('.ad')); if (over()) d.remove(); } }  }
   const MAXC = 3, PAPER_EXTRA = false;      // paper = front + up to 3 story pages + Suraksha + Cyber safety desk (Voices / Careers pages stay on the website tabs; set PAPER_EXTRA = true to print them too)
   function buildPages() {
     const st = stories(); const pages = [];

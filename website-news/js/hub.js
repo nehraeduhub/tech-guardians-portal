@@ -14,7 +14,7 @@
   const kIco = (k) => (KIND[k] ? KIND[k][0] : '📌');
   const dueTxt = (o) => (o.date ? (o.dateType === 'on' ? P('तारीख: ', 'On ') : P('अंतिम तिथि: ', 'Apply by ')) + shortDate(o.date) : '');
   const card = (o, mark) => '<article class="hb-card' + (o.featured ? ' feat' : '') + '"><div class="hb-k">' + kIco(o.kind) + ' ' + esc(kName(o.kind)) + (o.featured ? ' · ⭐' : '') + (mark ? ' · <i>' + esc(mark) + '</i>' : '') + '</div><h3>' + esc(o.title) + '</h3><div class="hb-m">' + esc([o.org, o.place, dueTxt(o), o.cost].filter(Boolean).join(' · ')) + '</div>' + (o.note ? '<p>' + esc(o.note) + '</p>' : '') + link(o) + '</article>';
-  const head = (t, sub) => '<h2 class="sec-h">' + esc(t) + '</h2>' + (sub ? '<p class="muted">' + sub + '</p>' : '');
+  const head = (t, sub) => '<div class="hb-hero"><img src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><div><h2>' + esc(t) + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>';
   const comm = () => N.comm();
   const put = (id, html) => { const el = $('v-' + id); if (el) el.innerHTML = html; };
 
