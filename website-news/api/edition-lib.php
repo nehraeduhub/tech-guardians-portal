@@ -359,6 +359,7 @@ function tg_ed_photo(array $s): ?array
     return null;
 }
 
+define('TG_JOBS_LIB', true); require_once __DIR__ . '/jobs.php';
 function tg_ed_build(string $date): array
 {
     $recent = tg_ed_recent($date);
@@ -398,6 +399,7 @@ function tg_ed_build(string $date): array
     }
     $no = max(1, (int)floor((strtotime($date . ' 00:00:00 UTC') - strtotime(TG_ED_FIRST_DAY . ' 00:00:00 UTC')) / 86400) + 1);
     $e = ['date' => $date, 'no' => $no, 'generated_at' => gmdate('c'), 'ai' => count($written) > 0, 'aiCount' => count($written), 'stories' => $stories];
+    $jb = tg_jobs_get(true); if ($jb) $e['jobs'] = array_slice($jb, 0, 16);       // today's open vacancies, kept with the issue
     if ($providers && tg_site_cfg()['aiEnabled']) { $pack = tg_ed_pack($providers, $recent['names']); if ($pack) $e['pack'] = $pack; }
     return $e;
 }

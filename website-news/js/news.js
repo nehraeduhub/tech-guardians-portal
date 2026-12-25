@@ -57,7 +57,8 @@
   const words = (t, n) => { const w = String(t || '').split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : String(t || ''); };
   const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   const L = () => UI[S.lang];
-  let COMM = { interviews: [], opps: [], voices: [] };       // from /api/community.php (interviews, jobs, events, student contributions)
+  let COMM = { interviews: [], opps: [], voices: [] };
+  let JOBS = [];                                             // open vacancies from public job boards (/api/jobs.php)       // from /api/community.php (interviews, jobs, events, student contributions)
   const refsOf = (s) => ((s.rank && s.rank.refs) || []).filter((r) => r && r.n && safeUrl(r.u));
   const secName = (k) => SECN[S.lang][k] || SECN.en[k] || k;
   const stories = () => (S.ed ? S.ed.stories : []);
@@ -575,10 +576,13 @@
     const learn = rot(sd((o) => o.kind === 'course'), 6, 4);
     const evs = mine((o) => ['ctf', 'workshop', 'conference', 'webinar', 'cert', 'course'].indexOf(o.kind) !== -1).slice(0, 3).concat(rot(sd((o) => ['ctf', 'cert', 'workshop', 'conference', 'webinar'].indexOf(o.kind) !== -1), 6, 7)).slice(0, 6);
     const box = (t, html) => '<div class="nt cp"><div class="nt-h">' + esc(t) + '</div><div class="nt-b">' + html + '</div></div>';
+    const oj = (S.ed && S.ed.jobs && S.ed.jobs.length ? S.ed.jobs : JOBS).slice(0, 16);
+    const jline = (j) => '<p><b>' + esc(j.title) + '</b> — ' + esc(j.company) + ' · 📍 ' + esc(j.location) + (j.type ? ' · ' + esc(j.type) : '') + ' · <u>' + esc(P('आवेदन: ', 'Apply: ')) + esc(hostOf(j.link)) + '</u> <i>(' + esc(j.via) + ')</i></p>';
+    const jobBoxes = oj.length ? box('💼 ' + P('खुली रिक्तियाँ — लाइव', 'OPEN VACANCIES — LIVE FROM JOB BOARDS'), oj.slice(0, Math.ceil(oj.length / 2)).map(jline).join('')) + (oj.length > 3 ? box('💼 ' + P('और खुली रिक्तियाँ', 'MORE OPEN VACANCIES'), oj.slice(Math.ceil(oj.length / 2)).map(jline).join('')) : '') : '';
     return '<div class="sheet pp bs careers">' + topBar(P('करियर और सीखना', 'Careers & Learning'), n) +
       '<h2 class="cp-h">' + P('नौकरी, इंटर्नशिप और मुफ़्त सीखने के मौके — एक ही पन्ने पर', 'Jobs, internships and free learning — all on one page') + '</h2>' +
       '<p class="cp-s">' + P('हर प्रविष्टि में जगह (location) और आवेदन/देखने का पता दिया है। रिक्तियाँ और अंतिम तिथि बदलती रहती हैं — आवेदन से पहले आधिकारिक नोटिस ज़रूर पढ़ें। नौकरी के लिए कभी पैसे न दें।', 'Each entry shows the location and where to apply. Vacancies and last dates change — read the official notice before you apply, and never pay money to get a job.') + '</p>' +
-      '<div class="cp-grid">' + box('🏛️ ' + P('सरकारी नौकरी', 'GOVERNMENT JOBS'), govt.map(line).join('')) + box('🏢 ' + P('प्राइवेट नौकरी', 'PRIVATE JOBS'), pvt.map(line).join('')) +
+      '<div class="cp-grid" style="grid-template-rows:repeat(' + (3 + (oj.length ? (oj.length > 3 ? 1 : 1) : 0)) + ',1fr)">' + jobBoxes + box('🏛️ ' + P('सरकारी नौकरी', 'GOVERNMENT JOBS'), govt.map(line).join('')) + box('🏢 ' + P('प्राइवेट नौकरी', 'PRIVATE JOBS'), pvt.map(line).join('')) +
       box('🧑‍🎓 ' + P('इंटर्नशिप और शुरुआत', 'INTERNSHIPS & FIRST JOBS'), intern.map(line).join('')) + box('🛡️ ' + P('टेक गार्डियन्स — सीखें और अभ्यास करें', 'TECH GUARDIANS — LEARN & PRACTISE'), tgHtml) +
       box('🎓 ' + P('मुफ़्त सीखने के प्लेटफ़ॉर्म', 'FREE LEARNING PLATFORMS'), learn.map(line).join('')) + box('🏁 ' + P('CTF, सर्टिफिकेशन और इवेंट', 'CTFs, CERTIFICATIONS & EVENTS'), evs.map(line).join('')) + '</div>' + foot(n) + '</div>';
   }
@@ -811,7 +815,7 @@
       S.ed = Object.assign({}, d.edition, { stories: (d.edition.stories || []).filter((x) => !x.hidden) }); buildPages(); await downloadPdf(); return true;
     } catch (e) { notice('That issue could not be prepared.'); return false; } finally { S.ed = prev; S.cur = prevCur; buildPages(); if (S.view === 'paper') renderViewer(); }
   }
-  window.TGN = { S, esc, safeUrl, getJSON, longDate, shortDate, imgTag, T, secName, words, paras, openEdition, downloadIssue, showView, comm: () => COMM, views: {} };
+  window.TGN = { S, esc, safeUrl, getJSON, longDate, shortDate, imgTag, T, secName, words, paras, openEdition, downloadIssue, showView, comm: () => COMM, jobs: () => JOBS, views: {} };
   function init() {
     $('yr').textContent = new Date().getFullYear();
     ['l-wa', 'f-wa', 'm-wa'].forEach((id) => { const a = $(id); if (a) a.href = C.whatsapp || '#'; });
@@ -872,6 +876,7 @@
     $('ep-stage').innerHTML = '<div class="sk" style="width:100%;margin:20px"></div>';
     applyLang(); showView(S.view);
     getJSON('/api/community.php').then((d) => { if (d && Array.isArray(d.opps)) { COMM = d; if (S.ed) renderAll(); if (window.TGN && window.TGN.views && window.TGN.views[S.view]) window.TGN.views[S.view](); } }).catch(() => {});
+    getJSON('/api/jobs.php').then((d) => { if (d && Array.isArray(d.jobs)) { JOBS = d.jobs; if (S.ed) renderAll(); if (window.TGN && window.TGN.views && window.TGN.views[S.view]) window.TGN.views[S.view](); } }).catch(() => {});
     getJSON('/api/ads.php').then((d) => { if (d && Array.isArray(d.ads)) { CUSTOM = d; if (S.ed) renderAll(); } }).catch(() => {});
     getJSON('/api/site.php').then(applySite).catch(() => {}).then(() => { applyLang(); loadLatest(); loadWire(); setInterval(loadWire, 30 * 1000); });
   }
