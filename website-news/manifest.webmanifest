@@ -1,5 +1,5 @@
 {
-  "id": "/", "name": "Cyber Fouji Times", "short_name": "CF Times",
+  "id": "/", "name": "The Cyber Fouji Times", "short_name": "CF Times",
   "description": "Cyber Fouji Times – Digital News & Security Journal",
   "lang": "en-IN", "start_url": "/?source=pwa", "scope": "/", "display": "standalone",
   "orientation": "portrait", "background_color": "#050a14", "theme_color": "#050a14", "categories": ["news", "security"],

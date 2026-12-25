@@ -195,7 +195,11 @@ Return ONLY one JSON object, no markdown:
  "scam":{"en":"scam name","hi":"scam name in Hindi","flags":[["red flag EN","red flag HI"],["..",".."],["..",".."]]},
  "case":{"hi":"60-80 word illustrative story in Hindi where an ordinary person spots a scam and saves money","en":"the same story in English, 60-80 words","mHi":"one-line moral in Hindi","mEn":"one-line moral in English"},
  "family":{"who":"seniors|women|students","hi":"one tip in Hindi, max 35 words","en":"same tip in English, max 30 words"},
- "quiz":{"qHi":"spot the fake question in Hindi","qEn":"same in English","aHi":"short answer in Hindi","aEn":"short answer in English"}}
+ "quiz":{"qHi":"spot the fake question in Hindi","qEn":"same in English","aHi":"short answer in Hindi","aEn":"short answer in English"},
+ "explainer":{"tEn":"title of a 5-minute explainer on ONE cyber concept (e.g. how SIM swap works)","tHi":"same in Hindi","en":"110 to 150 words, plain language, general knowledge only, no invented statistics","hi":"same explainer in Hindi"},
+ "myth":{"mEn":"a common myth about online safety","mHi":"same in Hindi","fEn":"the fact, one or two sentences","fHi":"same in Hindi"},
+ "checklist":{"tEn":"checklist title, e.g. Before you install any app","tHi":"same in Hindi","items":[["step EN","step HI"],["..",".."],["..",".."],["..",".."],["..",".."]]},
+ "word":{"term":"one cyber word","en":"plain meaning in max 25 words","hi":"same in Hindi"}}
 TXT;
 function tg_ed_pack_ok($p): ?array
 {
@@ -213,6 +217,10 @@ function tg_ed_pack_ok($p): ?array
     $c = $p['case'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 700)) && mb_strlen($a) > 60) $out['case'] = ['hi' => $a, 'en' => $s($c['en'] ?? '', 700), 'mHi' => $s($c['mHi'] ?? '', 160), 'mEn' => $s($c['mEn'] ?? '', 160)];
     $c = $p['family'] ?? null; if (is_array($c) && $hiOk($a = $s($c['hi'] ?? '', 300)) && ($b = $s($c['en'] ?? '', 260)) !== '') $out['family'] = ['who' => in_array($c['who'] ?? '', ['seniors', 'women', 'students'], true) ? $c['who'] : 'seniors', 'hi' => $a, 'en' => $b];
     $c = $p['quiz'] ?? null; if (is_array($c) && $hiOk($a = $s($c['qHi'] ?? '', 260)) && ($b = $s($c['qEn'] ?? '', 240)) !== '' && ($d = $s($c['aEn'] ?? '', 200)) !== '') $out['quiz'] = ['qHi' => $a, 'qEn' => $b, 'aHi' => $s($c['aHi'] ?? '', 200), 'aEn' => $d];
+    $c = $p['explainer'] ?? null; if (is_array($c) && ($a = $s($c['en'] ?? '', 1100)) !== '' && mb_strlen($a) > 200 && $hiOk($b = $s($c['hi'] ?? '', 1500))) $out['explainer'] = ['tEn' => $s($c['tEn'] ?? '', 90), 'tHi' => $s($c['tHi'] ?? '', 110), 'en' => $a, 'hi' => $b];
+    $c = $p['myth'] ?? null; if (is_array($c) && ($a = $s($c['mEn'] ?? '', 200)) !== '' && ($b = $s($c['fEn'] ?? '', 320)) !== '' && $hiOk($d = $s($c['mHi'] ?? '', 260)) && $hiOk($e = $s($c['fHi'] ?? '', 420))) $out['myth'] = ['mEn' => $a, 'fEn' => $b, 'mHi' => $d, 'fHi' => $e];
+    $c = $p['checklist'] ?? null; if (is_array($c) && is_array($c['items'] ?? null) && count($c['items']) >= 4 && $hiOk($t = $s($c['tHi'] ?? '', 110))) { $it = []; foreach (array_slice($c['items'], 0, 6) as $x) { if (is_array($x) && count($x) >= 2) $it[] = [$s($x[0], 130), $s($x[1], 170)]; } if (count($it) >= 4) $out['checklist'] = ['tEn' => $s($c['tEn'] ?? '', 90), 'tHi' => $t, 'items' => $it]; }
+    $c = $p['word'] ?? null; if (is_array($c) && ($a = $s($c['term'] ?? '', 40)) !== '' && ($b = $s($c['en'] ?? '', 200)) !== '' && $hiOk($d = $s($c['hi'] ?? '', 260))) $out['word'] = ['term' => $a, 'en' => $b, 'hi' => $d];
     return $out ?: null;
 }
 /** One extra AI request: fresh tip, mobile setting, scam, case, family tip and quiz for the Suraksha page. */
@@ -220,7 +228,7 @@ function tg_ed_pack(array $providers, array $avoid): ?array
 {
     $msgs = [['role' => 'user', 'content' => 'Write today\'s pack. Date: ' . tg_ed_today() . '. avoid: ' . json_encode(array_slice($avoid, 0, 24), JSON_UNESCAPED_UNICODE)]];
     foreach ($providers as $p) {
-        [$reply, $err] = tg_ai_ask($p, TG_ED_PACK_SYSTEM, $msgs, 3000);
+        [$reply, $err] = tg_ai_ask($p, TG_ED_PACK_SYSTEM, $msgs, 7000);
         if ($err !== '') { error_log('pack AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
         $a = strpos($reply, '{'); $b = strrpos($reply, '}');
         if ($a === false || $b === false) continue;
@@ -237,9 +245,9 @@ function tg_ed_clean(string $s, int $max): string
     return mb_strlen($s) > $max ? rtrim(mb_substr($s, 0, $max - 1)) . '…' : $s;
 }
 const TG_ED_SYSTEM = <<<TXT
-You are the news editor of "Cyber Fouji Times", an Indian cyber security newspaper. Every story fills ONE FULL NEWSPAPER PAGE: headline, photo, article, a diagram and a conclusion. You rewrite feed items as original newspaper copy in THREE languages.
+You are the news editor of "The Cyber Fouji Times", an Indian cyber security newspaper. Every story fills a large block of a newspaper page: headline, photo, a long article, a diagram and a conclusion. Write so that a reader who starts the story wants to finish it: open with the most striking real fact (a hook), then tell it like a story in clear steps (what happened, how it happened, who is affected, what it means for ordinary people, what to do), keep paragraphs short, explain every technical word in plain language, and close the loop in the last line. You rewrite feed items as original newspaper copy in THREE languages.
 STRICT RULES:
-- Use ONLY the facts given in each item (title, summary, article text, source, section). Never invent names, numbers, dates, quotes, victims, amounts or technical details. If a detail is not given, leave it out.
+- Use ONLY the facts given in each item (title, summary, article text, source, section) for anything about THIS incident. Never invent names, numbers, dates, quotes, victims, amounts or technical details. You MAY add well-known general background (how phishing, ransomware, UPI fraud, malware or a CVE works, why attackers do it, common safe habits) in plain words, clearly as general explanation, never as a claim about this incident.
 - Neutral, clear newspaper tone. Plain language that a student or shopkeeper can follow. No hype, no fear-mongering.
 - Do not copy sentences from the item; rewrite in your own words. Mention the source name once in the body.
 - Each item is a DIFFERENT story. Never reuse sentences between items.
@@ -250,13 +258,14 @@ STRICT RULES:
 - Fields of each version:
   "headline" (max 12 words, no clickbait),
   "standfirst" (one sentence, max 28 words),
-  "body" (80 to 140 words, 2 short paragraphs separated by \n\n: what happened, how/why it happened),
+  "body" (220 to 300 words, 4 or 5 short paragraphs separated by \n\n: a hook with the most striking fact; what happened; how it happened, step by step, with technical terms explained; who is affected and why it matters to ordinary people; what to watch next),
+  "inshort" (one sentence, max 22 words, the whole news in a nutshell),
   "why" (one sentence: why this matters to ordinary people in India),
   "action" (two or three short practical safety steps; no invented tool names),
-  "conclusion" (a COMPLETE paragraph of 60 to 150 words that covers the WHOLE news on its own: what happened, who or what is affected, how it happened, why it matters and what readers should do; never fewer than 50 words; it must end with a full stop),
+  "conclusion" (a COMPLETE paragraph of 70 to 130 words that covers the WHOLE news on its own: what happened, who or what is affected, how it happened, why it matters and what readers should do; never fewer than 50 words; it must end with a full stop),
   "diagram" = {"title": "short label such as How the attack works / What to do now", "steps": [3 to 5 very short steps, max 9 words each, in order, showing how it happened or the safe way to respond; only facts from the item or general safety steps]}.
 Return ONLY a JSON array, no markdown, one object per item in the same order:
-[{"i":0,"en":{"headline":"","standfirst":"","body":"","why":"","action":"","conclusion":"","diagram":{"title":"","steps":["","",""]}},"hi":{...same fields...},"hl":{...same fields...}}]
+[{"i":0,"en":{"headline":"","standfirst":"","body":"","inshort":"","why":"","action":"","conclusion":"","diagram":{"title":"","steps":["","",""]}},"hi":{...same fields...},"hl":{...same fields...}}]
 TXT;
 
 function tg_ed_fields($r, int $minBody): ?array
@@ -269,7 +278,7 @@ function tg_ed_fields($r, int $minBody): ?array
     $d = is_array($r['diagram'] ?? null) ? $r['diagram'] : [];
     foreach ((array)($d['steps'] ?? []) as $st) { $st = tg_ed_clean((string)(is_array($st) ? '' : $st), 80); if ($st !== '') $steps[] = $st; }
     $diagram = count($steps) >= 2 ? ['title' => tg_ed_clean((string)($d['title'] ?? ''), 60), 'steps' => array_slice($steps, 0, 5)] : null;
-    return ['headline' => $headline, 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 240), 'body' => mb_substr($body, 0, 1800),
+    return ['headline' => $headline, 'standfirst' => tg_ed_clean((string)($r['standfirst'] ?? ''), 240), 'body' => mb_substr($body, 0, 3600), 'inshort' => tg_ed_clean((string)($r['inshort'] ?? ''), 200),
         'why' => tg_ed_clean((string)($r['why'] ?? ''), 280), 'action' => tg_ed_clean((string)($r['action'] ?? ''), 360),
         'conclusion' => tg_ed_clean((string)($r['conclusion'] ?? ''), 1100), 'diagram' => $diagram];
 }
@@ -284,11 +293,11 @@ function tg_ed_parse(string $text): array
     $out = [];
     foreach ($rows as $r) {
         if (!is_array($r) || !isset($r['i']) || !is_numeric($r['i'])) continue;
-        $en = tg_ed_fields($r['en'] ?? null, 40);
+        $en = tg_ed_fields($r['en'] ?? null, 400);
         if (!$en) continue;
-        $hi = tg_ed_fields($r['hi'] ?? null, 20);
+        $hi = tg_ed_fields($r['hi'] ?? null, 300);
         if ($hi && !preg_match('/\p{Devanagari}/u', $hi['headline'] . $hi['body'])) $hi = null;   // must really be Devanagari
-        $hl = tg_ed_fields($r['hl'] ?? null, 20);
+        $hl = tg_ed_fields($r['hl'] ?? null, 300);
         $out[(int)$r['i']] = ['en' => $en, 'hi' => $hi, 'hl' => $hl];
     }
     return $out;
@@ -312,7 +321,7 @@ function tg_ed_write_batch(array $stories, array $providers): array
     $msgs = [['role' => 'user', 'content' => "Rewrite these " . count($items) . " items:\n" . json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]];
     for ($round = 0; $round < 2; $round++) {                       // a second round after a pause helps with free-tier rate limits
         foreach ($providers as $p) {
-            [$reply, $err] = tg_ai_ask($p, tg_ed_system(), $msgs, 8000);
+            [$reply, $err] = tg_ai_ask($p, tg_ed_system(), $msgs, 12000);
             if ($err !== '') { error_log('edition AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
             $parsed = tg_ed_parse($reply);
             if ($parsed) return $parsed;
@@ -363,7 +372,7 @@ function tg_ed_build(string $date): array
         if (empty($picked[$i]['image'])) { $ph = tg_ed_photo($picked[$i]); if ($ph) { $picked[$i]['image'] = $ph['url']; $picked[$i]['_credit'] = $ph['credit']; } }   // none at all: a related free photo
     }
     if ($providers && $picked) {
-        foreach (array_chunk($picked, 2, true) as $chunk) {
+        foreach (array_chunk($picked, 1, true) as $chunk) {       // one story per request: long articles in three languages
             $got = tg_ed_write_batch($chunk, $providers);
             foreach ($got as $i => $w) $written[$i] = $w;
             sleep(2);
@@ -381,7 +390,7 @@ function tg_ed_build(string $date): array
             'id' => count($stories) + 1, 'section' => $s['_sec'], 'ai' => $w !== null,
             'headline' => $en['headline'] ?? tg_ed_clean((string)$s['title'], 160), 'standfirst' => $en['standfirst'] ?? '',
             'body' => $en['body'] ?? ($summary !== '' && $summary !== $s['title'] ? $summary : 'Read the full report at ' . ($s['source'] ?? 'the source') . '.'),
-            'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'conclusion' => $en['conclusion'] ?? '', 'diagram' => $en['diagram'] ?? null, 'tr' => $tr,
+            'inshort' => $en['inshort'] ?? '', 'why' => $en['why'] ?? '', 'action' => $en['action'] ?? '', 'conclusion' => $en['conclusion'] ?? '', 'diagram' => $en['diagram'] ?? null, 'tr' => $tr,
             'source' => (string)($s['source'] ?? ''), 'url' => (string)$s['url'], 'image' => (string)($s['image'] ?? ''), 'imageCredit' => (string)($s['_credit'] ?? ''), 'date' => (string)($s['date'] ?? ''),
             'severity' => (string)($s['severity'] ?? ''), 'hidden' => false,
             'rank' => $s['_rank'] ?? null,

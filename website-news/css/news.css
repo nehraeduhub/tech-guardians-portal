@@ -939,3 +939,27 @@ body:not(.pp-photo) .sheet .pg-logo,body:not(.pp-photo) .sheet .sr-logo,body:not
 .sheet.pp .sr-hero.logo{border-bottom-width:5px}
 .sheet.pp .bc-cap{font:italic 600 9px Inter,sans-serif!important;color:#555;margin:2px 0 5px}
 .sheet.pp .pp-links div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}.sheet.pp .pp-links{overflow:hidden}
+/* careers & learning page */
+.sheet.pp .cp-h{margin:0 0 4px;font:900 36px/1.1 'Playfair Display','Noto Sans Devanagari',serif!important;color:#0d0d0d;letter-spacing:-.5px}
+.sheet.pp .cp-s{margin:0 0 8px;font:italic 600 13px/1.4 'Source Serif 4',Georgia,'Noto Sans Devanagari',serif!important;color:#333;border-bottom:2px solid #111;padding-bottom:6px}
+.sheet.pp .cp-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:9px;margin-bottom:8px}
+.sheet.pp .nt.cp{height:auto;min-height:0}.sheet.pp .nt.cp .nt-b p{margin:0 0 5px}.sheet.pp .nt.cp .nt-b u{text-decoration:none;color:#0b4aa8;font-weight:700;word-break:break-all}
+.sheet.pp .pp-title h2{font-size:56px}
+
+/* ===== Suraksha page and Cyber safety desk in the same broadsheet style ===== */
+.sheet.pp .pp-title h2{font-size:46px}.sheet.pp .pp-mast{grid-template-columns:96px 1fr 160px}.sheet.pp .pp-links div{max-width:160px}
+.sheet.pp .sr-hero,.sheet.pp .sr-hero.logo{height:auto;display:block;padding:6px 0 7px;margin:0 0 10px;background:none;border:0;border-top:4px solid #111;border-bottom:2px solid #111;border-image:none;position:static}
+.sheet.pp .sr-hero img{display:none}
+.sheet.pp .sr-hero .sr-h,.sheet.pp .sr-hero.logo .sr-h{position:static;display:block;background:none;padding:0;margin:0;font:900 46px/1.05 'Playfair Display','Noto Sans Devanagari',serif!important;letter-spacing:-.8px;color:#0d0d0d!important}
+.sheet.pp .sr-hero .sr-h small,.sheet.pp .sr-hero.logo .sr-h small{display:block;margin-top:4px;font:800 11.5px Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:2px;text-transform:uppercase;color:#c8102e!important}
+body.pp-photo .sheet.pp .sr-hero.logo{display:flex;align-items:center;gap:16px}body.pp-photo .sheet.pp .sr-hero.logo .sr-logo{display:block!important;width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #111}
+.sheet.pp .sr-box{border:1px solid #222!important;border-top:1px solid #222!important;border-radius:0;box-shadow:none;background:#fff!important;padding:0 10px 8px}
+.sheet.pp .sr-box .sr-t{display:block;margin:0 -10px 7px;padding:4px 10px;background:#111;color:#fff!important;font:800 11.5px Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:1.1px;text-transform:uppercase}
+.sheet.pp .sr-box .sr-t i{color:#ffd24d!important}
+.sheet.pp .sr-box.alert .sr-t{background:#c8102e}.sheet.pp .sr-box.tip .sr-t{background:#0b4aa8}.sheet.pp .sr-box.mob .sr-t{background:#0b6b3a}.sheet.pp .sr-box.fam .sr-t{background:#5b2a9a}
+.sheet.pp .sr-box h4{font:900 1.35em/1.15 'Playfair Display','Noto Sans Devanagari',serif!important;color:#0d0d0d}
+.sheet.pp .sr-box p,.sheet.pp .sr-box li{font-family:'Source Serif 4',Georgia,'Noto Sans Devanagari',serif!important;text-align:justify}
+.sheet.pp .tp-box{border:1px solid #222;border-radius:0;box-shadow:none;background:#fff;padding:0 10px 8px;font-family:'Source Serif 4',Georgia,'Noto Sans Devanagari',serif}
+.sheet.pp .tp-box>b{display:block;margin:0 -10px 6px;padding:4px 10px;background:#111;color:#fff;font:800 11.5px Inter,'Noto Sans Devanagari',sans-serif!important;letter-spacing:1.1px;text-transform:uppercase}
+.sheet.pp .tp-box.b2>b{background:#c8102e}.sheet.pp .dk-h{font:900 22px 'Playfair Display','Noto Sans Devanagari',serif!important;border-bottom:2px solid #111;padding-bottom:3px}
+.sheet.pp .np-help{border-radius:0;background:#111;color:#fff}

@@ -124,7 +124,7 @@ if ($action === 'edition_save') {
             'headline' => $head, 'standfirst' => tg_adm_str($s['standfirst'] ?? '', 300),
             'body' => mb_substr(trim(preg_replace("/\r/", '', strip_tags((string)($s['body'] ?? '')))), 0, 3000), 'why' => tg_adm_str($s['why'] ?? '', 400), 'action' => tg_adm_str($s['action'] ?? '', 400),
             'conclusion' => tg_adm_str($s['conclusion'] ?? '', 1200), 'diagram' => tg_adm_diagram($s['diagram'] ?? null),
-            'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'imageCredit' => tg_adm_str($s['imageCredit'] ?? '', 120), 'date' => tg_adm_str($s['date'] ?? '', 60),
+            'tr' => tg_adm_tr($s['tr'] ?? []), 'source' => tg_adm_str($s['source'] ?? '', 80), 'url' => tg_adm_url($s['url'] ?? ''), 'image' => tg_adm_url($s['image'] ?? ''), 'imageCredit' => tg_adm_str($s['imageCredit'] ?? '', 120), 'inshort' => tg_adm_str($s['inshort'] ?? '', 200), 'date' => tg_adm_str($s['date'] ?? '', 60),
             'severity' => tg_adm_str($s['severity'] ?? '', 20), 'hidden' => !empty($s['hidden']), 'rank' => tg_adm_rank($s['rank'] ?? null),
         ];
     }
