@@ -224,9 +224,22 @@ function tg_ed_pack_ok($p): ?array
     return $out ?: null;
 }
 /** One extra AI request: fresh tip, mobile setting, scam, case, family tip and quiz for the Suraksha page. */
+/** What the daily pack said in the last 10 editions, so the AI never repeats a tip, scam, explainer, myth, checklist or word. */
+function tg_ed_pack_avoid(string $date): array
+{
+    $files = glob(TG_DATA_DIR . '/editions/20*.json') ?: []; rsort($files); $out = [];
+    foreach (array_slice($files, 0, 10) as $f) {
+        if (basename($f, '.json') >= $date) continue;
+        $pk = (json_decode((string)@file_get_contents($f), true)['pack'] ?? []);
+        foreach ([['tip', 'en'], ['scam', 'en'], ['mobile', 'en'], ['explainer', 'tEn'], ['myth', 'mEn'], ['checklist', 'tEn'], ['word', 'term'], ['quiz', 'qEn'], ['family', 'en']] as [$k, $f2]) {
+            $v = $pk[$k][$f2] ?? ''; if (is_string($v) && $v !== '') $out[] = mb_substr($v, 0, 70);
+        }
+    }
+    return $out;
+}
 function tg_ed_pack(array $providers, array $avoid): ?array
 {
-    $msgs = [['role' => 'user', 'content' => 'Write today\'s pack. Date: ' . tg_ed_today() . '. avoid: ' . json_encode(array_slice($avoid, 0, 24), JSON_UNESCAPED_UNICODE)]];
+    $msgs = [['role' => 'user', 'content' => 'Write today\'s pack. Date: ' . tg_ed_today() . '. avoid: ' . json_encode(array_slice($avoid, 0, 70), JSON_UNESCAPED_UNICODE)]];
     foreach ($providers as $p) {
         [$reply, $err] = tg_ai_ask($p, TG_ED_PACK_SYSTEM, $msgs, 7000);
         if ($err !== '') { error_log('pack AI ' . ($p['id'] ?? '?') . ': ' . $err); continue; }
@@ -331,6 +344,35 @@ function tg_ed_write_batch(array $stories, array $providers): array
     return [];
 }
 
+/** One free-licence photo from Wikimedia Commons for a search phrase ($skip = how many good ones to pass over, so each day can pick another). */
+function tg_ed_commons(string $q, int $skip = 0): ?array
+{
+    $url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1000&format=json&gsrsearch=' . rawurlencode($q . ' filetype:bitmap');
+    if (!tg_public_url($url)) return null;
+    $ch = curl_init($url); tg_curl_pin($ch, $url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'CyberFoujiTimes/1.0 (https://techguardians.in; news photo lookup)']);
+    $r = curl_exec($ch); curl_close($ch);
+    $d = is_string($r) ? json_decode($r, true) : null; $pages = is_array($d) ? ($d['query']['pages'] ?? []) : [];
+    $good = [];
+    foreach ($pages as $pg) {
+        $ii = $pg['imageinfo'][0] ?? null; if (!$ii) continue;
+        if (!in_array($ii['mime'] ?? '', ['image/jpeg', 'image/png'], true) || ($ii['width'] ?? 0) < 700 || ($ii['height'] ?? 0) < 400) continue;
+        $thumb = (string)($ii['thumburl'] ?? ''); if (!preg_match('#^https://upload\.wikimedia\.org/#', $thumb)) continue;
+        $m = $ii['extmetadata'] ?? []; $lic = strip_tags((string)($m['LicenseShortName']['value'] ?? '')); $who = trim(strip_tags((string)($m['Artist']['value'] ?? '')));
+        $good[] = ['url' => $thumb, 'credit' => 'Representative photo · Wikimedia Commons' . ($who !== '' ? ' / ' . mb_substr($who, 0, 40) : '') . ($lic !== '' ? ' (' . mb_substr($lic, 0, 20) . ')' : '')];
+    }
+    return $good ? $good[$skip % count($good)] : null;
+}
+/** Photos for the pages that are not one news story (Suraksha page, Careers page); another one each day. */
+function tg_ed_page_photos(string $date): array
+{
+    $day = (int)floor(strtotime($date . ' 00:00:00 UTC') / 86400); $out = [];
+    $sets = ['sura' => ['cyber security awareness', 'online fraud', 'password security', 'smartphone security', 'data protection', 'phishing'], 'careers' => ['computer programmer working', 'job interview', 'career fair', 'cybersecurity professional', 'students computer lab', 'software engineers office']];
+    foreach ($sets as $k => $qs) {
+        for ($t = 0; $t < 3; $t++) { $ph = tg_ed_commons($qs[($day + $t) % count($qs)], $day % 5); if ($ph) { $out[$k] = $ph; break; } }
+    }
+    return $out;
+}
 /** A related photo when the article has none: searches Wikimedia Commons (free licences) with the story's key words, then with the section's topic. Returns ['url' =>, 'credit' =>] or null. */
 function tg_ed_photo(array $s): ?array
 {
@@ -399,8 +441,9 @@ function tg_ed_build(string $date): array
     }
     $no = max(1, (int)floor((strtotime($date . ' 00:00:00 UTC') - strtotime(TG_ED_FIRST_DAY . ' 00:00:00 UTC')) / 86400) + 1);
     $e = ['date' => $date, 'no' => $no, 'generated_at' => gmdate('c'), 'ai' => count($written) > 0, 'aiCount' => count($written), 'stories' => $stories];
+    $pp = tg_ed_page_photos($date); if ($pp) $e['photos'] = $pp;
     $jb = tg_jobs_get(true); if ($jb) $e['jobs'] = array_slice($jb, 0, 16);       // today's open vacancies, kept with the issue
-    if ($providers && tg_site_cfg()['aiEnabled']) { $pack = tg_ed_pack($providers, $recent['names']); if ($pack) $e['pack'] = $pack; }
+    if ($providers && tg_site_cfg()['aiEnabled']) { $pack = tg_ed_pack($providers, array_merge(tg_ed_pack_avoid($date), $recent['names'])); if ($pack) $e['pack'] = $pack; }
     return $e;
 }
 function tg_ed_save(array $e): void

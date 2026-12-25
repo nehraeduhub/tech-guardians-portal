@@ -964,3 +964,7 @@ body.pp-photo .sheet.pp .sr-hero.logo{display:flex;align-items:center;gap:16px}b
 .sheet.pp .tp-box.b2>b{background:#c8102e}.sheet.pp .dk-h{font:900 22px 'Playfair Display','Noto Sans Devanagari',serif!important;border-bottom:2px solid #111;padding-bottom:3px}
 .sheet.pp .np-help{border-radius:0;background:#111;color:#fff}
 .sheet.pp .sr-desk .dk-1930{display:block;font:900 44px/1 'Playfair Display',serif!important;color:#c8102e;margin:2px 0 4px}.sheet.pp .sr-desk ol{margin:0 0 0 16px;padding:0}.sheet.pp .sr-desk .sr-box p b{font-weight:800}
+.sheet.pp .pg-foto{margin:0 0 8px;flex:none}.sheet.pp .pg-foto img{display:block;width:100%;height:160px;object-fit:cover;background:#222}.sheet.pp .pg-foto .bc-cap{margin:2px 0 0}
+.sheet.pp .sr-ex{column-count:2;column-gap:16px;column-rule:1px solid #bdbdbd;text-align:justify;hyphens:auto;font-family:'Source Serif 4',Georgia,'Noto Sans Devanagari',serif;line-height:1.5}
+.sheet.pp .sr-box ul{margin:0;padding-left:16px}
+.sheet.pp .sr-body>*{flex:none}.sheet.pp .sr-ex{overflow:visible}.sheet.pp .sr-box.ex{overflow:visible}

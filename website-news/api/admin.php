@@ -133,6 +133,7 @@ if ($action === 'edition_save') {
         'generated_at' => $old['generated_at'] ?? gmdate('c'), 'edited_at' => gmdate('c'), 'ai' => (bool)($old['ai'] ?? false) || count(array_filter($stories, fn($x) => $x['ai'])) > 0,
         'aiCount' => count(array_filter($stories, fn($x) => $x['ai'])), 'stories' => $stories];
     if (!empty($old['pack'])) $e['pack'] = $old['pack'];
+    foreach (['jobs', 'photos'] as $keep) if (!empty($old[$keep])) $e[$keep] = $old[$keep];
     tg_ed_save($e); tg_adm_log("edited edition $date");
     tg_json(['ok' => true, 'edition' => $e]);
 }
