@@ -107,7 +107,7 @@ function tg_curl_pin($ch, string $url): void
 
 /** Site settings edited in /admin/ (stored in data/site-config.json). */
 const TG_SITE_DEFAULTS = [
-    'title' => 'The Cyber Fouji Times',
+    'title' => 'Cyber Fouji Times',
     'tagline' => 'Digital News & Security Journal',
     'announcement' => '',
     'paperAds' => false,        // show advertisements in the newspaper (off by default; switch on in /admin/ > Site)

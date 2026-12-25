@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.TG_NEWS || {};
-  let TITLE = 'The Cyber Fouji Times';
+  let TITLE = 'Cyber Fouji Times';
   const SEC_ORDER = ['crime', 'breach', 'security', 'ai', 'alert', 'quantum', 'privacy', 'india'];
   const SEC_COLOR = { crime: '#ff6b6b', breach: '#ff9f43', security: '#00d4ff', ai: '#c084fc', alert: '#fbbf24', quantum: '#34d399', privacy: '#60a5fa', india: '#f472b6' };
   const SECN = {
@@ -524,7 +524,7 @@
     const whoLbl = { seniors: P('बुज़ुर्ग', 'Seniors'), women: P('महिलाएं', 'Women'), students: P('युवा / छात्र', 'Students') };
     const csText = hi ? cs && cs.hi : cs && (cs.en || cs.hi); const rc = realCaseOf();
     return '<div class="sheet pp sura bs">' + topBar(P('सुरक्षा पन्ना', 'Suraksha Page'), n) +
-      '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना', 'Daily Digital Safety Page') + '</small></h3></div><div class="sr-body" data-base="15">' +
+      '<div class="sr-hero logo"><img class="sr-logo" src="/img/cyber-fouji-bsf.png" alt="Cyber Fouji"/><h3 class="sr-h">' + P('सुरक्षा पन्ना', 'Suraksha Page') + ' <small>' + P('रोज़ का डिजिटल सुरक्षा पन्ना · सेफ्टी डेस्क', 'Daily Digital Safety Page · Safety Desk') + '</small></h3></div><div class="sr-body" data-base="13.5">' +
       '<div class="sr-cols"><div class="sr-col">' +
       (scam ? '<div class="sr-box alert"><b class="sr-t">🚨 ' + P('आज का फ्रॉड अलर्ट', 'Scam of the Day') + '</b><h4>' + esc(P(scam.hi, scam.en)) + '</h4><div class="sr-s">' + P('कैसे पहचानें', 'Red flags') + '</div><ul>' + scam.flags.map((f) => '<li><span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? f[1] : f[0]) + '</span></li>').join('') + '</ul></div>' : '') +
       (rc ? realCaseHtml(rc, P) : csText ? '<div class="sr-box"><b class="sr-t">📖 ' + P('केस स्टडी', 'Case Study') + ' <i>(' + P('उदाहरण', 'illustrative') + ')</i></b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(csText) + '</p><div class="moral"><b>' + P('TechGuardians सीख:', 'TechGuardians moral:') + '</b> <span class="' + (hi ? 'hi' : 'en') + '">' + esc(hi ? cs.mHi : cs.mEn) + '</span></div></div>' : '') +
@@ -534,7 +534,10 @@
       '</div></div>' +
       '<div class="sr-bottom">' + (fam ? '<div class="sr-box fam"><b class="sr-t">👨‍👩‍👧 ' + P('परिवार का कोना — ', 'Family Corner — ') + esc(whoLbl[fam.who] || '') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(fam.hi, fam.en)) + '</p></div>' : '') +
       (qz ? '<div class="sr-box quiz"><b class="sr-t">🧠 ' + P('दिमागी कसरत — असली या नकली?', 'Spot the Fake') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(P(qz.qHi, qz.qEn)) + '</p><div class="ans">' + P('उत्तर: ', 'Answer: ') + esc(P(qz.aHi, qz.aEn)) + '</div></div>' : '') + '</div></div>' +
-      '<div class="sr-ads">' + adSlot('tall') + adSlot('tall') + '</div><div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + P('पहले 1 घंटे में शिकायत करें', 'Report within the Golden Hour') + '</span></div>' + foot(n) + '</div>';
+      '<div class="sr-cols sr-desk"><div class="sr-col"><div class="sr-box alert"><b class="sr-t">' + P('नागरिक हेल्पलाइन', 'CITIZEN’S HELPLINE') + '</b><div class="dk-1930">1930</div><p class="' + (hi ? 'hi' : 'en') + '">' + esc(L().helpIntro) + '</p><ol>' + L().steps.slice(0, 5).map((x) => '<li>' + x + '</li>').join('') + '</ol></div>' +
+      '<div class="sr-box"><b class="sr-t">' + P('साइबर सुरक्षा सीखें', 'LEARN CYBER SECURITY') + '</b><p class="' + (hi ? 'hi' : 'en') + '">' + esc(L().learnTxt) + ' <b>' + esc(learnHost()) + '</b></p></div></div>' +
+      '<div class="sr-col"><div class="sr-box tip"><b class="sr-t">' + P('शब्दकोश — ख़बरों के शब्द', 'GLOSSARY — WORDS IN THE NEWS') + '</b>' + GLOSS[S.lang].slice(0, 6).map((g) => '<p><b>' + esc(g[0]) + '</b> — ' + esc(g[1]) + '</p>').join('') + '</div></div></div>' +
+      '<div class="np-help">🚨 <b>1930</b> National Cyber Helpline · cybercrime.gov.in · <span>' + P('पहले 1 घंटे में शिकायत करें', 'Report within the Golden Hour') + '</span></div>' + foot(n) + '</div>';
   }
   const seedKind = (k) => (window.TG_LEARN || []).filter((x) => x.kind === k);
   const dueTxt = (o) => (o.date ? (o.dateType === 'on' ? (S.lang === 'hi' ? 'तारीख: ' : 'On ') : (S.lang === 'hi' ? 'अंतिम तिथि: ' : 'Deadline ')) + shortDate(o.date) : '');
@@ -629,13 +632,12 @@
   function buildPages() {
     const st = stories(); const pages = [];
     if (!st.length) { S.pages = []; return; }
-    const nContent = st.length > 4 ? Math.min(MAXC, Math.ceil((st.length - 4) / 4)) : 0; const total = 1 + nContent + 3;      // front + story pages + desk + Suraksha (last)
+    const nContent = st.length > 4 ? Math.min(MAXC, Math.ceil((st.length - 4) / 4)) : 0; const total = 1 + nContent + 2;      // front + story pages + desk + Suraksha (last)
     const sc = dailyOf('scam', 'scams', 3); const tzi = [];
     for (let k = 1; k <= nContent; k++) { const x = st[4 + (k - 1) * 4]; if (x) tzi.push({ pg: k, sec: secName(x.section), text: T(x).headline, img: imgOf(x) }); }
-    tzi.push({ pg: total - 3, sec: S.lang === 'hi' ? 'करियर' : 'Careers', text: S.lang === 'hi' ? 'सरकारी-प्राइवेट नौकरी, इंटर्नशिप और मुफ़्त कोर्स' : 'Govt & private jobs, internships and free courses', img: '' });
-    tzi.push({ pg: total - 2, sec: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha', text: sc ? (S.lang === 'hi' ? sc.hi : sc.en) : (S.lang === 'hi' ? 'रोज़ की डिजिटल सुरक्षा' : 'Daily digital safety'), img: '' });
-    tzi.push({ pg: total - 1, sec: S.lang === 'hi' ? 'सेफ्टी डेस्क' : 'Safety Desk', text: S.lang === 'hi' ? 'साइबर फ्रॉड हो तो 1930 पर कॉल करें' : 'Defrauded online? Call 1930 at once', img: '' });
-    adReset(); NL = null; niI = 0; pages.push({ html: frontPage(st, { sura: total - 2, second: nContent > 0 ? 1 : total - 2, total, items: tzi }), label: L().front, jump: 0 });
+    tzi.push({ pg: total - 2, sec: S.lang === 'hi' ? 'करियर' : 'Careers', text: S.lang === 'hi' ? 'सरकारी-प्राइवेट नौकरी, इंटर्नशिप और मुफ़्त कोर्स' : 'Govt & private jobs, internships and free courses', img: '' });
+    tzi.push({ pg: total - 1, sec: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha', text: sc ? (S.lang === 'hi' ? sc.hi : sc.en) : (S.lang === 'hi' ? 'रोज़ की डिजिटल सुरक्षा' : 'Daily digital safety'), img: '' });
+    adReset(); NL = null; niI = 0; pages.push({ html: frontPage(st, { sura: total - 1, second: nContent > 0 ? 1 : total - 1, total, items: tzi }), label: L().front, jump: 0 });
     let n = 2;
     for (let i = 4; i < 4 + nContent * 4 && i < st.length; i += 4) {
       const list = st.slice(i, i + 4);
@@ -643,8 +645,7 @@
     }
     pages.push({ html: careerPage(n), label: S.lang === 'hi' ? 'करियर और सीखना' : 'Careers & Learning' }); n++;
     if (PAPER_EXTRA) { pages.push({ html: voicesPage(n), label: S.lang === 'hi' ? 'विशेषज्ञ और छात्र आवाज़' : 'Expert Voices' }); n++; }
-    pages.push({ html: surakshaPage(n), label: S.lang === 'hi' ? 'सुरक्षा पन्ना' : 'Suraksha Page' }); n++;
-    pages.push({ html: deskPage(st, n), label: L().desk });
+    pages.push({ html: surakshaPage(n), label: S.lang === 'hi' ? 'सुरक्षा पन्ना और सेफ्टी डेस्क' : 'Suraksha Page & Safety Desk' });
     S.pages = pages; if (S.cur >= pages.length) S.cur = 0;
   }
 
@@ -796,7 +797,7 @@
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ }
   }
   function applySite(c) {
-    S.site = c; document.body.classList.toggle('pp-photo', !!c.paperPhoto); NL = null; TITLE = (!c.title || /^cyber fouji times$/i.test(c.title.trim())) ? 'The Cyber Fouji Times' : c.title; C.whatsapp = c.whatsapp || C.whatsapp;
+    S.site = c; document.body.classList.toggle('pp-photo', !!c.paperPhoto); NL = null; TITLE = (!c.title || /^the cyber fouji times$/i.test(c.title.trim())) ? 'Cyber Fouji Times' : c.title; C.whatsapp = c.whatsapp || C.whatsapp;
     document.title = TITLE + ' – ' + SUBTITLE; S.publishAt = c.publishAt || '5:30 AM IST';
     $('m-h1').textContent = TITLE; $('m-sub').textContent = SUBTITLE; $('d-help').textContent = c.helpline || '1930'; $('f-title').textContent = TITLE;
     const an = $('announce'); if (c.announcement) { an.textContent = c.announcement; an.hidden = false; } else an.hidden = true;
