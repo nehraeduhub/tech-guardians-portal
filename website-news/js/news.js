@@ -64,9 +64,10 @@
   const stories = () => (S.ed ? S.ed.stories : []);
   const byId = (id) => stories().find((s) => String(s.id) === String(id));
   /** The story text in the chosen language; missing parts fall back to English. */
+  const fixArr = (v) => (Array.isArray(v) ? v.join(' ') : (String(v).trim() === 'Array' ? '' : v));
   function T(s) {
     const o = (s.tr && s.tr[S.lang]) || {};
-    return { headline: o.headline || s.headline, standfirst: o.standfirst || s.standfirst || '', inshort: o.inshort || s.inshort || '', body: o.body || s.body || '', why: o.why || s.why || '', action: o.action || s.action || '', conclusion: o.conclusion || s.conclusion || '', diagram: o.diagram || s.diagram || null };
+    return { headline: o.headline || s.headline, standfirst: o.standfirst || s.standfirst || '', inshort: o.inshort || s.inshort || '', body: o.body || s.body || '', why: fixArr(o.why || s.why || ''), action: fixArr(o.action || s.action || ''), conclusion: o.conclusion || s.conclusion || '', diagram: o.diagram || s.diagram || null };
   }
   const col = (s) => SEC_COLOR[s.section] || '#00d4ff';
   function notice(html) { const n = $('notice'); if (!html) { n.hidden = true; return; } n.hidden = false; n.innerHTML = html; }

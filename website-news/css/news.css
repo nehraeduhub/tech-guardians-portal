@@ -985,3 +985,5 @@ body.pp-photo .sheet.pp .sr-hero.logo{display:flex;align-items:center;gap:16px}b
 .sheet.pp .pp-title h2{font-size:40px}.sheet.pp .pp-brand{font-size:36px}
 .sheet.pp .cp-grid{align-content:stretch;grid-auto-rows:1fr}
 .sheet.pp .pp-title h2{font-size:44px!important}.sheet.pp .pp-brand{font-size:38px!important}
+.sheet.pp.front .bs-row3{height:520px!important;flex:none!important}
+.sheet.pp.front>*{flex-shrink:0}

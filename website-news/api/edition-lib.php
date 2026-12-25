@@ -289,6 +289,8 @@ TXT;
 function tg_ed_fields($r, int $minBody): ?array
 {
     if (!is_array($r)) return null;
+    $flat = fn($v) => is_array($v) ? implode(' ', array_map(fn($x) => is_scalar($x) ? (string)$x : '', $v)) : (string)$v;
+    foreach (['standfirst', 'why', 'action', 'conclusion', 'inshort', 'headline'] as $k) if (isset($r[$k])) $r[$k] = $flat($r[$k]);
     $body = trim(preg_replace("/\r/", '', strip_tags((string)($r['body'] ?? ''))));
     $headline = tg_ed_clean((string)($r['headline'] ?? ''), 160);
     if ($headline === '' || mb_strlen($body) < $minBody) return null;
