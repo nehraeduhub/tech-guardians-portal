@@ -400,6 +400,7 @@
     let ok = over() ? 8 : min; if (over()) { for (let f = min; f >= 8 && over(); f -= 0.5) b.style.fontSize = f + 'px'; ok = parseFloat(b.style.fontSize); }
     else { for (let f = min + 0.5; f <= max; f += 0.5) { b.style.fontSize = f + 'px'; if (over()) break; ok = f; } }
     b.style.fontSize = ok + 'px';
+    if (/briefs/.test(el.className)) { while (over() && b.children.length > 1) b.lastElementChild.remove(); }
   }
 
   const siteBase = () => (learnUrl() || 'https://techguardians.in').replace(/\/+$/, '');
@@ -669,6 +670,15 @@
     for (let i = 0; i < 90 && over(); i++) { if (pic && ph > 150) ph -= 10; else if (art && af > 9) af -= 0.3; else if (pic && ph > 90) ph -= 10; else if (f > 0.7) f -= 0.03; else break; apply(); }
     if (pic && !over()) for (let i = 0; i < 30 && ph < 280; i++) { const p0 = ph; ph += 8; apply(); if (over()) { ph = p0; apply(); break; } }
     if (art && !pic && !over()) { for (let i = 0; i < 70 && af < 30; i++) { const a0 = af; af += 0.3; apply(); if (over()) { af = a0; apply(); break; } } }
+    // everything must sit between the masthead and the footer: if the page is still too tall, the story row and the "more news" boxes give way
+    const row3 = el.querySelector('.bs-row3'); const brf = el.querySelectorAll('.nt.briefs');
+    if (lead && over()) {
+      for (let h = 520; h >= 340 && over(); h -= 20) { if (row3) row3.style.setProperty('height', h + 'px', 'important'); }
+      for (let h = 236; h >= 140 && over(); h -= 12) brf.forEach((b) => { b.style.height = h + 'px'; });
+      if (row3) el.querySelectorAll('.bs-row3 .bc').forEach(fitCell);
+      brf.forEach(fitNt);
+      for (let i = 0; i < 60 && over(); i++) { if (pic && ph > 90) ph -= 10; else if (art && af > 8) af -= 0.3; else if (f > 0.6) f -= 0.03; else break; apply(); }
+    }
     // still empty room in the lead story (short text)? an advertisement fills it, then the type is fitted again
     if (art && lead && !lead.querySelector('.fill-ad') && !over()) { const room = lead.clientHeight - Array.from(lead.children).reduce((h, c) => h + c.offsetHeight + 8, 0); if (room > 150) { const d = document.createElement('div'); d.className = 'fill-ad bs-ad'; d.innerHTML = adSlot('wide'); d.firstElementChild.style.height = Math.min(room - 6, 300) + 'px'; lead.appendChild(d); (d.querySelector('.ad') ? fitAd(d.querySelector('.ad')) : fitNt(d.querySelector('.nt'))); if (over()) d.remove(); } }
     if (body && !over()) { for (let i = 0; i < 40; i++) { const pf = f; f += 0.03; apply(); if (over() || f > 1.5) { f = pf; apply(); break; } } }
